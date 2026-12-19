@@ -5,7 +5,7 @@
  * Legend: # solid, = one-way platform, * diamond, C crystal wall (stands on the tile below),
  * ^ bounce pad, S start, F finish, L a friend's lost thing (quest item), W where the quest friend waits,
  * ~ wobbly bridge plank (a one-way platform that sways a little).
- * Baddies (stand on the tile below): w wolf, k skeleton, z zombie, b Big Bruno the orc.
+ * Baddies (stand on the tile below): w wolf, k skeleton, z zombie, b Big Bruno the orc, g a Grabber.
  * Power-ups (float like diamonds): O shield bubble, s sword (next one up), X magic sword, m diamond magnet.
  * Anything else is sky.
  */
@@ -50,6 +50,13 @@ export interface LevelData {
   baddies: BaddieSpawn[];
   /** Power-up centres. */
   powerUps: PowerUpSpawn[];
+  /** Grabbers (sneaky diamond-nickers): x = centre, y = bottom, wandering between minX and maxX. */
+  grabbers: PatrolSpawn[];
+}
+
+export interface PatrolSpawn extends Point {
+  minX: number;
+  maxX: number;
 }
 
 export interface BaddieSpawn extends Point {
@@ -129,7 +136,7 @@ function mergeRuns(map: string[], ch: string, tile: number): Rect[] {
   return done.sort((a, b) => a.x - b.x || a.y - b.y);
 }
 
-export function parseLevel(map: string[], tile: number, patrolTiles = 4): LevelData {
+export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabberTiles = 8): LevelData {
   const width = map[0].length;
   map.forEach((r, i) => {
     if (r.length !== width) throw new Error(`Row ${i} is ${r.length} wide, expected ${width}`);
@@ -140,6 +147,7 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4): LevelD
   const items: Point[] = [];
   const baddies: BaddieSpawn[] = [];
   const powerUps: PowerUpSpawn[] = [];
+  const grabbers: PatrolSpawn[] = [];
   let friend: Point | undefined;
   let start: Point | undefined;
   let finish: Point | undefined;
@@ -158,6 +166,9 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4): LevelD
       else if (BADDIE_CHARS[ch]) {
         const [l, r2] = patrolRange(map, r, c, patrolTiles);
         baddies.push({ kind: BADDIE_CHARS[ch], x: cx, y: bottom, minX: l * tile + tile / 2, maxX: r2 * tile + tile / 2 });
+      } else if (ch === 'g') {
+        const [l, r2] = patrolRange(map, r, c, grabberTiles);
+        grabbers.push({ x: cx, y: bottom, minX: l * tile + tile / 2, maxX: r2 * tile + tile / 2 });
       } else if (POWER_CHARS[ch]) powerUps.push({ kind: POWER_CHARS[ch], x: cx, y: r * tile + tile / 2 });
     });
   });
@@ -187,5 +198,6 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4): LevelD
     friend,
     baddies,
     powerUps,
+    grabbers,
   };
 }

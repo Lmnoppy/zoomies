@@ -173,6 +173,27 @@ export const THEMES = {
   volcano: { ground: 0x6b4a3a, block: 0x8a3b2a, stroke: 0x3a1a22, shadowAlpha: 0.25, top: 0xc0804a, detail: 'pebble' },
 } as const;
 
+/**
+ * Grabbers (Captain Grumbleguts' gang): they tiptoe to nearby diamonds and pop them in a sack.
+ * Touching one in any way makes them slip on a banana and spill everything (never hurts the hero, G1).
+ */
+export const GRABBERS = {
+  /** Wandering and fetching speed (px/s): slow enough that a toddler always catches up. */
+  speed: 70,
+  /** Sneaking-off speed with a full sack: still far slower than the heroes (320). */
+  sneakSpeed: 100,
+  /** How far they can spot a diamond (px, sideways) and how far above their feet it may be. */
+  spotRange: 260,
+  spotHeight: 110,
+  /** Most diamonds in one sack. */
+  carryMax: 3,
+  /** Touch box (px). */
+  width: 50,
+  height: 74,
+  /** Picture size (px square). */
+  artBox: 100,
+} as const;
+
 /** Baddies (M3): silly, never scary (G3). Sizes are the touch box in px; speed is the patrol speed. */
 export type BaddieKind = 'wolf' | 'skeleton' | 'zombie' | 'orc';
 export const BADDIES = {

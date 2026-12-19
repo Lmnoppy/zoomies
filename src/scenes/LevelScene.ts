@@ -12,6 +12,7 @@ import { FriendQuestRunner } from '../systems/FriendQuestRunner';
 import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
 import { Music } from '../systems/Music';
+import { GrabberRunner } from '../systems/GrabberRunner';
 import { Sfx } from '../systems/Sfx';
 import { BaddieRunner } from '../systems/BaddieRunner';
 import { PowerUpRunner } from '../systems/PowerUpRunner';
@@ -41,6 +42,7 @@ export class LevelScene extends Phaser.Scene {
   private dropped!: Phaser.Physics.Arcade.Group;
   private power!: PowerUpRunner;
   private baddies!: BaddieRunner;
+  private grabbers!: GrabberRunner;
   /** Current camera look-ahead in px; glides towards facing × CAMERA.lookAhead. */
   private lookAhead = 0;
   private startHero: HeroId = 'logan';
@@ -116,6 +118,10 @@ export class LevelScene extends Phaser.Scene {
     this.baddies = new BaddieRunner(this, lv.baddies, this.hero, this.power.powers, this.sfx, {
       dropDiamonds: (n) => this.dropDiamonds(n),
       isDashing: () => this.motor.isDashing,
+    });
+    this.grabbers = new GrabberRunner(this, lv.grabbers, this.hero, this.sfx, {
+      gems: this.gems,
+      spill: (x, y, n) => this.scatter(x, y, n),
     });
     this.events.on('shieldpop', () => this.power.popShield());
     // Swords are kept for the whole game, so the next level starts with the one you have.
@@ -219,6 +225,7 @@ export class LevelScene extends Phaser.Scene {
     this.quest?.update(dt, out.facing);
     this.power.update(dt);
     this.baddies.update(dt, out.facing);
+    this.grabbers.update(dt);
     if (this.power.powers.magnet) this.pullDiamonds();
   }
 
@@ -266,10 +273,15 @@ export class LevelScene extends Phaser.Scene {
   private dropDiamonds(n: number): void {
     const lost = this.bag.drop(n);
     this.hudCount.setText(this.countLabel());
+    this.scatter(this.hero.x, this.hero.y - 20, lost);
+  }
+
+  /** Throw `lost` bouncy grab-again diamonds out from (x, y) in a little fan. */
+  private scatter(x: number, y: number, lost: number): void {
     for (let i = 0; i < lost; i++) {
       const gem = this.dropped.getFirstDead(false) as Phaser.Physics.Arcade.Image | null;
       if (!gem) break;
-      gem.enableBody(true, this.hero.x, this.hero.y - 20, true, true);
+      gem.enableBody(true, x, y, true, true);
       gem.setData('grabAt', this.time.now + HIT.regrabAfter * 1000);
       const a = -Math.PI / 2 + ((i / Math.max(lost - 1, 1)) - 0.5) * 2.2;
       gem.setVelocity(Math.cos(a) * 260, Math.sin(a) * 420 - 100);

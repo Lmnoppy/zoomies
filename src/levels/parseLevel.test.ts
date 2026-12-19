@@ -98,12 +98,18 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
 
   it('baddies stand on the ground, away from the start, and never walk into a wall or pad (M3)', () => {
     const t = data.tile;
-    for (const b of data.baddies) {
+    for (const b of [...data.baddies, ...data.grabbers]) {
       expect(data.solids.some((s) => s.y === b.y && b.x >= s.x && b.x <= s.x + s.w)).toBe(true);
       expect(Math.abs(b.minX - data.start.x)).toBeGreaterThanOrEqual(6 * t);
       const blockers = [...data.crystals, ...data.bouncePads];
       expect(blockers.filter((c) => c.y === b.y && c.x >= b.minX && c.x <= b.maxX)).toEqual([]);
       expect(b.maxX - b.minX).toBeGreaterThanOrEqual(2 * t);
+    }
+  });
+
+  it('Grabbers have diamonds within reach to nick (so they have a job to do)', () => {
+    for (const g of data.grabbers) {
+      expect(data.diamonds.some((d) => d.x >= g.minX && d.x <= g.maxX && g.y - d.y < 2 * data.tile)).toBe(true);
     }
   });
 

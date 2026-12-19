@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" style="overflow:visible"><defs>
+<pattern id="tartanR" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#1f6f5c"></rect><rect x="0" width="7" height="18" fill="#2346a0" opacity="0.75"></rect><rect y="0" width="18" height="7" fill="#2346a0" opacity="0.55"></rect><rect x="11" width="2" height="18" fill="#f2d24b" opacity="0.8"></rect></pattern>
+<pattern id="tartanM" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#7b3fa0"></rect><rect x="0" width="7" height="18" fill="#e8559a" opacity="0.75"></rect><rect y="0" width="18" height="7" fill="#e8559a" opacity="0.55"></rect><rect x="11" width="2" height="18" fill="#ffffff" opacity="0.7"></rect></pattern>
+<radialGradient id="glowW"><stop offset="0" stop-color="#cfe6ff" stop-opacity="0.9"></stop><stop offset="1" stop-color="#cfe6ff" stop-opacity="0"></stop></radialGradient>
+<radialGradient id="bubble" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#ffffff" stop-opacity="0.55"></stop><stop offset="0.6" stop-color="#8fd8ff" stop-opacity="0.18"></stop><stop offset="0.85" stop-color="#c58cff" stop-opacity="0.35"></stop><stop offset="1" stop-color="#7ef0ff" stop-opacity="0.7"></stop></radialGradient>
+<linearGradient id="magic" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7b5cff"></stop><stop offset="1" stop-color="#7ef0ff"></stop></linearGradient>
+<linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8fbff"></stop><stop offset="1" stop-color="#2fb5e8"></stop></linearGradient>
+</defs>
+<path d="M126 100 Q178 96 172 150 Q164 176 132 168 Z" fill="#c9a26b"></path><path d="M146 96 L156 84 L162 98" stroke="#8a6a3a" stroke-width="4" fill="none"></path>
+<polygon points="150,118 158,108 166,118 158,130" fill="url(#gem)"></polygon><polygon points="138,140 146,130 154,140 146,152" fill="url(#gem)"></polygon>
+<rect x="80" y="140" width="16" height="42" rx="7" fill="#3a2f5a"></rect><rect x="104" y="140" width="16" height="42" rx="7" fill="#3a2f5a"></rect>
+<ellipse cx="86" cy="184" rx="15" ry="8" fill="#1d1d3a"></ellipse><ellipse cx="114" cy="184" rx="15" ry="8" fill="#1d1d3a"></ellipse>
+<rect x="70" y="100" width="60" height="50" rx="18" fill="#6a3fa0"></rect><path d="M70 112 L130 112 M70 126 L130 126 M70 140 L130 140" stroke="#fff" stroke-width="5" opacity="0.8"></path>
+<path d="M74 112 L50 132" stroke="#f0c39c" stroke-width="13" stroke-linecap="round"></path>
+<circle cx="100" cy="68" r="36" fill="#f0c39c"></circle>
+<path d="M62 60 Q100 18 138 60 Z" fill="#1d1d3a"></path><rect x="62" y="56" width="76" height="8" rx="4" fill="#1d1d3a"></rect>
+<path d="M66 72 Q100 60 134 72 L132 84 Q100 74 68 84 Z" fill="#1d1d3a"></path><circle cx="86" cy="76" r="5" fill="#fff"></circle><circle cx="114" cy="76" r="5" fill="#fff"></circle>
+<path d="M86 92 Q100 102 116 90" stroke="#7a2f1e" stroke-width="3.5" fill="none" stroke-linecap="round"></path></svg>
