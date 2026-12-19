@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DIAMONDS } from '../config/tuning';
 import { LEVELS } from '../levels';
 import { parseDevStart } from '../systems/devStart';
+import { loadStoryArt } from '../entities/storyArt';
 
 /** Outline of a diamond gem in a d × d box. */
 const V = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
@@ -23,6 +24,10 @@ function gem(d: number) {
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('boot');
+  }
+
+  preload(): void {
+    loadStoryArt(this);
   }
 
   create(): void {

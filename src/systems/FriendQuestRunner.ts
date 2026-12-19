@@ -73,8 +73,8 @@ export class FriendQuestRunner {
     const meet = level.friend ?? level.start;
     // Wisp floats in front; ground friends stand just behind the hero.
     this.friend = makeFriend(scene, friendId, meet.x, meet.y).setDepth(friendId === 'wisp' ? 20 : 8);
-    // Ground friends are drawn a bit big; Dougie is drawn facing right, so flip him to face the hero.
-    if (friendId !== 'wisp') this.friend.setScale(friendId === 'dougie' ? -0.8 : 0.8, 0.8);
+    // Ground friends are drawn a bit big in the party scene; scale them down here. They all face left, towards the hero.
+    if (friendId !== 'wisp') this.friend.setScale(0.8);
 
     level.items.forEach((p, i) => {
       const glow = scene.add.circle(p.x, p.y, 60, 0xffd166, 0).setDepth(4);
