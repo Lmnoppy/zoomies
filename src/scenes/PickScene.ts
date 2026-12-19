@@ -5,6 +5,8 @@ import { buildBackdrop } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
+import { settings } from '../systems/Settings';
+import { FONT } from '../systems/Backdrop';
 
 const ORDER: HeroId[] = ['logan', 'islay'];
 
@@ -43,6 +45,8 @@ export class PickScene extends Phaser.Scene {
         this.add.rectangle(0, 0, 340, 440, 0xffffff, 0.92).setStrokeStyle(6, HEROES[id].trim),
         this.add.rectangle(0, 150, 300, 70, HEROES[id].trail, 0.6),
       ]);
+      // The hero's name (kids can change it in Settings).
+      card.add(this.add.text(0, 150, settings().names[id].trim(), { fontFamily: FONT, fontSize: '44px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 8 }).setOrigin(0.5));
       const pic = new HeroPicture(this, 0, 120, id).setScale(3);
       pic.face(i === 0 ? 1 : -1);
       card.add(pic);
@@ -100,7 +104,7 @@ export class PickScene extends Phaser.Scene {
     const hero = ORDER[i];
     this.registry.set('swordTier', 0); // a new game starts with no sword
     this.cameras.main.fadeOut(350, 205, 239, 253);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('level', { hero }));
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('map', { hero }));
   }
 
   private goBack(): void {

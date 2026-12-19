@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { AUDIO } from '../config/tuning';
+import { settings } from './Settings';
 
 /**
  * Tiny sound-effect synth on Web Audio. Every sound is a few lines of "recipe" instead of an audio
@@ -27,8 +28,13 @@ export class Sfx {
     if (!(sound instanceof Phaser.Sound.WebAudioSoundManager)) return; // no Web Audio: stay silent
     this.ctx = sound.context;
     this.master = this.ctx.createGain();
-    this.master.gain.value = AUDIO.sfxVolume;
+    this.master.gain.value = settings().sound ? AUDIO.sfxVolume : 0;
     this.master.connect(this.ctx.destination);
+  }
+
+  /** Sound on/off changed in Settings. */
+  refresh(): void {
+    if (this.master) this.master.gain.value = settings().sound ? AUDIO.sfxVolume : 0;
   }
 
   jump(): void {

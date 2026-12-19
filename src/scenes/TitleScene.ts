@@ -4,10 +4,15 @@ import { HeroPicture } from '../entities/HeroPicture';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
+import { HoldTimer } from '../systems/HoldTimer';
 
 /** Storyboard panel 1. Any key (except Esc) starts, so a toddler can't get it wrong (G2, G8). */
 export class TitleScene extends Phaser.Scene {
   private leaving = false;
+  /** Hold S for a moment to open Settings (a tap or mashing never does, G8). */
+  private settingsHold = new HoldTimer(1.2);
+  private sKey!: Phaser.Input.Keyboard.Key;
+  private gearRing!: Phaser.GameObjects.Graphics;
 
   constructor() {
     super('title');
@@ -15,6 +20,7 @@ export class TitleScene extends Phaser.Scene {
 
   init(): void {
     this.leaving = false;
+    this.settingsHold = new HoldTimer(1.2);
   }
 
   create(): void {
@@ -45,14 +51,38 @@ export class TitleScene extends Phaser.Scene {
     ]);
     this.tweens.add({ targets: key, scale: 1.08, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
 
+    // A small gear in the corner: hold S to open Settings (music, sound, names).
+    const gx = VIEW.width - 70;
+    const gy = VIEW.height - 64;
+    this.add.circle(gx, gy, 38, 0x0a0828, 0.72).setStrokeStyle(3, 0xffffff, 0.35);
+    this.add.text(gx, gy - 2, '⚙', { fontFamily: FONT, fontSize: '40px', color: '#ffd34d' }).setOrigin(0.5);
+    this.add.text(gx - 54, gy, 'hold S', { fontFamily: FONT, fontSize: '20px', color: '#ffffff' }).setOrigin(1, 0.5).setAlpha(0.7);
+    this.gearRing = this.add.graphics();
+    this.sKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.S, false);
+
     this.time.delayedCall(MENUS.inputGuard * 1000, () => {
       this.input.keyboard!.on('keydown', this.onKey, this);
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', this.onKey, this));
   }
 
+  update(_t: number, deltaMs: number): void {
+    if (this.leaving) return;
+    const done = this.settingsHold.update(this.sKey.isDown, Math.min(deltaMs / 1000, 1 / 20));
+    this.gearRing.clear();
+    if (this.settingsHold.progress > 0) {
+      this.gearRing.lineStyle(6, 0xffd34d, 1).beginPath()
+        .arc(VIEW.width - 70, VIEW.height - 64, 44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * this.settingsHold.progress).strokePath();
+    }
+    if (done) {
+      this.leaving = true;
+      Sfx.for(this).jingle();
+      this.scene.start('settings');
+    }
+  }
+
   private onKey(e: KeyboardEvent): void {
-    if (this.leaving || e.code === 'Escape') return;
+    if (this.leaving || e.code === 'Escape' || e.code === 'KeyS') return;
     this.leaving = true;
     Sfx.for(this).jingle();
     this.cameras.main.fadeOut(300, 205, 239, 253);

@@ -5,6 +5,8 @@ import { CelebrateScene } from './scenes/CelebrateScene';
 import { LevelScene } from './scenes/LevelScene';
 import { PickScene } from './scenes/PickScene';
 import { TitleScene } from './scenes/TitleScene';
+import { SettingsScene } from './scenes/SettingsScene';
+import { MapScene } from './scenes/MapScene';
 
 // Dev-only: `?timerloop` drives the loop with timers instead of screen refreshes, so automated
 // checks can run the game in a hidden browser tab.
@@ -34,7 +36,7 @@ const game = new Phaser.Game({
       fixedStep: false,
     },
   },
-  scene: [BootScene, TitleScene, PickScene, LevelScene, CelebrateScene],
+  scene: [BootScene, TitleScene, SettingsScene, PickScene, MapScene, LevelScene, CelebrateScene],
 });
 
 // Handy in the browser console while developing (e.g. game.scene.dump()). Not in the build.

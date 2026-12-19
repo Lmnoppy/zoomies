@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { AUDIO } from '../config/tuning';
+import { settings } from './Settings';
 import { chordFor, midiToHz, PIPE_STING, TITLE_AIR, tuneLength, ZOOMIES_JIG, type Tune } from './tunes';
 
 /**
@@ -36,8 +37,14 @@ export class Music {
     if (!(sound instanceof Phaser.Sound.WebAudioSoundManager)) return;
     this.ctx = sound.context;
     this.out = this.ctx.createGain();
-    this.out.gain.value = AUDIO.musicVolume * MUSIC_LEVEL;
+    this.out.gain.value = settings().music ? AUDIO.musicVolume * MUSIC_LEVEL : 0;
     this.out.connect(this.ctx.destination);
+  }
+
+  /** Music on/off changed in Settings (fades so it never cuts with a click). */
+  refresh(): void {
+    if (!this.ctx || !this.out) return;
+    this.out.gain.setTargetAtTime(settings().music ? AUDIO.musicVolume * MUSIC_LEVEL : 0, this.ctx.currentTime, 0.1);
   }
 
   /** Start a tune (keeps playing if it's already on). `slower` stretches it a little for calm worlds. */
