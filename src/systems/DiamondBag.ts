@@ -19,4 +19,12 @@ export class DiamondBag {
     this.lastAt = now;
     return Math.min(this.streak, this.scaleLength - 1);
   }
+
+  /** Lose up to `n` diamonds (a bump, G1). Returns how many actually dropped. */
+  drop(n: number): number {
+    const lost = Math.max(0, Math.min(n, this.count));
+    this.count -= lost;
+    this.streak = 0;
+    return lost;
+  }
 }

@@ -21,3 +21,13 @@ describe('DiamondBag', () => {
     expect(bag.collect(2)).toBe(0);
   });
 });
+
+describe('DiamondBag.drop', () => {
+  it('drops up to n diamonds, never below zero', () => {
+    const bag = new DiamondBag(0.8, 8);
+    for (let i = 0; i < 4; i++) bag.collect(i);
+    expect(bag.drop(10)).toBe(4);
+    expect(bag.count).toBe(0);
+    expect(bag.drop(10)).toBe(0);
+  });
+});

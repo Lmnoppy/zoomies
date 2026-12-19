@@ -1,4 +1,4 @@
-import { LEVEL } from '../config/tuning';
+import { BADDIES, LEVEL } from '../config/tuning';
 import { joinSections, parseLevel } from './parseLevel';
 
 /**
@@ -47,7 +47,7 @@ const SECTIONS: string[][] = [
     '             * * *            ',
     '            ======            ',
     '                              ',
-    '     * * *                    ',
+    '     * * *      O         s   ',
     '    ======     ^      * * * * ',
     '##############################',
     '##############################',
@@ -63,7 +63,7 @@ const SECTIONS: string[][] = [
     '                              ',
     '                              ',
     '                              ',
-    '******************************',
+    '***************w**************',
     '##############################',
     '##############################',
   ],
@@ -108,7 +108,7 @@ const SECTIONS: string[][] = [
     '          #######   * * *     ',
     '    * *   #######  #######    ',
     '   ###### #######  #######  * ',
-    '   ###### #######  #######    ',
+    '   ###### #######  #######  w ',
     '##############################',
     '##############################',
   ],
@@ -138,7 +138,7 @@ const SECTIONS: string[][] = [
     '         * * * * * *          ',
     '        ============          ',
     '                              ',
-    '*  *  *  *  *  *  *  *  *  *  ',
+    '*  *  *  *  *  *  *  *w *  *  ',
     '##############################',
     '##############################',
   ],
@@ -161,4 +161,4 @@ const SECTIONS: string[][] = [
 
 const map = joinSections(SECTIONS, LEVEL.rows);
 
-export const L01 = { map, data: parseLevel(map, LEVEL.tile) };
+export const L01 = { map, data: parseLevel(map, LEVEL.tile, BADDIES.patrolTiles) };

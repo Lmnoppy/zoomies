@@ -64,7 +64,7 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
     const half = DIAMONDS.size / 2;
     const walls = data.crystals.map((c) => ({ x: c.x - CRYSTAL.width / 2, y: c.y - CRYSTAL.height, w: CRYSTAL.width, h: CRYSTAL.height }));
     const blockers = [...data.solids, ...walls];
-    const stuck = [...data.diamonds, ...data.lanterns].filter((d) =>
+    const stuck = [...data.diamonds, ...data.lanterns, ...data.powerUps].filter((d) =>
       blockers.some((b) => d.x + half > b.x && d.x - half < b.x + b.w && d.y + half > b.y && d.y - half < b.y + b.h),
     );
     expect(stuck).toEqual([]);
@@ -80,7 +80,7 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
     const bounce = LEVEL.bounceVelocity ** 2 / (2 * WORLD.gravity);
     const t = data.tile;
     const surfaces = [...data.solids, ...data.oneWays];
-    const unreachable = [...data.diamonds, ...data.lanterns].filter((d) => {
+    const unreachable = [...data.diamonds, ...data.lanterns, ...data.powerUps].filter((d) => {
       const itemBottom = d.y + DIAMONDS.size / 2;
       return !surfaces.some((s) => {
         // Standing on this surface within a couple of tiles of the item, can the hero's head reach it?
@@ -91,5 +91,22 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
       });
     });
     expect(unreachable).toEqual([]);
+  });
+
+  it('baddies stand on the ground, away from the start, and never walk into a wall or pad (M3)', () => {
+    const t = data.tile;
+    for (const b of data.baddies) {
+      expect(data.solids.some((s) => s.y === b.y && b.x >= s.x && b.x <= s.x + s.w)).toBe(true);
+      expect(Math.abs(b.minX - data.start.x)).toBeGreaterThanOrEqual(6 * t);
+      const blockers = [...data.crystals, ...data.bouncePads];
+      expect(blockers.filter((c) => c.y === b.y && c.x >= b.minX && c.x <= b.maxX)).toEqual([]);
+      expect(b.maxX - b.minX).toBeGreaterThanOrEqual(2 * t);
+    }
+  });
+
+  it('power-ups: at most one magic sword, and only after the first level (M4)', () => {
+    const magic = data.powerUps.filter((p) => p.kind === 'magic').length;
+    expect(magic).toBeLessThanOrEqual(1);
+    if (data === LEVELS[0].data) expect(magic).toBe(0);
   });
 });

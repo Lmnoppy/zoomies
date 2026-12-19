@@ -165,3 +165,43 @@ export const THEMES = {
   // Softer in the dim cave, but kept: it shows toddlers where they will land.
   caves: { ground: 0x7b68b5, block: 0x9d8fd6, stroke: 0x4a3d80, shadowAlpha: 0.13 },
 } as const;
+
+/** Baddies (M3): silly, never scary (G3). Sizes are the touch box in px; speed is the patrol speed. */
+export type BaddieKind = 'wolf' | 'skeleton' | 'zombie';
+export const BADDIES = {
+  wolf: { speed: 90, width: 60, height: 44 },
+  skeleton: { speed: 55, width: 40, height: 64 },
+  zombie: { speed: 25, width: 44, height: 66 },
+  /** How far a baddie walks each way from where it starts (tiles), stopping at walls and pads. */
+  patrolTiles: 4,
+  /** Landing on a baddie's head counts if your feet are within this many px of its top. */
+  bopSlack: 20,
+  bopBounce: -620,
+} as const;
+
+/** Getting bumped (G1): a little hop back, drop some diamonds to grab again, then a safe moment. */
+export const HIT = {
+  knockX: 300,
+  knockY: -420,
+  knockTime: 0.35,
+  /** Seconds you can't be bumped again (the hero gently pulses, under 3 times a second, G7). */
+  safeTime: 1.6,
+  dropMax: 10,
+  /** Dropped diamonds can be grabbed again after this many seconds (so they visibly fly out first). */
+  regrabAfter: 0.6,
+} as const;
+
+/** Power-ups (M4). Swords are permanent for the whole game; magic and magnet run on a timer. */
+export type PowerKind = 'shield' | 'sword' | 'magic' | 'magnet';
+export const POWERS = {
+  /** Sword swipe reach in front of the hero's body (px) for none, wooden, iron, crystal. */
+  swordReach: [0, 36, 64, 96] as readonly number[],
+  swordColours: [0, 0xc08552, 0xadb5bd, 0x7ae7ff] as readonly number[],
+  magicTime: 15,
+  magicReach: 130,
+  /** While the magic sword glows, a wave turns every baddie on screen into flowers this often (s). */
+  magicWaveEvery: 1.5,
+  magnetTime: 10,
+  magnetRadius: 230,
+  size: 44,
+} as const;

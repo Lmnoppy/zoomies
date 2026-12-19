@@ -55,6 +55,9 @@ export class HeroPicture extends Phaser.GameObjects.Container {
   private readonly frontLeg = new Phaser.GameObjects.Graphics(this.scene);
   private readonly torso = new Phaser.GameObjects.Graphics(this.scene);
   private readonly frontArm = new Phaser.GameObjects.Graphics(this.scene);
+  /** The sword in the front hand (M4); empty until a sword is picked up. Turns with the front arm. */
+  private readonly sword = new Phaser.GameObjects.Graphics(this.scene);
+  private swipeLeft = 0;
   private readonly backHair = new Phaser.GameObjects.Graphics(this.scene);
   private readonly head = new Phaser.GameObjects.Graphics(this.scene);
   private readonly eyes = new Phaser.GameObjects.Graphics(this.scene);
@@ -70,7 +73,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     this.heroId = heroId;
     // Draw order, back to front.
     this.art = scene.add.container(0, 36, [
-      this.flap, this.backArm, this.backLeg, this.frontLeg, this.torso, this.backHair, this.head, this.eyes, this.frontArm,
+      this.flap, this.backArm, this.backLeg, this.frontLeg, this.torso, this.backHair, this.head, this.eyes, this.sword, this.frontArm,
     ]);
     this.core = scene.add.container(0, -36, [this.art]);
     this.add(this.core);
@@ -78,6 +81,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     this.flap.setPosition(-6, NECK_Y);
     this.backArm.setPosition(-9, SHOULDER_Y);
     this.frontArm.setPosition(9, SHOULDER_Y);
+    this.sword.setPosition(9, SHOULDER_Y);
     this.backLeg.setPosition(-5, HIP_Y);
     this.frontLeg.setPosition(5, HIP_Y);
     this.eyes.setPosition(5, HEAD_Y);
@@ -93,9 +97,36 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     this.draw();
   }
 
+  /**
+   * Show a sword in the front hand: tier 0 = none, 1 wooden, 2 iron, 3 crystal; `magic` draws the
+   * glowing star sword instead. Bigger swords are longer, so the reach you see matches the reach you get.
+   */
+  setSword(tier: number, colour: number, magic = false): void {
+    const g = this.sword.clear();
+    if (tier <= 0 && !magic) return;
+    const len = magic ? 40 : 14 + tier * 7;
+    const blade = magic ? 0xffd166 : colour;
+    // Drawn pointing forward out of the hand (hand is at y = 15 on the arm).
+    if (magic) g.fillStyle(0xfff3b0, 0.45).fillEllipse(6 + len / 2, 15, len + 16, 18);
+    g.fillStyle(0x6d4c41, 1).fillRect(-3, 12, 8, 6); // grip
+    g.fillStyle(0xffd166, 1).fillRect(4, 9, 4, 12); // cross guard
+    g.fillStyle(blade, 1).fillPoints(pts([8, 12], [8 + len, 12], [12 + len, 15], [8 + len, 18], [8, 18]), true);
+    g.lineStyle(2, INK, 1).strokePoints(pts([8, 12], [8 + len, 12], [12 + len, 15], [8 + len, 18], [8, 18]), true);
+    if (magic) g.fillStyle(0xffffff, 1).fillPoints(star(10 + len, 15, 7, 3), true);
+  }
+
+  /** A quick sword swing over the top (the arm sweeps forward). */
+  swipe(): void {
+    this.swipeLeft = 0.22;
+  }
+
   /** Which pose to show; the swing itself runs every frame in `tick`. */
   setPose(state: HeroState): void {
     this.pose = state;
+  }
+
+  get facing(): 1 | -1 {
+    return this.art.scaleX < 0 ? -1 : 1;
   }
 
   /** Look left or right. */
@@ -151,7 +182,12 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     }
     to(this.frontLeg, leg);
     to(this.backLeg, running ? -leg : p === 'jump' ? -20 : leg * 0.5);
-    to(this.frontArm, arm);
+    if (this.swipeLeft > 0) {
+      // Sweep from up-and-back to down-in-front, quickly, then ease back to the normal pose.
+      this.swipeLeft -= dt;
+      this.frontArm.angle = -150 + (1 - Math.max(this.swipeLeft, 0) / 0.22) * 170;
+    } else to(this.frontArm, arm);
+    this.sword.angle = this.frontArm.angle;
     to(this.backArm, running ? -arm : arm * 0.8);
     to(this.flap, flap);
     this.lean += (lean - this.lean) * k;

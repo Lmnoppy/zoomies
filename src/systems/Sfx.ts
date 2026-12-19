@@ -105,6 +105,42 @@ export class Sfx {
     [784, 659, 523].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.14, peak: 0.45, delay: i * 0.1 }));
   }
 
+  /** Bopped a baddie on the head: a springy "boing" up. */
+  bop(): void {
+    this.tone({ type: 'square', from: 300, to: 900, dur: 0.15, peak: 0.25 });
+    this.tone({ type: 'sine', from: 600, to: 1200, dur: 0.15, peak: 0.4, delay: 0.05 });
+  }
+
+  /** Sword swipe: a short soft swish. */
+  swipe(): void {
+    this.whoosh(0.16, 900, 3000, 0.5);
+  }
+
+  /** A baddie giggles (beaten, turned friendly): quick little hops up and down. */
+  giggle(): void {
+    [880, 1046, 880, 1175].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.07, peak: 0.3, delay: i * 0.07 }));
+  }
+
+  /** Bumped (G1: gentle, never harsh): a soft "oops" slide down. */
+  oops(): void {
+    this.tone({ type: 'sine', from: 520, to: 300, dur: 0.25, peak: 0.5 });
+  }
+
+  /** Shield bubble pops instead of a bump. */
+  pop(): void {
+    this.tone({ type: 'sine', from: 1400, to: 300, dur: 0.1, peak: 0.6 });
+  }
+
+  /** Picked up a power-up: a bright rising arpeggio. */
+  powerUp(): void {
+    [523, 784, 1047, 1568].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.12, peak: 0.45, delay: i * 0.06 }));
+  }
+
+  /** Magic sword wave: a shimmering sweep of high notes. */
+  magic(): void {
+    [1568, 2093, 2637, 3136, 2637].forEach((f, i) => this.tone({ type: 'sine', from: f, dur: 0.2, peak: 0.25, delay: i * 0.05 }));
+  }
+
   private ready(): boolean {
     if (!this.ctx || !this.master) return false;
     if (this.ctx.state === 'suspended') void this.ctx.resume();

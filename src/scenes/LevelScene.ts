@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, JUICE, LEVEL, THEMES, WORLD, type HeroId } from '../config/tuning';
+import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, THEMES, WORLD, type HeroId } from '../config/tuning';
 import { Hero } from '../entities/Hero';
 import { HeroPicture } from '../entities/HeroPicture';
 import { LEVELS, type LevelDef } from '../levels';
@@ -12,6 +12,8 @@ import { LanternQuestRunner } from '../systems/LanternQuestRunner';
 import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
 import { Sfx } from '../systems/Sfx';
+import { BaddieRunner } from '../systems/BaddieRunner';
+import { PowerUpRunner } from '../systems/PowerUpRunner';
 
 type Keys = Record<
   'left' | 'right' | 'a' | 'd' | 'up' | 'w' | 'space' | 'shift' | 'tab' | 'one' | 'two',
@@ -32,6 +34,12 @@ export class LevelScene extends Phaser.Scene {
   private shadow!: Phaser.GameObjects.Ellipse;
   /** Everything the hero can stand on (solid blocks and one-way platforms), for the shadow. */
   private floors: Rect[] = [];
+  private solidBodies: Phaser.GameObjects.Rectangle[] = [];
+  private oneWayBodies: Phaser.GameObjects.Rectangle[] = [];
+  private gems!: Phaser.Physics.Arcade.StaticGroup;
+  private dropped!: Phaser.Physics.Arcade.Group;
+  private power!: PowerUpRunner;
+  private baddies!: BaddieRunner;
   /** Current camera look-ahead in px; glides towards facing × CAMERA.lookAhead. */
   private lookAhead = 0;
   private startHero: HeroId = 'logan';
@@ -87,6 +95,7 @@ export class LevelScene extends Phaser.Scene {
     this.cameras.main.fadeIn(350, 205, 239, 253);
 
     const solids = this.buildGround();
+    this.solidBodies = solids;
 
     this.floors = [...lv.solids, ...lv.oneWays];
     // Soft shadow on the floor under the hero (2.5D, B13); placed each frame in placeShadow().
@@ -99,6 +108,15 @@ export class LevelScene extends Phaser.Scene {
     this.buildCrystals();
     this.buildBouncePads();
     this.buildDiamonds();
+    this.buildDropped();
+    this.power = new PowerUpRunner(this, lv.powerUps, this.hero, this.sfx, this.registry.get('swordTier') ?? 0);
+    this.baddies = new BaddieRunner(this, lv.baddies, this.hero, this.power.powers, this.sfx, {
+      dropDiamonds: (n) => this.dropDiamonds(n),
+      isDashing: () => this.motor.isDashing,
+    });
+    this.events.on('shieldpop', () => this.power.popShield());
+    // Swords are kept for the whole game, so the next level starts with the one you have.
+    this.events.on('powerup', () => this.registry.set('swordTier', this.power.powers.swordTier));
     if (this.def.lanternQuest) this.quest = new LanternQuestRunner(this, lv, this.hero, this.sfx);
     this.buildFinish();
     this.arrow = this.buildArrow();
@@ -155,7 +173,7 @@ export class LevelScene extends Phaser.Scene {
       dt,
     );
 
-    body.setVelocityX(out.vx);
+    body.setVelocityX(this.baddies.knockVx ?? out.vx);
     if (out.jumpVy !== undefined) body.setVelocityY(out.jumpVy);
     body.setGravityY(out.extraGravity);
     // Cap falling speed only. (Arcade's maxVelocity caps both directions, which would also
@@ -192,6 +210,63 @@ export class LevelScene extends Phaser.Scene {
     this.updateTrail(dt, out.dashing);
     this.updateHint(dt);
     this.quest?.update(dt, out.facing);
+    this.power.update(dt);
+    this.baddies.update(dt, out.facing);
+    if (this.power.powers.magnet) this.pullDiamonds();
+  }
+
+  /** Diamond magnet: diamonds near the hero fly to them. */
+  private pullDiamonds(): void {
+    const r2 = POWERS.magnetRadius ** 2;
+    for (const obj of this.gems.getChildren()) {
+      const gem = obj as Phaser.Physics.Arcade.Image;
+      if (!gem.body?.enable) continue;
+      if ((gem.x - this.hero.x) ** 2 + (gem.y - this.hero.y) ** 2 > r2) continue;
+      gem.disableBody(false, false);
+      this.tweens.killTweensOf(gem);
+      this.tweens.add({
+        targets: gem,
+        x: this.hero.x,
+        y: this.hero.y,
+        duration: 180,
+        ease: 'Quad.In',
+        onComplete: () => {
+          gem.setVisible(false);
+          this.countDiamond();
+        },
+      });
+    }
+  }
+
+  /** Dropped diamonds (after a bump) are a small pool of bouncy gems that stay until grabbed (G1). */
+  private buildDropped(): void {
+    this.dropped = this.physics.add.group({ allowGravity: true, bounceY: 0.5, bounceX: 0.4, collideWorldBounds: true });
+    for (let i = 0; i < HIT.dropMax * 2; i++) {
+      const g = this.dropped.create(0, 0, 'diamond') as Phaser.Physics.Arcade.Image;
+      g.disableBody(true, true);
+      g.setDepth(9);
+    }
+    this.physics.add.collider(this.dropped, this.solidBodies);
+    this.physics.add.collider(this.dropped, this.oneWayBodies);
+    this.physics.add.overlap(this.hero, this.dropped, (_h, obj) => {
+      const gem = obj as Phaser.Physics.Arcade.Image;
+      if (this.time.now < (gem.getData('grabAt') as number)) return;
+      gem.disableBody(true, true);
+      this.countDiamond();
+    });
+  }
+
+  private dropDiamonds(n: number): void {
+    const lost = this.bag.drop(n);
+    this.hudCount.setText(this.countLabel());
+    for (let i = 0; i < lost; i++) {
+      const gem = this.dropped.getFirstDead(false) as Phaser.Physics.Arcade.Image | null;
+      if (!gem) break;
+      gem.enableBody(true, this.hero.x, this.hero.y - 20, true, true);
+      gem.setData('grabAt', this.time.now + HIT.regrabAfter * 1000);
+      const a = -Math.PI / 2 + ((i / Math.max(lost - 1, 1)) - 0.5) * 2.2;
+      gem.setVelocity(Math.cos(a) * 260, Math.sin(a) * 420 - 100);
+    }
   }
 
   private handleSwap(tab: boolean, one: boolean, two: boolean): void {
@@ -425,6 +500,7 @@ export class LevelScene extends Phaser.Scene {
       body.checkCollision.right = false;
       bodies.push(plat);
     }
+    this.oneWayBodies = bodies;
     this.physics.add.collider(this.hero, bodies);
   }
 
@@ -454,7 +530,7 @@ export class LevelScene extends Phaser.Scene {
 
   /** Diamonds (B10). Each one is collected once: its body switches off and it pops away. */
   private buildDiamonds(): void {
-    const gems = this.physics.add.staticGroup();
+    const gems = (this.gems = this.physics.add.staticGroup());
     for (const d of this.level.diamonds) {
       const gem = gems.create(d.x, d.y, 'diamond') as Phaser.Physics.Arcade.Image;
       // A gentle shimmer, out of step from gem to gem so the trail twinkles (slow, G7).
@@ -476,6 +552,11 @@ export class LevelScene extends Phaser.Scene {
       ease: 'Cubic.Out',
       onComplete: () => gem.setVisible(false),
     });
+    this.countDiamond();
+  }
+
+  /** Add one diamond: ding (rising notes for quick grabs) and bump the counter. */
+  private countDiamond(): void {
     const step = this.bag.collect(this.time.now / 1000);
     this.sfx.ding(step);
     this.hudCount.setText(this.countLabel());

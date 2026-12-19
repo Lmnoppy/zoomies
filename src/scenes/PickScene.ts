@@ -96,6 +96,7 @@ export class PickScene extends Phaser.Scene {
     this.highlight(i, false);
     Sfx.for(this).jingle();
     const hero = ORDER[i];
+    this.registry.set('swordTier', 0); // a new game starts with no sword
     this.cameras.main.fadeOut(350, 205, 239, 253);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('level', { hero }));
   }
