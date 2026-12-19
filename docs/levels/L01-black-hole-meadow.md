@@ -199,3 +199,6 @@ Each section is 30 tiles (1200 px) wide; the map is 300 × 18 tiles (12000 × 72
 ##############################
 ##############################
 ```
+
+**Lower route:** the speedway has a secret tunnel underneath (feature card 015), open after the level has been
+finished once. The code in `src/levels/` is the source for the layout.

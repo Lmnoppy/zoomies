@@ -26,8 +26,8 @@ interface CelebrateData {
 
 /**
  * Storyboard panel 8: every level ends in a party (G6). Confetti, the hero dancing, the diamond
- * tally and 3 stars, ALWAYS 3 (no grading toddlers). Any key goes straight on to the next level
- * (after the last level, back to the title).
+ * tally and 3 stars, ALWAYS 3 (no grading toddlers). Any key goes back to the planet map with the
+ * next level ready.
  */
 export class CelebrateScene extends Phaser.Scene {
   private result!: CelebrateData;
@@ -190,18 +190,17 @@ export class CelebrateScene extends Phaser.Scene {
   }
 
   /**
-   * Straight on to the next level, or back to the title after the last one (the Pick screen then
-   * remembers your hero). With the grown-up `?level=` shortcut, replay the same level instead, so
-   * testing one level stays on that level.
+   * Back to the planet map, with the next level ready to pick (after the last level, the first again).
+   * With the grown-up `?level=` shortcut, replay the same level instead, so testing one level stays on it.
    */
   private goNext(): void {
     const devLevel = this.registry.get('devLevel') as number | undefined;
-    if (devLevel !== undefined) this.go('level', devLevel);
-    else if (this.result.level + 1 < LEVELS.length) this.go('level', this.result.level + 1);
-    else this.go('title');
+    if (devLevel !== undefined) return this.go('level', devLevel);
+    this.registry.set('lastLevel', (this.result.level + 1) % LEVELS.length);
+    this.go('map');
   }
 
-  private go(scene: 'level' | 'title', level = 0): void {
+  private go(scene: 'level' | 'title' | 'map', level = 0): void {
     if (this.leaving) return;
     this.leaving = true;
     Sfx.for(this).jingle();

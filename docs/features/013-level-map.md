@@ -7,10 +7,11 @@ After picking a hero, a little planet map shows the five levels as round stops j
 each with its friend (or a wolf for the meadow) and a big number. Every level is open.
 ←/→ (or A/D) walk the hero along the path, Space/Enter plays, and 1–5 jump straight to a level.
 It remembers the last level played. Hold Esc to go back to choosing a hero (G8).
-Finishing a level still goes straight on to the next one (no menu in between).
+After the party, any key comes back to the map with the next level ready (user, 2026-12-19).
+A level whose secret tunnel is open shows a small badge (a diamond over a down arrow).
 
 ## Code
-`src/scenes/MapScene.ts`. Registry keys `lastLevel` and `score` (reset to 0 when a level is chosen here).
+`src/scenes/MapScene.ts`. Registry keys `lastLevel` and `score` (the score runs across levels and goes back to 0 when a hero is picked).
 
 ## Toddler Check
 G5: pictures and numbers, no reading. G8: Esc needs a hold.

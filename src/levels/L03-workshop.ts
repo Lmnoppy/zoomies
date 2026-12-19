@@ -1,5 +1,5 @@
 import { BADDIES, LEVEL } from '../config/tuning';
-import { joinSections, parseLevel } from './parseLevel';
+import { deepen, joinSections, parseLevel, TUNNEL_DEPTH, withTunnel } from './parseLevel';
 
 /**
  * L03 Big Morag's Workshop: find Morag's 4 lost tools and bring them home. Notes: docs/levels/L03-morags-workshop.md.
@@ -51,8 +51,8 @@ const SECTIONS: string[][] = [
     '##############################',
     '##############################',
   ],
-  // Speedway past Big Bruno
-  [
+  // Speedway past Big Bruno, secret tunnel with a diamond magnet underneath (opens after a first finish)
+  withTunnel([
     '                              ',
     '                              ',
     '                              ',
@@ -65,7 +65,7 @@ const SECTIONS: string[][] = [
     '* * * * * *   b    * * * * * *',
     '##############################',
     '##############################',
-  ],
+  ], 'm'),
   // Steps up to the third tool, and a sword
   [
     '                              ',
@@ -128,6 +128,6 @@ const SECTIONS: string[][] = [
   ],
 ];
 
-const map = joinSections(SECTIONS, LEVEL.rows);
+const map = joinSections(deepen(SECTIONS, TUNNEL_DEPTH), LEVEL.rows + TUNNEL_DEPTH);
 
 export const L03 = { map, data: parseLevel(map, LEVEL.tile, BADDIES.patrolTiles) };

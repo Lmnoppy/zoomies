@@ -4,7 +4,8 @@ import { STORYBOARD_EXTRAS } from '../config/palette';
 import { Hero } from '../entities/Hero';
 import { HeroPicture } from '../entities/HeroPicture';
 import { LEVELS, type LevelDef } from '../levels';
-import type { LevelData, Rect } from '../levels/parseLevel';
+import { lockTunnels, type LevelData, type Rect } from '../levels/parseLevel';
+import { settings, updateSettings } from '../systems/Settings';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { DiamondBag } from '../systems/DiamondBag';
 import { HoldTimer } from '../systems/HoldTimer';
@@ -47,6 +48,7 @@ export class LevelScene extends Phaser.Scene {
   private grabbers!: GrabberRunner;
   /** Seconds since the level started (counts UP; only ever adds bonus points). */
   private elapsed = 0;
+  private tunnelsOpen = false;
   private hudClock!: Phaser.GameObjects.Text;
   /**
    * Up/down camera offset: on the ground the view sits exactly as in a level with no tunnels; it only
@@ -96,7 +98,9 @@ export class LevelScene extends Phaser.Scene {
     this.crystalPushTime = 0;
     this.levelIndex = Phaser.Math.Clamp(data.level ?? 0, 0, LEVELS.length - 1);
     this.def = LEVELS[this.levelIndex];
-    this.level = this.def.data;
+    // Secret tunnels open once the level has been finished once (until then the holes are ground).
+    this.tunnelsOpen = settings().cleared.includes(this.def.id);
+    this.level = this.tunnelsOpen ? this.def.data : lockTunnels(this.def.data);
     this.quest = undefined;
     this.forceArrowUntil = 0;
     this.elapsed = 0;
@@ -111,7 +115,7 @@ export class LevelScene extends Phaser.Scene {
     // Lower routes: the rock under the ground is a dark cave, so a tunnel reads as a tunnel.
     const surface = (LEVEL.rows - 2) * lv.tile;
     if (lv.height > surface + 2 * lv.tile) {
-      this.add.rectangle(0, surface + lv.tile, lv.width, lv.height - surface, STORYBOARD_EXTRAS.caveCeiling).setOrigin(0).setDepth(-10);
+      this.add.rectangle(0, surface, lv.width, lv.height - surface, STORYBOARD_EXTRAS.caveCeiling).setOrigin(0).setDepth(-10);
     }
     this.sfx = Sfx.for(this);
     // The jig, a touch slower in the calmer, darker worlds.
@@ -741,6 +745,8 @@ export class LevelScene extends Phaser.Scene {
   private finish(): void {
     if (this.leaving) return;
     this.leaving = true;
+    const firstTime = !settings().cleared.includes(this.def.id);
+    if (firstTime) updateSettings((s) => s.cleared.push(this.def.id));
     this.hero.body.setVelocity(0, this.hero.body.velocity.y);
     this.arrow.setVisible(false);
     // The bagpipe sting (Music) is the end-of-level fanfare now.

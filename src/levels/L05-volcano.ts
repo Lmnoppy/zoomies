@@ -1,5 +1,5 @@
 import { BADDIES, LEVEL } from '../config/tuning';
-import { joinSections, parseLevel } from './parseLevel';
+import { deepen, joinSections, parseLevel, TUNNEL_DEPTH, withTunnel } from './parseLevel';
 
 /**
  * L05 Ember's Volcano (last level): Ember the little fire dragon has a cold. Find 3 warm honey drinks
@@ -52,8 +52,8 @@ const SECTIONS: string[][] = [
     '##############################',
     '##############################',
   ],
-  // Big Bruno and a shield
-  [
+  // Big Bruno and a shield, secret tunnel with a diamond magnet underneath (opens after a first finish)
+  withTunnel([
     '                              ',
     '                              ',
     '                              ',
@@ -66,7 +66,7 @@ const SECTIONS: string[][] = [
     '* * * *     b     * * * * * * ',
     '##############################',
     '##############################',
-  ],
+  ], 'm'),
   // Second drink: bounce up
   [
     '                              ',
@@ -129,6 +129,6 @@ const SECTIONS: string[][] = [
   ],
 ];
 
-const map = joinSections(SECTIONS, LEVEL.rows);
+const map = joinSections(deepen(SECTIONS, TUNNEL_DEPTH), LEVEL.rows + TUNNEL_DEPTH);
 
 export const L05 = { map, data: parseLevel(map, LEVEL.tile, BADDIES.patrolTiles) };

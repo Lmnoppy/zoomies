@@ -1,5 +1,5 @@
 import { BADDIES, LEVEL } from '../config/tuning';
-import { joinSections, parseLevel } from './parseLevel';
+import { deepen, joinSections, parseLevel, TUNNEL_DEPTH, withTunnel } from './parseLevel';
 
 /**
  * L01 Black Hole Meadow. Design notes, beat chart and legend: docs/levels/L01-black-hole-meadow.md.
@@ -52,8 +52,8 @@ const SECTIONS: string[][] = [
     '##############################',
     '##############################',
   ],
-  // Speedway: dash!
-  [
+  // Speedway: dash! Secret tunnel underneath (opens after the level is finished once).
+  withTunnel([
     '                              ',
     '                              ',
     '                              ',
@@ -66,7 +66,7 @@ const SECTIONS: string[][] = [
     '***************w**************',
     '##############################',
     '##############################',
-  ],
+  ]),
   // Twist: crystal wall, diamond arc shows the spin
   [
     '                              ',
@@ -159,6 +159,6 @@ const SECTIONS: string[][] = [
   ],
 ];
 
-const map = joinSections(SECTIONS, LEVEL.rows);
+const map = joinSections(deepen(SECTIONS, TUNNEL_DEPTH), LEVEL.rows + TUNNEL_DEPTH);
 
 export const L01 = { map, data: parseLevel(map, LEVEL.tile, BADDIES.patrolTiles) };

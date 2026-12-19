@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CRYSTAL, DIAMONDS, HERO, LEVEL, WORLD } from '../config/tuning';
 import { LEVELS } from './index';
-import { deepen, joinSections, parseLevel } from './parseLevel';
+import { deepen, joinSections, lockTunnels, parseLevel, withTunnel } from './parseLevel';
 
 describe('parseLevel', () => {
   const map = [
@@ -148,7 +148,7 @@ describe('lower routes', () => {
     expect(out[1]).toEqual(['  ', '##', '  ', '##']);
   });
 
-  it.each(['L02', 'L04'])('%s has a secret tunnel full of diamonds, with a bounce pad out at BOTH ends', (id) => {
+  it.each(LEVELS.map((l) => l.id))('%s has a secret tunnel full of diamonds, with a bounce pad out at BOTH ends', (id) => {
     const { data } = LEVELS.find((l) => l.id === id)!;
     const surface = (LEVEL.rows - 2) * data.tile;
     const below = data.diamonds.filter((d) => d.y > surface);
@@ -158,5 +158,28 @@ describe('lower routes', () => {
     const right = Math.max(...below.map((d) => d.x));
     expect(pads.some((p) => p.x <= left)).toBe(true);
     expect(pads.some((p) => p.x >= right)).toBe(true);
+  });
+
+  it.each(LEVELS.map((l) => [l.id, l.data] as const))('%s before its first finish: the holes are ground and nothing below counts', (_id, data) => {
+    const locked = lockTunnels(data);
+    const surface = (LEVEL.rows - 2) * data.tile;
+    expect(data.lids.length).toBeGreaterThan(0);
+    expect(locked.lids).toEqual([]);
+    expect([...locked.diamonds, ...locked.powerUps, ...locked.bouncePads].every((p) => p.y <= surface)).toBe(true);
+    // The walking surface is flat over the holes: every column has ground at the surface.
+    const cols = Math.round(data.width / data.tile);
+    for (let c = 0; c < cols; c++) {
+      const x = c * data.tile + data.tile / 2;
+      const top = Math.min(...locked.solids.filter((r) => x > r.x && x < r.x + r.w).map((r) => r.y));
+      expect(top).toBeLessThanOrEqual(surface);
+    }
+    // Every diamond left is still there to find, so "all of them" is possible the first time.
+    expect(locked.diamonds.length).toBe(data.diamonds.filter((d) => d.y <= surface).length);
+  });
+
+  it('withTunnel refuses to put a hole under a baddie', () => {
+    const sec = [...Array(10).fill(' '.repeat(30)), '#'.repeat(30), '#'.repeat(30)];
+    sec[9] = '   w' + ' '.repeat(26);
+    expect(() => withTunnel(sec)).toThrow();
   });
 });

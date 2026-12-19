@@ -1,5 +1,5 @@
 import { BADDIES, LEVEL } from '../config/tuning';
-import { deepen, joinSections, parseLevel } from './parseLevel';
+import { deepen, joinSections, parseLevel, TUNNEL_DEPTH, withTunnel } from './parseLevel';
 
 /**
  * L02 Crystal Caves: Wisp's lantern quest. Notes and beat chart: docs/levels/L02-crystal-caves.md.
@@ -67,8 +67,8 @@ const SECTIONS: string[][] = [
     '##############################',
   ],
   // Speedway through the glowing crystals, with a secret tunnel underneath: drop down a hole for a
-  // row of extra diamonds, and a mushroom at each end bounces you back up (so you can go either way).
-  [
+  // row of extra diamonds, and a mushroom at each end bounces you back up (so you can go either way). Opens after a first finish.
+  withTunnel([
     '                              ',
     '                              ',
     '                              ',
@@ -79,14 +79,9 @@ const SECTIONS: string[][] = [
     '                              ',
     '                              ',
     '**********k***********z*******',
-    '##    ##################    ##',
-    '##    ##################    ##',
-    '##                          ##',
-    '##  * * * * * * * * * * *   ##',
-    '## ^ * * * * * * * * * *  ^ ##',
     '##############################',
     '##############################',
-  ],
+  ]),
   // Cave steps, lantern on top
   [
     '                              ',
@@ -134,8 +129,6 @@ const SECTIONS: string[][] = [
   ],
 ];
 
-/** Rows of rock under the ground, for the secret tunnel (the camera dips down to show it). */
-const DEEP = 5;
-const map = joinSections(deepen(SECTIONS, DEEP), LEVEL.rows + DEEP);
+const map = joinSections(deepen(SECTIONS, TUNNEL_DEPTH), LEVEL.rows + TUNNEL_DEPTH);
 
 export const L02 = { map, data: parseLevel(map, LEVEL.tile, BADDIES.patrolTiles) };

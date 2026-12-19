@@ -1,5 +1,5 @@
 import { BADDIES, LEVEL } from '../config/tuning';
-import { deepen, joinSections, parseLevel } from './parseLevel';
+import { deepen, joinSections, parseLevel, TUNNEL_DEPTH, withTunnel } from './parseLevel';
 
 /**
  * L04 Dougie's Hill: Dougie the Dino's 4 eggs rolled down the hill. Catch them (they roll away when
@@ -98,8 +98,8 @@ const SECTIONS: string[][] = [
     '##############################',
   ],
   // Speedway with the fourth egg, over a secret burrow: drop down either hole for extra diamonds
-  // and a shield bubble; a mushroom at each end bounces you back up.
-  [
+  // and a shield bubble; a mushroom at each end bounces you back up. Opens after a first finish.
+  withTunnel([
     '                              ',
     '                              ',
     '                              ',
@@ -110,14 +110,9 @@ const SECTIONS: string[][] = [
     '                              ',
     '                              ',
     '* * * * * *   L   * * * * * * ',
-    '##    ##################    ##',
-    '##    ##################    ##',
-    '##                          ##',
-    '##   * * * * * * * * * *    ##',
-    '## ^  * * * * O * * * *   ^ ##',
     '##############################',
     '##############################',
-  ],
+  ], 'O'),
   // Dougie's nest by the loch
   [
     '                              ',
@@ -135,8 +130,6 @@ const SECTIONS: string[][] = [
   ],
 ];
 
-/** Rows of rock under the ground, for the secret burrow (the camera dips down to show it). */
-const DEEP = 5;
-const map = joinSections(deepen(SECTIONS, DEEP), LEVEL.rows + DEEP);
+const map = joinSections(deepen(SECTIONS, TUNNEL_DEPTH), LEVEL.rows + TUNNEL_DEPTH);
 
 export const L04 = { map, data: parseLevel(map, LEVEL.tile, BADDIES.patrolTiles) };

@@ -13,8 +13,8 @@ describe('Settings', () => {
   });
   it('saves and loads back', () => {
     const s = mem();
-    saveSettings(s, { music: false, sound: true, names: { logan: 'Finn', islay: 'Isla' }, best: 1234 });
-    expect(loadSettings(s)).toEqual({ music: false, sound: true, names: { logan: 'Finn', islay: 'Isla' }, best: 1234 });
+    saveSettings(s, { music: false, sound: true, names: { logan: 'Finn', islay: 'Isla' }, best: 1234, cleared: ['L02'] });
+    expect(loadSettings(s)).toEqual({ music: false, sound: true, names: { logan: 'Finn', islay: 'Isla' }, best: 1234, cleared: ['L02'] });
   });
   it('survives broken or odd saved data', () => {
     const s = mem();

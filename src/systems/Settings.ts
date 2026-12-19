@@ -12,6 +12,8 @@ export interface SettingsData {
   names: Record<HeroId, string>;
   /** Best total score so far (bragging rights only). */
   best: number;
+  /** Ids of levels finished at least once: their secret tunnels are open. */
+  cleared: string[];
 }
 
 export const DEFAULT_SETTINGS: SettingsData = {
@@ -19,6 +21,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   sound: true,
   names: { logan: 'Logan', islay: 'Islay' },
   best: 0,
+  cleared: [],
 };
 
 export const NAME_MAX = 10;
@@ -44,6 +47,7 @@ export function loadSettings(storage: Pick<Storage, 'getItem'> | undefined): Set
         islay: cleanName(String(raw.names?.islay ?? ''), d.names.islay),
       },
       best: Number.isFinite(raw.best) && (raw.best as number) > 0 ? Math.floor(raw.best as number) : 0,
+      cleared: Array.isArray(raw.cleared) ? raw.cleared.filter((id): id is string => typeof id === 'string') : [],
     };
   } catch {
     return structuredClone(d); // broken data: just start fresh, never crash (G8)

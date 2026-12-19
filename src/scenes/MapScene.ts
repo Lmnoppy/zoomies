@@ -7,6 +7,7 @@ import { buildBackdrop, FONT, SKY_FOR } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
+import { settings } from '../systems/Settings';
 
 /** Who lives in each world, shown on its stop. */
 const WHO: Record<string, StoryArtKey> = { L01: 'wolf', L02: 'wisp', L03: 'morag', L04: 'dougie', L05: 'dragon-well' };
@@ -55,7 +56,15 @@ export class MapScene extends Phaser.Scene {
       const disc = this.add.circle(0, 0, 78, look.near).setStrokeStyle(8, look.edge);
       const who = storyImage(this, WHO[lv.id], 0, 46, 120).setFlipX(false);
       const num = this.add.text(0, -98, String(i + 1), { fontFamily: FONT, fontSize: '44px', color: '#ffd34d', stroke: '#0a0828', strokeThickness: 8 }).setOrigin(0.5);
-      this.stops.push(this.add.container(xs[i], ys[i], [disc, who, num]));
+      const parts: Phaser.GameObjects.GameObject[] = [disc, who, num];
+      // Finished once: its secret tunnel is open. A little badge (a diamond over a down arrow) says so.
+      if (settings().cleared.includes(lv.id) && lv.data.lids.length > 0) {
+        const badge = this.add.graphics();
+        badge.fillStyle(0x0a0828, 0.85).fillCircle(58, 54, 26).lineStyle(3, 0xffd34d, 1).strokeCircle(58, 54, 26);
+        badge.fillStyle(0xffd34d, 1).fillTriangle(48, 60, 68, 60, 58, 72);
+        parts.push(badge, this.add.image(58, 46, 'diamond').setScale(0.9));
+      }
+      this.stops.push(this.add.container(xs[i], ys[i], parts));
     });
     this.ring = this.add.circle(xs[this.index], ys[this.index], 92).setStrokeStyle(10, 0xffd34d).setFillStyle();
     this.tweens.add({ targets: this.ring, scale: 1.08, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -104,7 +113,6 @@ export class MapScene extends Phaser.Scene {
     this.going = true;
     Sfx.for(this).jingle();
     this.registry.set('lastLevel', this.index);
-    this.registry.set('score', 0); // a fresh run from the map starts the score at 0
     this.cameras.main.fadeOut(350, 205, 239, 253);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('level', { hero: this.hero, level: this.index }));
   }

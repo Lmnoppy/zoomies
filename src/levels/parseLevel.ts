@@ -4,7 +4,8 @@
  *
  * Legend: # solid, = one-way platform, * diamond, C crystal wall (stands on the tile below),
  * ^ bounce pad, S start, F finish, L a friend's lost thing (quest item), W where the quest friend waits,
- * ~ wobbly bridge plank (a one-way platform that sways a little).
+ * ~ wobbly bridge plank (a one-way platform that sways a little),
+ * h a hole into a secret tunnel: solid ground (a lid) until the level has been finished once.
  * Baddies (stand on the tile below): w wolf, k skeleton, z zombie, b Big Bruno the orc, g a Grabber.
  * Power-ups (float like diamonds): O shield bubble, s sword (next one up), X magic sword, m diamond magnet.
  * Anything else is sky.
@@ -52,6 +53,8 @@ export interface LevelData {
   powerUps: PowerUpSpawn[];
   /** Grabbers (sneaky diamond-nickers): x = centre, y = bottom, wandering between minX and maxX. */
   grabbers: PatrolSpawn[];
+  /** Lids over the tunnel holes (legend h): solid until the level's tunnels are unlocked. */
+  lids: Rect[];
 }
 
 export interface PatrolSpawn extends Point {
@@ -211,5 +214,51 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
     baddies,
     powerUps,
     grabbers,
+    lids: mergeRuns(map, 'h', tile),
   };
+}
+
+/**
+ * The level as played before its tunnels are unlocked: the holes are closed with ground and nothing
+ * down below is counted (so "every diamond" is still possible the first time).
+ */
+export function lockTunnels(data: LevelData): LevelData {
+  if (data.lids.length === 0) return data;
+  const below = Math.max(...data.lids.map((l) => l.y + l.h));
+  const above = <T extends Point>(list: T[]) => list.filter((p) => p.y <= below);
+  return {
+    ...data,
+    solids: [...data.solids, ...data.lids],
+    lids: [],
+    diamonds: above(data.diamonds),
+    powerUps: above(data.powerUps),
+    bouncePads: above(data.bouncePads),
+  };
+}
+
+/** Rows a tunnel section adds under the ground (2 rows of ground stay on top, 2 of floor at the bottom). */
+export const TUNNEL_DEPTH = 5;
+
+/**
+ * Lower routes: turns an ordinary flat 30-wide section (last 2 rows ground) into one with a secret
+ * tunnel underneath: a 4-wide hole (legend h) near each end, a 3-row tunnel full of diamonds, a bounce
+ * pad one tile in from each end to spring back up, and an optional prize (a power-up char) in the middle.
+ * Nothing that needs ground (baddies, walls, pads, start, finish) may stand over the holes.
+ */
+export function withTunnel(section: string[], prize?: string): string[] {
+  const w = section[0].length;
+  const top = section.slice(0, -2);
+  const standing = top[top.length - 1];
+  const holes = [2, 3, 4, 5, w - 6, w - 5, w - 4, w - 3];
+  for (const c of holes) {
+    if (!' *'.includes(standing[c])) throw new Error(`withTunnel: '${standing[c]}' stands over a hole at col ${c}`);
+  }
+  const lid = [...'#'.repeat(w)].map((ch, c) => (holes.includes(c) ? 'h' : ch)).join('');
+  const room = '##' + ' '.repeat(w - 4) + '##';
+  const upper = [...room].map((ch, c) => (c >= 4 && c <= w - 6 && c % 2 === 0 ? '*' : ch)).join('');
+  const lower = [...room]
+    .map((ch, c) => (c === 3 || c === w - 4 ? '^' : c >= 5 && c <= w - 7 && c % 2 === 1 ? '*' : ch))
+    .map((ch, c) => (prize && c === Math.floor(w / 2) - 1 ? prize : ch))
+    .join('');
+  return [...top, lid, lid, room, upper, lower, '#'.repeat(w), '#'.repeat(w)];
 }

@@ -17,7 +17,7 @@
 | 8 | Home | Wisp's door opens (5 lanterns) → party |
 
 ## Lower route
-The speedway has a secret tunnel underneath (feature card 015): drop down either hole for a row of extra
+The speedway has a secret tunnel underneath (feature card 015; it opens after the level has been finished once): drop down either hole for a row of extra
 diamonds; a bounce pad at each end springs you back up. The map is 5 rows deeper than the screen; the
 camera glides down to show the tunnel. The layout below shows the level before the tunnel was added: the
 code in `src/levels/` is the source.
