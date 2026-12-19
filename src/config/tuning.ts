@@ -260,4 +260,10 @@ export const EMBER = {
 /** The black hole's look and size come from the storyboard (src/config/palette.ts); only its motion is tuned here. */
 export const BLACK_HOLE = {
   shimmerTime: 3.2,
+  /** Seconds for a hot clump of gas to go once round the disk (slow: calm, never dizzy). */
+  orbitTime: 16,
+  /** How many glowing clumps ride the disk. */
+  clumps: 7,
+  /** Seconds for the bright glint to creep once round the photon ring. */
+  glintTime: 24,
 } as const;

@@ -6,7 +6,9 @@ import { STORYBOARD_HOLE as H } from '../config/palette';
  * An Cuairteag Mhòr, the big black hole in the sky (B12), drawn exactly as in the storyboard's Sky
  * frame (sizes and colours in palette.ts): warm glow, the flat disk behind, the soft lensed ring,
  * a thin photon ring, the black hole, then the lower half of the disk crossing in front.
- * It only shimmers slowly (no flashing, G7). Origin is the centre.
+ * It only moves slowly (no flashing, G7, and gentle on the eyes): glowing clumps of gas ride round the
+ * disk (brighter on the side coming towards us, and hidden when they pass behind the hole), a soft
+ * glint creeps round the photon ring, and the lensed ring breathes. Origin is the centre.
  */
 export function drawBlackHole(scene: Phaser.Scene, x: number, y: number): Phaser.GameObjects.Container {
   const c = scene.add.container(x, y);
@@ -30,6 +32,11 @@ export function drawBlackHole(scene: Phaser.Scene, x: number, y: number): Phaser
   lens.lineStyle(H.lensWidth * 0.3, light, 0.9).strokeCircle(0, -4, H.lens);
   c.add(lens);
 
+  // Clumps on the far half of their orbit ride here, behind the hole.
+  const behind = scene.add.container(0, 0);
+  c.addAt(behind, 2);
+  scene.tweens.add({ targets: lens, alpha: { from: 1, to: 0.75 }, duration: 5000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+
   const hole = scene.add.graphics();
   hole.lineStyle(3, H.photonColour, 1).strokeCircle(0, 0, H.photon);
   hole.fillStyle(H.holeColour, 1).fillCircle(0, 0, H.hole);
@@ -41,6 +48,41 @@ export function drawBlackHole(scene: Phaser.Scene, x: number, y: number): Phaser
   front.fillStyle(0xfff8e0, 0.7);
   front.fillPoints(halfEllipse(300, 14, 4), true);
   c.add(front);
+
+  // A soft glint creeping round the photon ring.
+  const glint = scene.add.graphics();
+  glint.lineStyle(4, H.photonColour, 0.6).beginPath().arc(0, 0, H.photon + 1, 0, 0.9).strokePath();
+  glint.lineStyle(2, H.photonColour, 1).beginPath().arc(0, 0, H.photon + 1, 0.25, 0.65).strokePath();
+  c.addAt(glint, c.getIndex(hole) + 1);
+  scene.tweens.add({ targets: glint, angle: 360, duration: BLACK_HOLE.glintTime * 1000, repeat: -1 });
+
+  // Glowing clumps orbiting in the disk (anticlockwise as seen: coming towards us on the left).
+  const inFront = scene.add.container(0, 0);
+  c.add(inFront);
+  const clumps = Array.from({ length: BLACK_HOLE.clumps }, (_, i) => ({
+    dot: scene.add.ellipse(0, 0, 34, 9, H.photonColour, 1),
+    phase: (i / BLACK_HOLE.clumps) * Math.PI * 2,
+    r: 0.45 + 0.4 * ((i * 0.37) % 1), // spread across the disk, inner ones go round faster
+  }));
+  clumps.forEach((k) => inFront.add(k.dot));
+  const place = (time: number): void => {
+    for (const k of clumps) {
+      const a = k.phase + ((time / 1000) * Math.PI * 2) / (BLACK_HOLE.orbitTime * k.r);
+      const x = Math.cos(a) * H.diskRx * k.r;
+      const y = Math.sin(a) * H.diskRy * k.r;
+      const towards = -Math.cos(a); // left side comes towards us: brighter (beaming)
+      k.dot.setPosition(x, y).setAlpha(0.6 + 0.35 * towards).setScale(0.7 + 0.5 * k.r, 1);
+      const layer = y < 0 ? behind : inFront;
+      if (k.dot.parentContainer !== layer) {
+        k.dot.parentContainer?.remove(k.dot);
+        layer.add(k.dot);
+      }
+    }
+  };
+  place(scene.time.now);
+  const onUpdate = (time: number): void => place(time);
+  scene.events.on(Phaser.Scenes.Events.UPDATE, onUpdate);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, onUpdate));
 
   // Slow shimmer: brighter streaks drifting along the disk.
   for (let k = 0; k < 3; k++) {
