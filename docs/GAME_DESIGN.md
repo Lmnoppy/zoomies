@@ -41,12 +41,13 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 |---|---|---|
 | Shield bubble | Absorbs one hit with a pop | Until hit |
 | Fire / water bubbles (later) | Immune to Ember's puffs / swim in the loch | Until hit |
-| Speed boots | Even faster, rainbow trail | 10 s |
+| Speed boots (later: needs a calm version, motion comfort) | Even faster, rainbow trail | 10 s |
 | Diamond magnet | Pulls nearby diamonds | 10 s |
 | Swords | Wooden → Iron → Crystal: bigger swipe and sparkle | Permanent upgrade |
 | **Claidheamh Draoidheil** (Magic Sword) | Glowing star sword; swipe sends a wave that turns every baddie on screen into flowers | 15 s, rare |
 
 ## Core rules
+- Baddies and power-ups greybox: feature card 006. Beat a baddie by dashing, landing on its head, or getting close with a sword (auto-swipe). A new game starts with no sword.
 - Diamonds: 100 = extra treat (a new trail colour or hat). Getting hit drops up to 10 diamonds that can be regrabbed.
 - No lives, no game over. Falling bounces you back on a trampoline cloud.
 - Level = 2–4 min, ends with the friend's celebration dance.
