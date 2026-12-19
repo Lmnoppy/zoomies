@@ -109,6 +109,11 @@ Every feature goes through the same six steps. Each step has a check before movi
 
 Milestones: M0 setup → M1 movement → M2 world + diamonds → M3 baddies → M4 power-ups → M5 Wisp's quest → M6 more friends, orc, zombies, dragon → M7 polish and package. Ship something playable to the kids at the end of every milestone.
 
+**Build order (agreed 2026-12-19, details in `docs/ADLC.md` §5):** gameplay greybox first (quests,
+baddies, power-ups, levels as blocks), then character and world art, then animation and polish. The one
+exception is early art for Logan and Islay, done right after Wisp's quest. E6 (greybox first) applies to
+everything else.
+
 ---
 
 ## 4. The plays

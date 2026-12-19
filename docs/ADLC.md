@@ -114,6 +114,21 @@ goes through six phases. Small features can move through all six in one sitting.
 
 Ship something playable to the kids at the end of **every** milestone.
 
+### Build order (agreed 2026-12-19)
+Make it fun with placeholder blocks first, then make it pretty: art is expensive to redo if a level or
+mechanic changes.
+1. **Gameplay greybox:** friends' quests, baddies, power-ups and a few levels, all as coloured blocks.
+   The storyboard is the guide.
+2. **Character and world art:** Logan, Islay, the friends, the baddies and the black hole planet, once
+   shapes and sizes are settled.
+3. **Animation and polish:** run cycles, effects and music last.
+
+**One exception:** the two heroes get early art (right after Wisp's quest), because the kids will love
+seeing them. Keep their collision boxes the same size so the levels still fit.
+
+Progress so far: M0, M1 (title, pick, sounds, quit), M1b (Thunder Dash, Star Spin), M2 (L01 with
+diamonds and the party). Wisp's quest (M5) comes next, ahead of M3 and M4, then hero art.
+
 ---
 
 ## 6. Daily routine
