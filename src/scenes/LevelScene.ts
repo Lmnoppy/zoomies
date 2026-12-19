@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
-import { CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, JUICE, LEVEL, THEMES, WORLD, type HeroId } from '../config/tuning';
+import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, JUICE, LEVEL, THEMES, WORLD, type HeroId } from '../config/tuning';
 import { Hero } from '../entities/Hero';
 import { HeroPicture } from '../entities/HeroPicture';
 import { LEVELS, type LevelDef } from '../levels';
-import type { LevelData } from '../levels/parseLevel';
+import type { LevelData, Rect } from '../levels/parseLevel';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { DiamondBag } from '../systems/DiamondBag';
 import { HoldTimer } from '../systems/HoldTimer';
+import { groundBelow, shadowScale } from '../systems/groundBelow';
 import { LanternQuestRunner } from '../systems/LanternQuestRunner';
 import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
@@ -28,6 +29,9 @@ export class LevelScene extends Phaser.Scene {
   private trail: Phaser.GameObjects.Rectangle[] = [];
   private trailTimer = 0;
   private hudFace!: HeroPicture;
+  private shadow!: Phaser.GameObjects.Ellipse;
+  /** Everything the hero can stand on (solid blocks and one-way platforms), for the shadow. */
+  private floors: Rect[] = [];
   /** Current camera look-ahead in px; glides towards facing × CAMERA.lookAhead. */
   private lookAhead = 0;
   private startHero: HeroId = 'logan';
@@ -84,6 +88,9 @@ export class LevelScene extends Phaser.Scene {
 
     const solids = this.buildGround();
 
+    this.floors = [...lv.solids, ...lv.oneWays];
+    // Soft shadow on the floor under the hero (2.5D, B13); placed each frame in placeShadow().
+    this.shadow = this.add.ellipse(0, 0, HERO.width * 1.1, 12, 0x000000, THEMES[this.def.theme].shadowAlpha);
     this.hero = new Hero(this, lv.start.x, lv.start.y - HERO.height / 2, this.startHero);
     this.motor = new HeroMotor(HERO, HEROES[this.startHero].special);
     this.registry.set('lastHero', this.startHero);
@@ -156,6 +163,7 @@ export class LevelScene extends Phaser.Scene {
     if (body.velocity.y > out.maxFallSpeed) body.setVelocityY(out.maxFallSpeed);
     this.hero.face(out.facing);
     this.hero.picture.setPose(out.state);
+    this.placeShadow();
     this.updateLookAhead(out.facing, dt);
 
     if (out.jumped) {
@@ -549,6 +557,22 @@ export class LevelScene extends Phaser.Scene {
     const dir = targetX < this.hero.x - 20 ? -1 : 1;
     this.arrow.setScale(dir, 1);
     this.arrow.setPosition(this.hero.x + dir * (110 + Math.sin(this.time.now / 160) * 12), this.hero.y - 20);
+  }
+
+  /** Keep the shadow on the floor below the hero, smaller and fainter the higher they are. */
+  private placeShadow(): void {
+    const feetY = this.hero.y + HERO.height / 2;
+    const floorY = groundBelow(this.hero.x, feetY, HERO.width / 2 - 4, this.floors);
+    if (floorY === undefined) {
+      this.shadow.setVisible(false);
+      return;
+    }
+    const s = shadowScale(floorY - feetY, SHADOW.fadeOver, SHADOW.minScale);
+    this.shadow
+      .setVisible(true)
+      .setPosition(this.hero.x, floorY - 2)
+      .setScale(s)
+      .setAlpha(s);
   }
 
   private buildHud(): void {

@@ -153,7 +153,15 @@ export const WISP = {
 } as const;
 
 /** Colours per level theme. */
+/** The hero's shadow stays on the floor below them and shrinks and fades as they go higher. */
+export const SHADOW = {
+  /** Height (px) over which the shadow shrinks to its smallest. */
+  fadeOver: 320,
+  minScale: 0.45,
+} as const;
+
 export const THEMES = {
-  meadow: { ground: 0x80b918, block: 0xa7c957, stroke: 0x3a5a40 },
-  caves: { ground: 0x7b68b5, block: 0x9d8fd6, stroke: 0x4a3d80 },
+  meadow: { ground: 0x80b918, block: 0xa7c957, stroke: 0x3a5a40, shadowAlpha: 0.2 },
+  // Softer in the dim cave, but kept: it shows toddlers where they will land.
+  caves: { ground: 0x7b68b5, block: 0x9d8fd6, stroke: 0x4a3d80, shadowAlpha: 0.13 },
 } as const;

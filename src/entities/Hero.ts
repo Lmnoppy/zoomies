@@ -18,10 +18,9 @@ export class Hero extends Phaser.GameObjects.Container {
     const w = HERO.width;
     const h = HERO.height;
 
-    // A soft shadow under the hero gives a hint of depth (2.5D, B13).
-    const shadow = scene.add.ellipse(0, h / 2 - 2, w * 1.1, 12, 0x000000, 0.18);
+    // The shadow lives in LevelScene so it can stay on the floor while the hero jumps.
     this.picture = new HeroPicture(scene, 0, h / 2, heroId);
-    this.add([shadow, this.picture]);
+    this.add(this.picture);
 
     this.setSize(w, h);
     scene.add.existing(this);

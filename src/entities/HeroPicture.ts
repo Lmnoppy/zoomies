@@ -155,7 +155,9 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     to(this.backArm, running ? -arm : arm * 0.8);
     to(this.flap, flap);
     this.lean += (lean - this.lean) * k;
-    this.art.angle = this.lean;
+    // Rotation happens before the left/right flip, so lean the other way when facing left
+    // (otherwise the hero leans back when running left).
+    this.art.angle = this.lean * this.art.scaleX;
     // Breathing when standing still: a tiny bob of the upper body.
     this.torso.y = p === 'idle' ? Math.sin(this.phase) * 0.8 : 0;
 
@@ -180,7 +182,10 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     if (L.hasCape) {
       tartan(this.flap, L.tartan, -12, 0, 20, 31);
     } else {
-      tartan(this.flap, L.tartan, -3, 0, 7, 18);
+      // A long scarf tail so it streams out behind him when he runs, with a little fringe.
+      tartan(this.flap, L.tartan, -4, 0, 9, 34);
+      this.flap.fillStyle(L.tartan[0], 1);
+      for (const fx of [-3, 0, 3]) this.flap.fillRect(fx - 1, 34, 2, 4);
     }
     this.flap.angle = 8;
 

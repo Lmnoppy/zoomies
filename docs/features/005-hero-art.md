@@ -37,3 +37,10 @@ No files: all art is drawn with Phaser Graphics in code, so there is nothing to 
   the same frame as the keys. G5 no reading: the corner badge is a picture of who is playing.
 - G6 both heroes equal: same size, same detail. G7/G8 keyboard only, Esc hold still quits.
 - Motion comfort: no new camera movement; the flutter and leans are gentle.
+
+## Playtest fixes (2026-12-19)
+- Logan's scarf tail is about twice as long, with a fringe, so it streams out when he runs.
+- Facing left, both heroes now lean forward (the lean was mirrored the wrong way).
+- The shadow stays on the floor under the hero and shrinks and fades as they jump higher
+  (`src/systems/groundBelow.ts`, tested). It is kept in the caves, a little softer, because it shows
+  toddlers where they will land.
