@@ -676,12 +676,16 @@ export class LevelScene extends Phaser.Scene {
       this.finish();
     });
     if (this.quest) return;
-    const pole = this.add.rectangle(f.x, f.y - 120, 10, 240, 0xffffff).setStrokeStyle(3, 0x1d3557);
-    const flag = this.add.container(f.x + 5, f.y - 230, [
-      this.add.rectangle(45, 30, 90, 60, 0x2a9d8f).setStrokeStyle(3, 0x1d3557),
-      this.add.rectangle(45, 30, 90, 12, 0xe0559b, 0.8),
-      this.add.rectangle(45, 30, 12, 60, 0x2f6fde, 0.8),
-    ]);
+    // A tall pole with the Saltire, Scotland's flag: a white diagonal cross on blue.
+    const poleH = 360;
+    const pole = this.add.rectangle(f.x, f.y - poleH / 2, 12, poleH, 0xffffff).setStrokeStyle(3, 0x1d3557);
+    this.add.circle(f.x, f.y - poleH - 6, 10, 0xffd166).setStrokeStyle(3, 0x1d3557).setDepth(5);
+    const saltire = this.add.graphics();
+    saltire.fillStyle(0x005eb8, 1).fillRect(0, 0, 120, 80);
+    saltire.lineStyle(14, 0xffffff, 1).lineBetween(0, 0, 120, 80).lineBetween(0, 80, 120, 0);
+    saltire.lineStyle(3, 0x1d3557, 1).strokeRect(0, 0, 120, 80);
+    const flag = this.add.container(f.x + 6, f.y - poleH + 4, [saltire]);
+    // Gentle flutter (slow, G7).
     this.tweens.add({ targets: flag, scaleX: 0.9, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     pole.setDepth(5);
   }
