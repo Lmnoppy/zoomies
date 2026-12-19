@@ -88,7 +88,11 @@ export class FriendQuestRunner {
       this.items.push(item);
     });
 
-    // Corner slots: one picture per lost thing, bright when found (G5).
+    // Corner slots: one picture per lost thing, bright when found (G5), on a light pill so they read on the night sky.
+    const slotsW = level.items.length * 42 + 12;
+    scene.add.graphics().setScrollFactor(0).setDepth(99)
+      .fillStyle(0xf3edff, 0.9).fillRoundedRect(14, 96, slotsW, 44, 22)
+      .lineStyle(3, 0x0a0828, 0.4).strokeRoundedRect(14, 96, slotsW, 44, 22);
     level.items.forEach((_, i) => {
       this.slots.push(drawItem(scene, this.style.item, 40 + i * 42, 118, false, 0.8, i).setScrollFactor(0).setDepth(100));
     });

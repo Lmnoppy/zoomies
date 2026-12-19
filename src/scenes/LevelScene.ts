@@ -537,15 +537,15 @@ export class LevelScene extends Phaser.Scene {
     for (let px = 10; px < w - 10; px += 22 + rnd() * 30) {
       const kind = theme.detail;
       if (kind === 'grass') {
-        g.fillStyle(0x7d9a4e, 1).fillTriangle(px - 4, 0, px, -10, px + 2, 0).fillTriangle(px, 0, px + 5, -8, px + 7, 0);
+        g.fillStyle(0x2c7a3a, 1).fillTriangle(px - 4, 0, px, -10, px + 2, 0).fillTriangle(px, 0, px + 5, -8, px + 7, 0);
       } else if (kind === 'flower') {
-        if (rnd() < 0.5) g.fillStyle(0x6f8f4a, 1).fillTriangle(px - 4, 0, px, -10, px + 2, 0);
+        if (rnd() < 0.5) g.fillStyle(0x2c7a3a, 1).fillTriangle(px - 4, 0, px, -10, px + 2, 0);
         else {
-          g.lineStyle(2, 0x6f8f4a, 1).lineBetween(px, 0, px, -10);
-          g.fillStyle([0xffffff, 0xffd166, 0xff70a6][Math.floor(rnd() * 3)], 1).fillCircle(px, -12, 4);
+          g.lineStyle(3, 0x2c7a3a, 1).lineBetween(px, 0, px, -10);
+          g.fillStyle(0xa05cd6, 1).fillCircle(px, -12, 5); // the storyboard's purple flowers
         }
       } else if (kind === 'crystal') {
-        if (rnd() < 0.4) g.fillStyle([0x9bf6ff, 0xffc6ff, 0xfdffb6][Math.floor(rnd() * 3)], 0.9).fillTriangle(px - 5, 0, px + 5, 0, px, -14);
+        if (rnd() < 0.4) g.fillStyle([0x7ef0ff, 0xc58cff, 0xff8ac0][Math.floor(rnd() * 3)], 0.9).fillTriangle(px - 5, 0, px + 5, 0, px, -14);
       } else if (rnd() < 0.5) {
         g.fillStyle(theme.stroke, 0.45).fillEllipse(px, -2, 12 + rnd() * 8, 7);
       }
@@ -572,17 +572,14 @@ export class LevelScene extends Phaser.Scene {
         for (let px = 4; px < r.w - 4; px += 20) g.strokeRoundedRect(px, 2, 16, 18, 3);
         this.tweens.add({ targets: g, y: r.y + 5, angle: { from: -0.6, to: 0.6 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       } else {
-        // A floating plank: rounded wood (or a crystal slab in the caves) with a soft shadow under it.
+        // A floating platform as in the storyboard: rounded body in the world's block colour with the
+        // bright edge colour on top.
         plat.setVisible(false);
-        const cave = this.def.theme === 'caves';
-        const [face, edge, grain] = cave ? [0xf3edff, 0x4a3d80, 0x9d8fd6] : [0xddb892, 0x7f5539, 0xb08968];
+        const th = THEMES[this.def.theme];
         const g = this.add.graphics({ x: r.x, y: r.y }).setDepth(2);
-        g.fillStyle(0x000000, 0.12).fillRoundedRect(4, 22, r.w - 8, 8, 4);
-        g.fillStyle(face, 1).fillRoundedRect(0, 0, r.w, 22, 9);
-        g.lineStyle(3, edge, 1).strokeRoundedRect(0, 0, r.w, 22, 9);
-        g.lineStyle(2, grain, cave ? 0.6 : 0.9);
-        for (let px = 18; px < r.w - 18; px += 44) g.lineBetween(px, 8, px + 22, 8);
-        if (!cave) for (const px of [8, r.w - 8]) g.fillStyle(edge, 1).fillCircle(px, 11, 2.5);
+        g.fillStyle(0x000000, 0.15).fillRoundedRect(4, 26, r.w - 8, 8, 4);
+        g.fillStyle(th.block, 1).fillRoundedRect(0, 0, r.w, 30, 15);
+        g.fillStyle(th.top, 1).fillRoundedRect(0, 0, r.w, 12, { tl: 12, tr: 12, bl: 0, br: 0 });
       }
       this.physics.add.existing(plat, true);
       const body = plat.body as Phaser.Physics.Arcade.StaticBody;
@@ -766,6 +763,11 @@ export class LevelScene extends Phaser.Scene {
       .setOrigin(0, 0.5)
       .setScrollFactor(0)
       .setDepth(100);
+    // The storyboard's HUD pill: dark, see-through, thin light border, so it reads on any sky.
+    const pillW = 140 + this.hudCount.width + 30;
+    this.add.graphics().setScrollFactor(0).setDepth(99)
+      .fillStyle(0x0a0828, 0.72).fillRoundedRect(8, 8, pillW, 80, 40)
+      .lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(8, 8, pillW, 80, 40);
   }
 
   /** "12 / 144": diamonds grabbed out of all the diamonds in this level. */

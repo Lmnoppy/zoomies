@@ -35,3 +35,11 @@ Each friend's door now sits in a real home (`drawHome` in Friends.ts): Wisp's li
 tartan banner (Caves), Morag's diamond workshop with a cog sign and chimney (Workshop), Dougie's straw hut
 with nests and eggs (Hills), and Ember's round rock cave with a tartan blanket (Volcano). The door, its holes
 and the touch area are unchanged.
+
+## Back to the storyboard (2026-12-19, developer's request)
+The developer noticed the Meadow "didn't feel right": the earlier light lavender-gold skies and the bigger
+black hole had drifted from the storyboard. Everything now follows `docs/STYLE_GUIDE.md`, copied from the
+storyboard canvas: the twilight indigo sky with stars, ringed planet and moon; the black hole at its exact
+storyboard size and place; purple, teal and green hill bands; green floors and purple platforms with green
+tops; purple flowers; and the dark HUD pills. The earlier sky and size tweaks are replaced by this.
+Playbook rule A4 now says to follow the guide.

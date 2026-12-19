@@ -71,6 +71,9 @@ How the plan meets them (keep this table updated):
 - **A1** CC0 or clearly licensed art and audio only (e.g. Kenney.nl, OpenGameArt CC0); list every asset in `assets/CREDITS.md`.
 - **A2** Keep the game small: texture atlases, ogg + m4a audio, preload per scene.
 - **A3** Match the storyboard look (`docs/STORYBOARD.md`): bright, rounded, Fredoka-style type, tartan accents.
+- **A4** The storyboard is the visual source of truth. Colours, the black hole's size and position, and
+  the HUD look come from `docs/STYLE_GUIDE.md` (code: `src/config/palette.ts`). Don't invent new colours or
+  resize the black hole by eye; if the user wants a change, change the guide and palette together and say so.
 
 ---
 
@@ -175,6 +178,7 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
   2. 2.5D depth: 4–6 parallax layers, drop shadows, squash and stretch, speed lines (B13).
   3. Heroes keep distinct silhouettes and trail colours (Logan blue lightning, Islay pink-gold sparkles).
   4. Obey G3 and G7. Credit assets (A1). Expose effect strength in `tuning.ts`.
+  5. Check every colour and size against `docs/STYLE_GUIDE.md` (A4) before calling art done.
 - **Output:** art and effects, still 60 fps. **Serves:** B12, B13.
 
 ### Play 7: Audio

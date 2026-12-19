@@ -160,13 +160,17 @@ export const SHADOW = {
   minScale: 0.45,
 } as const;
 
+/**
+ * Ground looks per world, from the storyboard (docs/STYLE_GUIDE.md, src/config/palette.ts):
+ * the floor is the scene's near-ground colour, raised blocks and platforms its darker body, with the
+ * bright edge colour on top.
+ */
 export const THEMES = {
-  meadow: { ground: 0x9c6644, block: 0xb08968, stroke: 0x5e3a1f, shadowAlpha: 0.2, top: 0x9bb565, detail: 'grass' },
-  // Softer in the dim cave, but kept: it shows toddlers where they will land.
-  caves: { ground: 0x7b68b5, block: 0x9d8fd6, stroke: 0x4a3d80, shadowAlpha: 0.13, top: 0xc8b6ff, detail: 'crystal' },
-  workshop: { ground: 0xb08968, block: 0xddb892, stroke: 0x7f5539, shadowAlpha: 0.2, top: 0xede0d4, detail: 'pebble' },
-  hills: { ground: 0x9c6644, block: 0xb08968, stroke: 0x5e3a1f, shadowAlpha: 0.2, top: 0x88ac62, detail: 'flower' },
-  volcano: { ground: 0xb56576, block: 0xc97b84, stroke: 0x6d3b47, shadowAlpha: 0.18, top: 0xf4a582, detail: 'pebble' },
+  meadow: { ground: 0x4cbf62, block: 0x6b4aa0, stroke: 0x2b1a66, shadowAlpha: 0.22, top: 0x8fe388, detail: 'flower' },
+  caves: { ground: 0x3b4f8a, block: 0x2b2f5e, stroke: 0x141436, shadowAlpha: 0.25, top: 0x7ea0f0, detail: 'crystal' },
+  workshop: { ground: 0x4caf6a, block: 0x5a5f8a, stroke: 0x33205e, shadowAlpha: 0.22, top: 0x86d98a, detail: 'pebble' },
+  hills: { ground: 0x4cbf62, block: 0x6b4aa0, stroke: 0x2b1a66, shadowAlpha: 0.22, top: 0x8fe388, detail: 'grass' },
+  volcano: { ground: 0x6b4a3a, block: 0x8a3b2a, stroke: 0x3a1a22, shadowAlpha: 0.25, top: 0xc0804a, detail: 'pebble' },
 } as const;
 
 /** Baddies (M3): silly, never scary (G3). Sizes are the touch box in px; speed is the patrol speed. */
