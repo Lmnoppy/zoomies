@@ -16,6 +16,12 @@
 | 7 | Twist | Two crystal walls, last lantern between them |
 | 8 | Home | Wisp's door opens (5 lanterns) → party |
 
+## Lower route
+The speedway has a secret tunnel underneath (feature card 015): drop down either hole for a row of extra
+diamonds; a bounce pad at each end springs you back up. The map is 5 rows deeper than the screen; the
+camera glides down to show the tunnel. The layout below shows the level before the tunnel was added: the
+code in `src/levels/` is the source.
+
 ## Rules checked by tests
 Ground under every column (no pits); exactly 5 lanterns; every lantern and diamond reachable by both
 heroes with a plain jump or a bounce pad; walls and pads stand on ground.

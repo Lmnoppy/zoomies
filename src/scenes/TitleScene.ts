@@ -13,6 +13,8 @@ export class TitleScene extends Phaser.Scene {
   private settingsHold = new HoldTimer(1.2);
   private sKey!: Phaser.Input.Keyboard.Key;
   private gearRing!: Phaser.GameObjects.Graphics;
+  private sWasDown = false;
+  private ready = false;
 
   constructor() {
     super('title');
@@ -21,6 +23,8 @@ export class TitleScene extends Phaser.Scene {
   init(): void {
     this.leaving = false;
     this.settingsHold = new HoldTimer(1.2);
+    this.sWasDown = false;
+    this.ready = false;
   }
 
   create(): void {
@@ -61,6 +65,7 @@ export class TitleScene extends Phaser.Scene {
     this.sKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.S, false);
 
     this.time.delayedCall(MENUS.inputGuard * 1000, () => {
+      this.ready = true;
       this.input.keyboard!.on('keydown', this.onKey, this);
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', this.onKey, this));
@@ -68,6 +73,9 @@ export class TitleScene extends Phaser.Scene {
 
   update(_t: number, deltaMs: number): void {
     if (this.leaving) return;
+    // A quick tap of S still starts the game like any other key (G2); only a steady hold opens Settings.
+    if (this.sWasDown && !this.sKey.isDown && this.ready) return this.start();
+    this.sWasDown = this.sKey.isDown;
     const done = this.settingsHold.update(this.sKey.isDown, Math.min(deltaMs / 1000, 1 / 20));
     this.gearRing.clear();
     if (this.settingsHold.progress > 0) {
@@ -82,7 +90,12 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private onKey(e: KeyboardEvent): void {
-    if (this.leaving || e.code === 'Escape' || e.code === 'KeyS') return;
+    if (e.code === 'Escape' || e.code === 'KeyS') return; // S waits: a tap starts (below), a hold opens Settings
+    this.start();
+  }
+
+  private start(): void {
+    if (this.leaving) return;
     this.leaving = true;
     Sfx.for(this).jingle();
     this.cameras.main.fadeOut(300, 205, 239, 253);

@@ -59,7 +59,7 @@ How the plan meets them (keep this table updated):
 
 ### Engineering guidelines (B1, B3)
 - **E1 Stack:** TypeScript, Phaser 4 (Arcade Physics), Vite, Vitest. Ask before adding any other npm package.
-- **E2 Structure:** `src/scenes/` (Boot, Preload, Title, Pick, Level, Celebrate), `src/entities/`, `src/systems/`, `src/levels/`, `src/config/tuning.ts`.
+- **E2 Structure:** `src/scenes/` (Boot, Title, Settings, Pick, Map, Level, Celebrate), `src/entities/`, `src/systems/`, `src/levels/`, `src/config/tuning.ts`.
 - **E3 Tuning:** every number someone might tweak lives in `tuning.ts`.
 - **E4 Testable logic:** timers, scoring, health, state machines in plain TS classes with Vitest tests.
 - **E5 Frame-rate safe:** movement uses `delta`; target 60 fps on the MacBook; pool diamonds, particles, puffs.
@@ -150,6 +150,10 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
   2. Draw an ASCII layout with a legend, ready to turn into data or a Tiled map.
   3. Long flat runs and gentle ramps to feel the speed (B6); diamond trails along the path (G4, B10).
   4. Few, slow, clearly signposted baddies; frequent automatic checkpoints; no deadly pits (G1).
+  5. Lower routes (secret tunnels) are welcome for extra diamonds, but every way down needs a way back
+     up at BOTH ends (a bounce pad), and the bottom 2 rows stay solid. See feature card 015 and `deepen()`.
+  6. Run `npm test`: the level tests check no pits, every diamond reachable, climbable both ways
+     (tunnels included), and each tunnel's way out. Add a test when you add a new kind of route.
 - **Output:** a level doc and level data. **Serves:** B6, B9, B10, B13.
 
 ### Play 4: Movement (the hero feel)
@@ -193,7 +197,9 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
   2. Look for common game bugs: missing `delta`, listeners or timers not cleaned up on scene shutdown, objects not returned to pools, tunnelling at speed, double-triggered input.
   3. Add tests for any logic touched.
   4. Mash test: hammer every key for 30 s, nothing breaks (G8). Check fps.
-  5. Update `docs/playtest-checklist.md`.
+     Include the title (tapping S must still start; only a hold opens Settings), the map and the party.
+  5. Clear saved settings when testing a fresh start: `localStorage.removeItem('zoomies.settings.v1')`.
+  6. Update `docs/playtest-checklist.md`.
 - **Output:** pass/fail report with file, line and fix. **Serves:** B1, B3.
 
 ### Play 9: Toddler Check (has veto)
