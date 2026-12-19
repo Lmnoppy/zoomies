@@ -14,10 +14,11 @@ export type BackdropTheme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano
  * the sky. Kept light and bright for toddlers (G3).
  */
 const OUTDOOR: Record<Exclude<BackdropTheme, 'caves'>, { sky: [number, number]; far: number; near: number }> = {
-  meadow: { sky: [0xa99be0, 0xffdcae], far: 0xb5e2c4, near: 0x95d5a8 },
-  workshop: { sky: [0xb8a4ec, 0xffe3b8], far: 0xd8c3a5, near: 0xc9b38f },
-  hills: { sky: [0x9fa8f0, 0xffe6c4], far: 0xa7d7a0, near: 0x7cc47f },
-  volcano: { sky: [0xc29be8, 0xffc9a8], far: 0xf4b393, near: 0xe5989b },
+  // Far hills fade towards the sky's lilac (haze); near hills are a warm golden sage, not bright green.
+  meadow: { sky: [0xa99be0, 0xffdcae], far: 0xd2bfd9, near: 0xb6c08f },
+  workshop: { sky: [0xb8a4ec, 0xffe3b8], far: 0xdcc4c8, near: 0xcdb595 },
+  hills: { sky: [0x9fa8f0, 0xffe6c4], far: 0xc4bedf, near: 0xa3b987 },
+  volcano: { sky: [0xc29be8, 0xffc9a8], far: 0xe8b4c0, near: 0xdf9ea4 },
 };
 
 export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: BackdropTheme = 'meadow'): void {

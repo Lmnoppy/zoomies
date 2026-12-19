@@ -161,11 +161,11 @@ export const SHADOW = {
 } as const;
 
 export const THEMES = {
-  meadow: { ground: 0x9c6644, block: 0xb08968, stroke: 0x5e3a1f, shadowAlpha: 0.2, top: 0x80b918, detail: 'grass' },
+  meadow: { ground: 0x9c6644, block: 0xb08968, stroke: 0x5e3a1f, shadowAlpha: 0.2, top: 0x9bb565, detail: 'grass' },
   // Softer in the dim cave, but kept: it shows toddlers where they will land.
   caves: { ground: 0x7b68b5, block: 0x9d8fd6, stroke: 0x4a3d80, shadowAlpha: 0.13, top: 0xc8b6ff, detail: 'crystal' },
   workshop: { ground: 0xb08968, block: 0xddb892, stroke: 0x7f5539, shadowAlpha: 0.2, top: 0xede0d4, detail: 'pebble' },
-  hills: { ground: 0x9c6644, block: 0xb08968, stroke: 0x5e3a1f, shadowAlpha: 0.2, top: 0x55a630, detail: 'flower' },
+  hills: { ground: 0x9c6644, block: 0xb08968, stroke: 0x5e3a1f, shadowAlpha: 0.2, top: 0x88ac62, detail: 'flower' },
   volcano: { ground: 0xb56576, block: 0xc97b84, stroke: 0x6d3b47, shadowAlpha: 0.18, top: 0xf4a582, detail: 'pebble' },
 } as const;
 
@@ -231,7 +231,7 @@ export const EMBER = {
 
 /** The black hole in the sky (B12). Calm: slow shimmer only (G7). */
 export const BLACK_HOLE = {
-  radius: 86,
+  radius: 99,
   glow: 1,
   shimmerTime: 3.2,
   /** Degrees; a slight tilt looks more natural. */

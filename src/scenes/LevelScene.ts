@@ -537,11 +537,11 @@ export class LevelScene extends Phaser.Scene {
     for (let px = 10; px < w - 10; px += 22 + rnd() * 30) {
       const kind = theme.detail;
       if (kind === 'grass') {
-        g.fillStyle(0x55a630, 1).fillTriangle(px - 4, 0, px, -10, px + 2, 0).fillTriangle(px, 0, px + 5, -8, px + 7, 0);
+        g.fillStyle(0x7d9a4e, 1).fillTriangle(px - 4, 0, px, -10, px + 2, 0).fillTriangle(px, 0, px + 5, -8, px + 7, 0);
       } else if (kind === 'flower') {
-        if (rnd() < 0.5) g.fillStyle(0x2b9348, 1).fillTriangle(px - 4, 0, px, -10, px + 2, 0);
+        if (rnd() < 0.5) g.fillStyle(0x6f8f4a, 1).fillTriangle(px - 4, 0, px, -10, px + 2, 0);
         else {
-          g.lineStyle(2, 0x2b9348, 1).lineBetween(px, 0, px, -10);
+          g.lineStyle(2, 0x6f8f4a, 1).lineBetween(px, 0, px, -10);
           g.fillStyle([0xffffff, 0xffd166, 0xff70a6][Math.floor(rnd() * 3)], 1).fillCircle(px, -12, 4);
         }
       } else if (kind === 'crystal') {

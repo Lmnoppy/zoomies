@@ -28,4 +28,4 @@ A real shader black hole; texture atlases; animation polish; music (next phase).
 
 ## Change (2026-12-19, developer's request)
 Skies take the black hole's colours: soft lavender-indigo at the top fading to its warm golden glow at the
-horizon, a little different per world, still light and bright (G3). Clouds are lit warm. The black hole is 10% bigger.
+horizon, a little different per world, still light and bright (G3). Clouds are lit warm. The black hole is 10% bigger, then another 15%. Hills and grass shifted to the sky's palette (far hills hazy lilac, near hills warm sage, softer olive grass) in every outdoor world so nothing clashes.
