@@ -31,7 +31,7 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] Did the child work out what to do at a wall (with or without the hint)? Did they enjoy swapping heroes to try both?
 
 ## M2: Black Hole Meadow with diamonds
-- [ ] Diamonds ding, and the ding climbs when grabbed quickly. The corner count goes up.
+- [ ] Diamonds ding, and the ding climbs when grabbed quickly. The corner shows "found / total" (e.g. 12 / 144); the party shows it too, in gold if every diamond was found.
 - [ ] Pink bounce pads launch you high; the one after the first crystal wall reaches a shelf of diamonds.
 - [ ] You can jump up through the cream platforms and land on top.
 - [ ] Stand still for 10 s: a big yellow arrow points the way. Press any key and it goes.

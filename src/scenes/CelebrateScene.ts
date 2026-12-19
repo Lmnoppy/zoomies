@@ -54,10 +54,18 @@ export class CelebrateScene extends Phaser.Scene {
     this.tweens.add({ targets: pic, angle: { from: -6, to: 6 }, duration: 760, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
 
     // Diamond tally: gem icon and the number (the number is for the grown-up, G5).
-    this.add.image(cx - 70, 560, 'diamond').setScale(2.4);
-    this.add
-      .text(cx - 30, 560, String(this.result.diamonds), { fontFamily: FONT, fontSize: '64px', color: '#ffffff', stroke: '#1d3557', strokeThickness: 10 })
-      .setOrigin(0, 0.5);
+    // Shown as "94 / 144"; turns gold if every diamond was found.
+    const allFound = this.result.total > 0 && this.result.diamonds >= this.result.total;
+    const tally = this.add
+      .text(cx + 30, 560, `${this.result.diamonds} / ${this.result.total}`, {
+        fontFamily: FONT,
+        fontSize: '64px',
+        color: allFound ? '#ffd166' : '#ffffff',
+        stroke: '#1d3557',
+        strokeThickness: 10,
+      })
+      .setOrigin(0.5, 0.5);
+    this.add.image(tally.x - tally.width / 2 - 45, 560, 'diamond').setScale(2.4);
 
     // Three stars pop in one by one with a chime each. Always three.
     [-1, 0, 1].forEach((i, n) => {

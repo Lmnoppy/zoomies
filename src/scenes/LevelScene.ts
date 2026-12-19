@@ -453,7 +453,7 @@ export class LevelScene extends Phaser.Scene {
     });
     const step = this.bag.collect(this.time.now / 1000);
     this.sfx.ding(step);
-    this.hudCount.setText(String(this.bag.count));
+    this.hudCount.setText(this.countLabel());
     this.tweens.killTweensOf(this.hudGem);
     this.hudGem.setScale(1.3);
     this.tweens.add({ targets: this.hudGem, scale: 1, duration: 200, ease: 'Back.Out' });
@@ -522,10 +522,15 @@ export class LevelScene extends Phaser.Scene {
       .setDepth(100);
     this.hudGem = this.add.image(112, 48, 'diamond').setScale(1.6).setScrollFactor(0).setDepth(100);
     this.hudCount = this.add
-      .text(140, 48, '0', { fontFamily: FONT, fontSize: '40px', color: '#ffffff', stroke: '#1d3557', strokeThickness: 8 })
+      .text(140, 48, this.countLabel(), { fontFamily: FONT, fontSize: '40px', color: '#ffffff', stroke: '#1d3557', strokeThickness: 8 })
       .setOrigin(0, 0.5)
       .setScrollFactor(0)
       .setDepth(100);
+  }
+
+  /** "12 / 144": diamonds grabbed out of all the diamonds in this level. */
+  private countLabel(): string {
+    return `${this.bag.count} / ${this.level.diamonds.length}`;
   }
 
   private releaseKeys(): void {
