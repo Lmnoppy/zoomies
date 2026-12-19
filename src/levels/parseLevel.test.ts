@@ -112,4 +112,21 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
     expect(magic).toBeLessThanOrEqual(1);
     if (data === LEVELS[0].data) expect(magic).toBe(0);
   });
+
+  it('the ground can be climbed BOTH ways by a plain jump, so you can always go back for something you missed', () => {
+    // Walking height per column: the top of the solid stack in that column (blocks all sit on the ground).
+    const t = data.tile;
+    const cols = Math.round(data.width / t);
+    const top = Array.from({ length: cols }, (_, c) => {
+      const x = c * t + t / 2;
+      return Math.min(...data.solids.filter((s) => x > s.x && x < s.x + s.w).map((s) => s.y));
+    });
+    const jump = HERO.jumpVelocity ** 2 / (2 * WORLD.gravity);
+    const tooHigh: string[] = [];
+    for (let c = 0; c + 1 < cols; c++) {
+      const rise = Math.abs(top[c] - top[c + 1]); // the same climb is needed going left or right
+      if (rise > jump) tooHigh.push(`cols ${c}-${c + 1}: ${rise}px (jump ${Math.round(jump)}px)`);
+    }
+    expect(tooHigh).toEqual([]);
+  });
 });
