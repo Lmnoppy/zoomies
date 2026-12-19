@@ -64,3 +64,17 @@ landing dust and squash so jumps feel alive; bigger, friendlier faces on the her
 ## QA (2026-12-19)
 Typecheck, 14 Vitest tests and build pass. Found and fixed in the browser: Phaser 4.3 camera `zoomTo`
 crashed the game loop when given an ease *string* ('Sine.Out'); now passes ease functions.
+
+## Fix: blurry movement (2026-12-19, first grown-up play)
+Report: "a bit blurry when moving, gives me a slight headache". Causes and fixes:
+1. **Frame pacing (main cause).** Arcade Physics stepped at a fixed 60 Hz, but the MacBook screen refreshes
+   at 120 Hz (measured ~110 fps). The hero moved only on every other frame, a judder that reads as blur.
+   Now `fixedStep: false`: physics steps once per screen frame using real delta time. Long frames over
+   1/30 s are smoothed (`fps.min: 30`) so a hiccup can't push the hero through a floor.
+2. **Sub-pixel drawing.** `roundPixels` on for the game and the camera, so edges stay sharp while scrolling.
+3. **Whip pans.** Turning round flipped the camera look-ahead instantly (a 360 px swing). It now glides
+   across over 0.9 s, look-ahead is smaller (140 px), and the follow is steadier (lerp 0.2).
+4. **Dash zoom removed.** Zooming the whole picture during a dash softened everything (also better for G7).
+5. **Lighter trail.** Fewer, fainter after-images (8, alpha 0.35) so it reads as a streak, not a smear.
+
+Toddler Check for the fix: APPROVED (calmer motion helps G7).

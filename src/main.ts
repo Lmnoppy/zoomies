@@ -11,9 +11,21 @@ const game = new Phaser.Game({
   height: VIEW.height,
   backgroundColor: '#8ecae6',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  // Snap drawing to whole pixels so edges stay sharp while the camera scrolls.
+  roundPixels: true,
+  // A frame longer than 1/30 s (a hiccup) is replaced by the recent average, so a big jump in
+  // time can't push the hero through a floor now that physics follows the real frame time.
+  fps: { min: 30 },
   physics: {
     default: 'arcade',
-    arcade: { gravity: { x: 0, y: WORLD.gravity }, debug: false },
+    arcade: {
+      gravity: { x: 0, y: WORLD.gravity },
+      debug: false,
+      // Step physics once per screen refresh instead of at a fixed 60 Hz. MacBook screens run at
+      // 120 Hz, so a fixed 60 Hz step moved the hero only every other frame: a judder that looks
+      // blurry and is tiring to watch. Movement still uses delta time, so speed is unchanged.
+      fixedStep: false,
+    },
   },
   scene: [BootScene, LevelScene],
 });

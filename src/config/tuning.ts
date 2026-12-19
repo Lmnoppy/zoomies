@@ -35,18 +35,22 @@ export const HERO = {
 } as const;
 
 export const CAMERA = {
-  followLerp: 0.12,
+  /** Fraction of the gap the camera closes each 60 Hz frame. Higher = steadier hero on screen. */
+  followLerp: 0.2,
   /** How far ahead of the hero the camera looks, so toddlers see what's coming. */
-  lookAhead: 180,
-  dashZoom: 0.9,
-  dashZoomTime: 0.25,
+  lookAhead: 140,
+  /** Seconds to glide the look-ahead across when the hero turns round (no sudden whip pans). */
+  lookAheadTurnTime: 0.9,
+  /** Zoom stays at 1: zooming scales the whole picture and softens every edge. */
 } as const;
 
 export const FX = {
   /** Seconds between dash after-images. */
-  trailInterval: 0.035,
-  trailPoolSize: 16,
-  trailFadeTime: 0.3,
+  trailInterval: 0.07,
+  trailPoolSize: 8,
+  trailFadeTime: 0.25,
+  /** Kept light so the trail reads as a streak, not a smeared copy of the hero. */
+  trailAlpha: 0.35,
   swapPopScale: 1.25,
 } as const;
 

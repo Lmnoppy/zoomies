@@ -20,6 +20,8 @@ export class LevelScene extends Phaser.Scene {
   private trail: Phaser.GameObjects.Rectangle[] = [];
   private trailTimer = 0;
   private hudFace!: Phaser.GameObjects.Rectangle;
+  /** Current camera look-ahead in px; glides towards facing × CAMERA.lookAhead. */
+  private lookAhead = 0;
 
   constructor() {
     super('level');
@@ -29,6 +31,7 @@ export class LevelScene extends Phaser.Scene {
     // Scenes are reused on restart, so reset run state here, not in the constructor.
     this.trail = [];
     this.trailTimer = 0;
+    this.lookAhead = CAMERA.lookAhead;
   }
 
   create(): void {
@@ -46,8 +49,9 @@ export class LevelScene extends Phaser.Scene {
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, WORLD.width, WORLD.height);
+    cam.setRoundPixels(true);
     cam.startFollow(this.hero, true, CAMERA.followLerp, CAMERA.followLerp);
-    cam.setFollowOffset(-CAMERA.lookAhead, 0);
+    cam.setFollowOffset(-this.lookAhead, 0);
 
     // addKey captures the key, so Space won't scroll the page and Tab won't move browser focus (G8).
     const kb = this.input.keyboard!;
@@ -88,9 +92,7 @@ export class LevelScene extends Phaser.Scene {
     if (out.jumpVy !== undefined) body.setVelocityY(out.jumpVy);
     body.setGravityY(out.extraGravity);
     this.hero.face(out.facing);
-    this.cameras.main.setFollowOffset(-CAMERA.lookAhead * out.facing, 0);
-
-    if (out.dashStarted) this.onDashStart();
+    this.updateLookAhead(out.facing, dt);
     this.updateTrail(dt, out.dashing);
   }
 
@@ -108,13 +110,12 @@ export class LevelScene extends Phaser.Scene {
     this.tweens.add({ targets: this.hero, scale: 1, duration: 200, ease: 'Back.Out' });
   }
 
-  private onDashStart(): void {
-    // Pass ease functions, not strings: in Phaser 4.3 an unknown ease string crashes the camera zoom.
-    const cam = this.cameras.main;
-    cam.zoomTo(CAMERA.dashZoom, CAMERA.dashZoomTime * 1000, Phaser.Math.Easing.Sine.Out, true);
-    this.time.delayedCall(HERO.dashDuration * 1000, () => {
-      cam.zoomTo(1, CAMERA.dashZoomTime * 1000 * 2, Phaser.Math.Easing.Sine.InOut, true);
-    });
+  /** Slide the camera's look-ahead smoothly when the hero turns, instead of whipping across. */
+  private updateLookAhead(facing: 1 | -1, dt: number): void {
+    const target = CAMERA.lookAhead * facing;
+    const maxStep = ((2 * CAMERA.lookAhead) / CAMERA.lookAheadTurnTime) * dt;
+    this.lookAhead += Phaser.Math.Clamp(target - this.lookAhead, -maxStep, maxStep);
+    this.cameras.main.setFollowOffset(-this.lookAhead, 0);
   }
 
   private updateTrail(dt: number, dashing: boolean): void {
@@ -127,7 +128,7 @@ export class LevelScene extends Phaser.Scene {
     if (!ghost) return;
     ghost
       .setPosition(this.hero.x, this.hero.y)
-      .setFillStyle(this.hero.colours.trail, 0.55)
+      .setFillStyle(this.hero.colours.trail, FX.trailAlpha)
       .setVisible(true)
       .setAlpha(1);
     this.tweens.add({
