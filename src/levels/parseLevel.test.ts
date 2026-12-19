@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIAMONDS, HERO, LEVEL, WORLD } from '../config/tuning';
+import { CRYSTAL, DIAMONDS, HERO, LEVEL, WORLD } from '../config/tuning';
 import { LEVELS } from './index';
 import { joinSections, parseLevel } from './parseLevel';
 
@@ -60,11 +60,14 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
     }
   });
 
-  it('no diamond or lantern is buried inside a solid block', () => {
-    for (const d of [...data.diamonds, ...data.lanterns]) {
-      const buried = data.solids.some((s) => d.x > s.x && d.x < s.x + s.w && d.y > s.y && d.y < s.y + s.h);
-      expect(buried).toBe(false);
-    }
+  it('no diamond or lantern touches a solid block or a crystal wall (either hero must be able to grab it)', () => {
+    const half = DIAMONDS.size / 2;
+    const walls = data.crystals.map((c) => ({ x: c.x - CRYSTAL.width / 2, y: c.y - CRYSTAL.height, w: CRYSTAL.width, h: CRYSTAL.height }));
+    const blockers = [...data.solids, ...walls];
+    const stuck = [...data.diamonds, ...data.lanterns].filter((d) =>
+      blockers.some((b) => d.x + half > b.x && d.x - half < b.x + b.w && d.y + half > b.y && d.y - half < b.y + b.h),
+    );
+    expect(stuck).toEqual([]);
   });
 
   it('has Wisp and exactly 5 lanterns when it is the lantern quest (and none otherwise)', () => {

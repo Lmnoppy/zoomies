@@ -63,7 +63,7 @@ As L01, plus `L` lantern and `W` where Wisp waits. `F` is Wisp's door (locked un
                               
                               
                               
-         * * *                
+         *   *                
         *     *               
        *       *              
                               

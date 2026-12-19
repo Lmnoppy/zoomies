@@ -63,3 +63,8 @@ Typecheck, 48 Vitest tests and build pass (map rules now run on every level). Br
 bubble shows on meeting; touching the shut door shows the bubble and a backwards arrow; all 5 lanterns
 found as Logan (pad shelf, steps, walls smashed), door opened, party with Wisp; Islay spun over the
 wall to the last lantern. Meadow party → Caves; Caves party → title.
+
+## Fix (2026-12-19, grown-up playtest)
+One diamond in the arc over the first cave wall sat inside the crystal wall, so only Logan (smashing)
+could get it. Removed it (the arc now has a gap over the wall; 90 diamonds). The map test now fails if
+any diamond or lantern touches a solid block or a crystal wall, on every level.
