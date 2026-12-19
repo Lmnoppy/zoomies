@@ -58,6 +58,8 @@ export class HeroPicture extends Phaser.GameObjects.Container {
   /** The sword in the front hand (M4); empty until a sword is picked up. Turns with the front arm. */
   private readonly sword = new Phaser.GameObjects.Graphics(this.scene);
   private swipeLeft = 0;
+  private floating = false;
+  private bob = 0;
   private readonly backHair = new Phaser.GameObjects.Graphics(this.scene);
   private readonly head = new Phaser.GameObjects.Graphics(this.scene);
   private readonly eyes = new Phaser.GameObjects.Graphics(this.scene);
@@ -113,6 +115,14 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     g.fillStyle(blade, 1).fillPoints(pts([8, 12], [8 + len, 12], [12 + len, 15], [8 + len, 18], [8, 18]), true);
     g.lineStyle(2, INK, 1).strokePoints(pts([8, 12], [8 + len, 12], [12 + len, 15], [8 + len, 18], [8, 18]), true);
     if (magic) g.fillStyle(0xffffff, 1).fillPoints(star(10 + len, 15, 7, 3), true);
+  }
+
+  /**
+   * Islay's Star Spin float: a flying pose (leaning into it, front arm reaching ahead, legs trailing,
+   * cape billowing) with a gentle bob, so she reads as flying rather than sliding along.
+   */
+  setFloat(on: boolean): void {
+    this.floating = on;
   }
 
   /** A quick sword swing over the top (the arm sweeps forward). */
@@ -180,16 +190,29 @@ export class HeroPicture extends Phaser.GameObjects.Container {
       arm = -110;
       flap = -25;
     }
+    if (this.floating) {
+      // Flying: front arm reaches ahead, back arm out behind, legs trail with a little kick,
+      // cape streams back and ripples.
+      leg = 50 + Math.sin(this.phase * 2) * 8;
+      arm = -115;
+      flap = 80 + Math.sin(this.phase * 3) * 10;
+    }
     to(this.frontLeg, leg);
-    to(this.backLeg, running ? -leg : p === 'jump' ? -20 : leg * 0.5);
+    to(this.backLeg, this.floating ? leg + 15 - Math.sin(this.phase * 2) * 12 : running ? -leg : p === 'jump' ? -20 : leg * 0.5);
     if (this.swipeLeft > 0) {
       // Sweep from up-and-back to down-in-front, quickly, then ease back to the normal pose.
       this.swipeLeft -= dt;
       this.frontArm.angle = -150 + (1 - Math.max(this.swipeLeft, 0) / 0.22) * 170;
     } else to(this.frontArm, arm);
     this.sword.angle = this.frontArm.angle;
-    to(this.backArm, running ? -arm : arm * 0.8);
+    to(this.backArm, this.floating ? 70 : running ? -arm : arm * 0.8);
     to(this.flap, flap);
+    // While flying the cape stretches out long and ripples; otherwise it hangs normally.
+    const capeLen = this.floating ? 1.35 + Math.sin(this.phase * 3) * 0.08 : 1;
+    this.flap.scaleY += (capeLen - this.flap.scaleY) * k;
+    // A slow, soft bob while flying (about 0.6 times a second, calm, G7).
+    this.bob += ((this.floating ? Math.sin(this.scene.time.now / 260) * 4 : 0) - this.bob) * k;
+    this.art.y = 36 + this.bob;
     this.lean += (lean - this.lean) * k;
     // Rotation happens before the left/right flip, so lean the other way when facing left
     // (otherwise the hero leans back when running left).
@@ -217,6 +240,10 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     // Scarf tail (Logan) or cape (Islay): hangs from the neck, swings back as they run.
     if (L.hasCape) {
       tartan(this.flap, L.tartan, -12, 0, 20, 31);
+      // Flared hem so it reads as a cape when it streams out behind her.
+      this.flap.fillStyle(L.tartan[0], 1).fillPoints(pts([-12, 26], [8, 26], [12, 38], [-16, 38]), true);
+      this.flap.lineStyle(2, INK, 1).strokePoints(pts([-12, 26], [8, 26], [12, 38], [-16, 38]), true);
+      this.flap.fillStyle(L.tartan[1], 1).fillRect(-14, 33, 24, 2);
     } else {
       // A long scarf tail so it streams out behind him when he runs, with a little fringe.
       tartan(this.flap, L.tartan, -4, 0, 9, 34);

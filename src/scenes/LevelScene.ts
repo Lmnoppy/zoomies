@@ -198,7 +198,9 @@ export class LevelScene extends Phaser.Scene {
       this.hero.picture.spin(out.facing, CRYSTAL.spinTime);
       for (let i = 0; i < 6; i++) this.sparkle(this.hero.x, this.hero.y, (i / 6) * Math.PI * 2);
     }
-    this.hero.picture.tilt(out.floating ? -8 * out.facing : 0);
+    // Flying pose while floating: lean forward into the flight, like a superhero.
+    this.hero.picture.setFloat(out.floating);
+    this.hero.picture.tilt(out.floating ? 16 * out.facing : 0);
     if (out.floating) {
       this.sparkleTimer -= dt;
       if (this.sparkleTimer <= 0) {

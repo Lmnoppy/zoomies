@@ -44,3 +44,6 @@ No files: all art is drawn with Phaser Graphics in code, so there is nothing to 
 - The shadow stays on the floor under the hero and shrinks and fades as they jump higher
   (`src/systems/groundBelow.ts`, tested). It is kept in the caves, a little softer, because it shows
   toddlers where they will land.
+- Islay's Star Spin float now has a flying pose: she leans forward into it, front arm reaching ahead,
+  legs trailing with a little kick, a gentle bob, and her cape (now with a flared hem) stretches out
+  and ripples behind her. Before, she tilted back and looked like she was skidding.
