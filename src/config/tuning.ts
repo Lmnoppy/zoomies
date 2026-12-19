@@ -8,10 +8,27 @@ export const VIEW = {
 } as const;
 
 export const WORLD = {
-  width: 6000,
   height: 720,
-  groundHeight: 80,
   gravity: 1400,
+} as const;
+
+/** Levels are ASCII maps of 40 px tiles (see src/levels/parseLevel.ts). */
+export const LEVEL = {
+  tile: 40,
+  rows: 18,
+  /** Upward speed a bounce pad gives: enough for about 9 tiles (the high shelf in L01 needs 8). */
+  bounceVelocity: -1100,
+  /** Stand still this long and a big arrow shows the way (G4). */
+  idleHintAfter: 10,
+} as const;
+
+export const DIAMONDS = {
+  size: 32,
+  /** Gaps shorter than this keep the ding scale climbing; a longer gap starts it again. */
+  streakGap: 0.8,
+  popTime: 0.3,
+  /** Diamonds for a treat later (GAME_DESIGN core rules). */
+  treatAt: 100,
 } as const;
 
 /** Hero movement. Forgiving end of every range (playbook 2b, platformer overrides). */

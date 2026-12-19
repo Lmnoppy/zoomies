@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { VIEW, WORLD } from '../config/tuning';
+import { VIEW } from '../config/tuning';
 
 /**
  * Shared bright sky, the black hole swirl and parallax hills (B12, B13). Used by the title, pick
  * and level scenes. `scrollWidth` is how far the camera can travel (0 for still screens).
  */
-export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number = WORLD.width): void {
+export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number): void {
   const sky = scene.add.graphics().setScrollFactor(0).setDepth(-100);
   sky.fillGradientStyle(0x6ab7e8, 0x6ab7e8, 0xcdeffd, 0xcdeffd, 1);
   sky.fillRect(0, 0, VIEW.width, VIEW.height);

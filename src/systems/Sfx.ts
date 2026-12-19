@@ -48,6 +48,26 @@ export class Sfx {
     this.tone({ type: 'triangle', from: 880, dur: 0.12, peak: 0.6, delay: 0.07 });
   }
 
+  /** Notes of the diamond ding scale (C major pentatonic, bright and happy). */
+  static readonly DING_SCALE = [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637];
+
+  /** Diamond pickup: `step` climbs the scale for quick pickups (see DiamondBag). */
+  ding(step: number): void {
+    this.tone({ type: 'triangle', from: Sfx.DING_SCALE[step], dur: 0.14, peak: 0.4 });
+    this.tone({ type: 'sine', from: Sfx.DING_SCALE[step] * 2, dur: 0.1, peak: 0.15, delay: 0.02 });
+  }
+
+  /** Bounce pad: a big springy boing. */
+  bounce(): void {
+    this.tone({ type: 'sine', from: 180, to: 720, dur: 0.32, peak: 0.8 });
+  }
+
+  /** End-of-level party: a happy little fanfare (a bagpipe sting comes in the Audio play). */
+  party(): void {
+    const notes = [523, 659, 784, 1047, 784, 1047, 1319];
+    notes.forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: i === notes.length - 1 ? 0.5 : 0.14, peak: 0.55, delay: i * 0.13 }));
+  }
+
   /** Islay's Star Spin: a quick sparkly rising arpeggio. */
   spin(): void {
     [880, 1175, 1568].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.1, peak: 0.45, delay: i * 0.05 }));

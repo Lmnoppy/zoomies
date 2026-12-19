@@ -28,7 +28,7 @@ export class Hero extends Phaser.GameObjects.Container {
     scene.physics.add.existing(this);
     this.body.setSize(w, h).setOffset(0, 0);
     this.body.setCollideWorldBounds(true);
-    this.body.setMaxVelocity(10000, HERO.maxFallSpeed);
+    this.body.setMaxVelocity(10000, 2000); // falling is capped per frame in LevelScene
   }
 
   get colours() {

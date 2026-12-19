@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
-import { CAMERA, CRYSTAL, FX, HERO, HEROES, JUICE, WORLD, type HeroId } from '../config/tuning';
+import { CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, JUICE, LEVEL, WORLD, type HeroId } from '../config/tuning';
 import { Hero } from '../entities/Hero';
-import { MEADOW_CRYSTALS, MEADOW_PLATFORMS, MEADOW_START } from '../levels/meadow';
-import { buildBackdrop } from '../systems/Backdrop';
+import { L01 } from '../levels/L01-meadow';
+import type { LevelData } from '../levels/parseLevel';
+import { buildBackdrop, FONT } from '../systems/Backdrop';
+import { DiamondBag } from '../systems/DiamondBag';
+import { HoldTimer } from '../systems/HoldTimer';
 import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
 import { Sfx } from '../systems/Sfx';
@@ -34,6 +37,12 @@ export class LevelScene extends Phaser.Scene {
   private lastCrystalPush = -1;
   private crystalPushTime = 0;
   private hint!: Phaser.GameObjects.Container;
+  private level!: LevelData;
+  private bag!: DiamondBag;
+  private hudCount!: Phaser.GameObjects.Text;
+  private hudGem!: Phaser.GameObjects.Image;
+  private idle!: HoldTimer;
+  private arrow!: Phaser.GameObjects.Graphics;
 
   constructor() {
     super('level');
@@ -50,20 +59,29 @@ export class LevelScene extends Phaser.Scene {
     this.sparkleTimer = 0;
     this.lastCrystalPush = -1;
     this.crystalPushTime = 0;
+    this.level = L01.data;
+    this.bag = new DiamondBag(DIAMONDS.streakGap, Sfx.DING_SCALE.length);
+    this.idle = new HoldTimer(LEVEL.idleHintAfter);
   }
 
   create(): void {
-    this.physics.world.setBounds(0, 0, WORLD.width, WORLD.height);
-    buildBackdrop(this);
+    const lv = this.level;
+    this.physics.world.setBounds(0, 0, lv.width, lv.height);
+    buildBackdrop(this, lv.width);
     this.sfx = Sfx.for(this);
     this.cameras.main.fadeIn(350, 205, 239, 253);
 
     const solids = this.buildGround();
 
-    this.hero = new Hero(this, MEADOW_START.x, MEADOW_START.y, this.startHero);
+    this.hero = new Hero(this, lv.start.x, lv.start.y - HERO.height / 2, this.startHero);
     this.motor = new HeroMotor(HERO, HEROES[this.startHero].special);
     this.physics.add.collider(this.hero, solids);
+    this.buildOneWays();
     this.buildCrystals();
+    this.buildBouncePads();
+    this.buildDiamonds();
+    this.buildFinish();
+    this.arrow = this.buildArrow();
     this.hint = this.add.container(0, 0).setDepth(50).setVisible(false);
 
     this.buildTrailPool();
@@ -72,7 +90,7 @@ export class LevelScene extends Phaser.Scene {
     this.escHold = new EscHold(this, () => this.backToTitle());
 
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, WORLD.width, WORLD.height);
+    cam.setBounds(0, 0, lv.width, lv.height);
     cam.setRoundPixels(true);
     cam.startFollow(this.hero, true, CAMERA.followLerp, CAMERA.followLerp);
     cam.setFollowOffset(-this.lookAhead, 0);
@@ -95,8 +113,11 @@ export class LevelScene extends Phaser.Scene {
     // Clamp dt so a hiccup (tab switch) can't make timers jump wildly.
     const dt = Math.min(deltaMs / 1000, 1 / 20);
     this.escHold.update(dt);
+    if (this.leaving) return;
     const k = this.keys;
     const JD = Phaser.Input.Keyboard.JustDown;
+    const anyInput = [k.left, k.right, k.a, k.d, k.up, k.w, k.space, k.shift].some((key) => key.isDown);
+    this.updateIdleArrow(!anyInput, dt);
 
     this.handleSwap(JD(k.tab), JD(k.one), JD(k.two));
 
@@ -117,7 +138,9 @@ export class LevelScene extends Phaser.Scene {
     body.setVelocityX(out.vx);
     if (out.jumpVy !== undefined) body.setVelocityY(out.jumpVy);
     body.setGravityY(out.extraGravity);
-    body.setMaxVelocity(10000, out.maxFallSpeed);
+    // Cap falling speed only. (Arcade's maxVelocity caps both directions, which would also
+    // clip bounce-pad launches, so we clamp downward speed ourselves.)
+    if (body.velocity.y > out.maxFallSpeed) body.setVelocityY(out.maxFallSpeed);
     this.hero.face(out.facing);
     this.updateLookAhead(out.facing, dt);
 
@@ -214,10 +237,9 @@ export class LevelScene extends Phaser.Scene {
    */
   private buildCrystals(): void {
     const walls: Phaser.GameObjects.Rectangle[] = [];
-    const top = WORLD.height - WORLD.groundHeight - CRYSTAL.height;
-    for (const x of MEADOW_CRYSTALS) {
+    for (const c of this.level.crystals) {
       const wall = this.add
-        .rectangle(x + CRYSTAL.width / 2, top + CRYSTAL.height / 2, CRYSTAL.width, CRYSTAL.height, CRYSTAL.colour, 0.9)
+        .rectangle(c.x, c.y - CRYSTAL.height / 2, CRYSTAL.width, CRYSTAL.height, CRYSTAL.colour, 0.9)
         .setStrokeStyle(4, 0x4cc9f0);
       this.physics.add.existing(wall, true);
       this.tweens.add({ targets: wall, alpha: 0.7, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -358,16 +380,150 @@ export class LevelScene extends Phaser.Scene {
       this.physics.add.existing(r, true); // true = static body: it never moves
       solids.push(r);
     };
-    add(0, WORLD.height - WORLD.groundHeight, WORLD.width, WORLD.groundHeight, 0x80b918);
-    for (const p of MEADOW_PLATFORMS) add(p.x, p.y, p.w, p.h, 0xa7c957);
+    // Ground (touching the bottom) is darker grass; raised blocks are lighter.
+    for (const r of this.level.solids) add(r.x, r.y, r.w, r.h, r.y + r.h >= this.level.height ? 0x80b918 : 0xa7c957);
     return solids;
   }
 
+  /**
+   * One-way platforms: the hero jumps up through them from below and lands on top. In Arcade
+   * Physics that is just "only collide on the body's top face" (checkCollision).
+   */
+  private buildOneWays(): void {
+    const bodies: Phaser.GameObjects.Rectangle[] = [];
+    for (const r of this.level.oneWays) {
+      const plat = this.add.rectangle(r.x + r.w / 2, r.y + 12, r.w, 24, 0xffe8c2).setStrokeStyle(4, 0xd4a373);
+      this.physics.add.existing(plat, true);
+      const body = plat.body as Phaser.Physics.Arcade.StaticBody;
+      body.checkCollision.down = false;
+      body.checkCollision.left = false;
+      body.checkCollision.right = false;
+      bodies.push(plat);
+    }
+    this.physics.add.collider(this.hero, bodies);
+  }
+
+  /** Bounce pads: touch one and BOING, up you go. Only while not already flying upwards (no double boing). */
+  private buildBouncePads(): void {
+    const pads = this.level.bouncePads.map((p) => {
+      const pad = this.add.container(p.x, p.y, [
+        this.add.rectangle(0, -6, 64, 12, 0x6d597a),
+        this.add.ellipse(0, -16, 72, 22, 0xff70a6).setStrokeStyle(4, 0xffffff),
+      ]);
+      pad.setSize(64, 24);
+      this.physics.add.existing(pad, true);
+      (pad.body as Phaser.Physics.Arcade.StaticBody).setSize(64, 24).setOffset(-32, -24);
+      return pad;
+    });
+    this.physics.add.overlap(this.hero, pads, (_h, padObj) => {
+      const pad = padObj as Phaser.GameObjects.Container;
+      if (this.hero.body.velocity.y < -100) return;
+      this.hero.body.setVelocityY(LEVEL.bounceVelocity);
+      this.sfx.bounce();
+      this.squash(JUICE.jumpStretch.x, JUICE.jumpStretch.y);
+      this.tweens.killTweensOf(pad);
+      pad.setScale(1.3, 0.6);
+      this.tweens.add({ targets: pad, scaleX: 1, scaleY: 1, duration: 350, ease: 'Back.Out' });
+    });
+  }
+
+  /** Diamonds (B10). Each one is collected once: its body switches off and it pops away. */
+  private buildDiamonds(): void {
+    const gems = this.physics.add.staticGroup();
+    for (const d of this.level.diamonds) {
+      const gem = gems.create(d.x, d.y, 'diamond') as Phaser.Physics.Arcade.Image;
+      // A gentle shimmer, out of step from gem to gem so the trail twinkles (slow, G7).
+      this.tweens.add({ targets: gem, scale: 1.12, duration: 900, yoyo: true, repeat: -1, delay: (d.x * 3) % 900, ease: 'Sine.InOut' });
+    }
+    this.physics.add.overlap(this.hero, gems, (_h, gemObj) => this.collect(gemObj as Phaser.Physics.Arcade.Image));
+  }
+
+  private collect(gem: Phaser.Physics.Arcade.Image): void {
+    if (!gem.body?.enable) return;
+    gem.disableBody(false, false);
+    this.tweens.killTweensOf(gem);
+    this.tweens.add({
+      targets: gem,
+      y: gem.y - 40,
+      scale: 1.6,
+      alpha: 0,
+      duration: DIAMONDS.popTime * 1000,
+      ease: 'Cubic.Out',
+      onComplete: () => gem.setVisible(false),
+    });
+    const step = this.bag.collect(this.time.now / 1000);
+    this.sfx.ding(step);
+    this.hudCount.setText(String(this.bag.count));
+    this.tweens.killTweensOf(this.hudGem);
+    this.hudGem.setScale(1.3);
+    this.tweens.add({ targets: this.hudGem, scale: 1, duration: 200, ease: 'Back.Out' });
+  }
+
+  /** The finish flag (tartan colours). Touching it starts the party (G6). */
+  private buildFinish(): void {
+    const f = this.level.finish;
+    const pole = this.add.rectangle(f.x, f.y - 120, 10, 240, 0xffffff).setStrokeStyle(3, 0x1d3557);
+    const flag = this.add.container(f.x + 5, f.y - 230, [
+      this.add.rectangle(45, 30, 90, 60, 0x2a9d8f).setStrokeStyle(3, 0x1d3557),
+      this.add.rectangle(45, 30, 90, 12, 0xe0559b, 0.8),
+      this.add.rectangle(45, 30, 12, 60, 0x2f6fde, 0.8),
+    ]);
+    this.tweens.add({ targets: flag, scaleX: 0.9, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    pole.setDepth(5);
+    const zone = this.add.zone(f.x, f.y - 200, 120, 400);
+    this.physics.add.existing(zone, true);
+    this.physics.add.overlap(this.hero, zone, () => this.finish());
+  }
+
+  private finish(): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.hero.body.setVelocity(0, this.hero.body.velocity.y);
+    this.arrow.setVisible(false);
+    this.sfx.party();
+    this.squash(JUICE.jumpStretch.x, JUICE.jumpStretch.y);
+    this.time.delayedCall(1200, () => {
+      this.cameras.main.fadeOut(400, 205, 239, 253);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () =>
+        this.scene.start('celebrate', { hero: this.hero.heroId, diamonds: this.bag.count, total: this.level.diamonds.length }),
+      );
+    });
+  }
+
+  /** Big friendly arrow pointing the way, after LEVEL.idleHintAfter seconds without input (G4). */
+  private buildArrow(): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics().setDepth(60).setVisible(false);
+    const pts = [[-50, -18], [10, -18], [10, -42], [60, 0], [10, 42], [10, 18], [-50, 18]].map(
+      ([x, y]) => new Phaser.Math.Vector2(x, y),
+    );
+    g.fillStyle(0xffd166, 1).fillPoints(pts, true);
+    g.lineStyle(5, 0xffffff, 1).strokePoints(pts, true);
+    return g;
+  }
+
+  private updateIdleArrow(idle: boolean, dt: number): void {
+    this.idle.update(idle, dt);
+    const show = idle && this.idle.progress >= 1;
+    if (show && !this.arrow.visible) {
+      this.arrow.setVisible(true).setAlpha(0);
+      this.tweens.add({ targets: this.arrow, alpha: 1, duration: 400 });
+    }
+    if (!show) this.arrow.setVisible(false);
+    // Points right (the way to the finish) and nudges forward slowly, once a second.
+    if (show) this.arrow.setPosition(this.hero.x + 110 + Math.sin(this.time.now / 160) * 12, this.hero.y - 20);
+  }
+
   private buildHud(): void {
-    // Icons only (G5): a big face badge showing who is playing.
+    // Icons first (G5): a big face badge showing who is playing, and a diamond with the count.
     this.hudFace = this.add
       .rectangle(48, 48, 56, 56, HEROES[this.hero.heroId].body)
       .setStrokeStyle(5, 0xffffff)
+      .setScrollFactor(0)
+      .setDepth(100);
+    this.hudGem = this.add.image(112, 48, 'diamond').setScale(1.6).setScrollFactor(0).setDepth(100);
+    this.hudCount = this.add
+      .text(140, 48, '0', { fontFamily: FONT, fontSize: '40px', color: '#ffffff', stroke: '#1d3557', strokeThickness: 8 })
+      .setOrigin(0, 0.5)
       .setScrollFactor(0)
       .setDepth(100);
   }

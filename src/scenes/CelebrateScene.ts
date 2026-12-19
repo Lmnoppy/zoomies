@@ -1,0 +1,93 @@
+import Phaser from 'phaser';
+import { MENUS, VIEW, type HeroId } from '../config/tuning';
+import { HeroPicture } from '../entities/HeroPicture';
+import { buildBackdrop, FONT } from '../systems/Backdrop';
+import { EscHold } from '../systems/EscHold';
+import { Sfx } from '../systems/Sfx';
+
+interface CelebrateData {
+  hero: HeroId;
+  diamonds: number;
+  total: number;
+}
+
+/**
+ * Storyboard panel 8: every level ends in a party (G6). Confetti, the hero dancing, the diamond
+ * tally and 3 stars, ALWAYS 3 (no grading toddlers). Any key goes straight on to play again.
+ */
+export class CelebrateScene extends Phaser.Scene {
+  private result!: CelebrateData;
+  private leaving = false;
+  private escHold!: EscHold;
+
+  constructor() {
+    super('celebrate');
+  }
+
+  init(data: CelebrateData): void {
+    this.result = { hero: data.hero ?? 'logan', diamonds: data.diamonds ?? 0, total: data.total ?? 0 };
+    this.leaving = false;
+  }
+
+  create(): void {
+    buildBackdrop(this, 0);
+    this.cameras.main.fadeIn(400, 205, 239, 253);
+    const sfx = Sfx.for(this);
+    const cx = VIEW.width / 2;
+
+    // Confetti in the heroes' and tartan colours, falling gently.
+    this.add.particles(0, -20, 'confetti', {
+      x: { min: 0, max: VIEW.width },
+      lifespan: 4500,
+      speedY: { min: 80, max: 180 },
+      speedX: { min: -40, max: 40 },
+      rotate: { start: 0, end: 360 },
+      tint: [0xffd166, 0xe0559b, 0x2f6fde, 0x2a9d8f, 0x8e44ad, 0x6ec6ff],
+      frequency: 60,
+      quantity: 2,
+    });
+
+    // The hero dances: a slow hop with squash and stretch.
+    const pic = new HeroPicture(this, cx, 470, this.result.hero).setScale(2.4);
+    this.add.existing(pic);
+    this.tweens.add({ targets: pic, y: 430, scaleY: 2.7, scaleX: 2.2, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    this.tweens.add({ targets: pic, angle: { from: -6, to: 6 }, duration: 760, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+
+    // Diamond tally: gem icon and the number (the number is for the grown-up, G5).
+    this.add.image(cx - 70, 560, 'diamond').setScale(2.4);
+    this.add
+      .text(cx - 30, 560, String(this.result.diamonds), { fontFamily: FONT, fontSize: '64px', color: '#ffffff', stroke: '#1d3557', strokeThickness: 10 })
+      .setOrigin(0, 0.5);
+
+    // Three stars pop in one by one with a chime each. Always three.
+    [-1, 0, 1].forEach((i, n) => {
+      const star = this.add.star(cx + i * 130, 150 - (i === 0 ? 20 : 0), 5, 26, 58, 0xffd166).setStrokeStyle(6, 0xffffff).setScale(0);
+      this.time.delayedCall(500 + n * 450, () => {
+        sfx.select(n > 0);
+        this.tweens.add({ targets: star, scale: 1, angle: 360, duration: 450, ease: 'Back.Out' });
+      });
+    });
+
+    this.escHold = new EscHold(this, () => this.go('title'));
+    // Let the party play a moment before a key can end it, then any key plays again.
+    this.time.delayedCall(MENUS.inputGuard * 1000 + 2000, () => this.input.keyboard!.on('keydown', this.onKey, this));
+    this.time.delayedCall(15000, () => this.go('level'));
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', this.onKey, this));
+  }
+
+  update(_t: number, deltaMs: number): void {
+    this.escHold.update(Math.min(deltaMs / 1000, 1 / 20));
+  }
+
+  private onKey(e: KeyboardEvent): void {
+    if (e.code !== 'Escape') this.go('level');
+  }
+
+  private go(scene: 'level' | 'title'): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    Sfx.for(this).jingle();
+    this.cameras.main.fadeOut(350, 205, 239, 253);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(scene, { hero: this.result.hero }));
+  }
+}

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { VIEW, WORLD } from './config/tuning';
 import { BootScene } from './scenes/BootScene';
+import { CelebrateScene } from './scenes/CelebrateScene';
 import { LevelScene } from './scenes/LevelScene';
 import { PickScene } from './scenes/PickScene';
 import { TitleScene } from './scenes/TitleScene';
@@ -33,7 +34,7 @@ const game = new Phaser.Game({
       fixedStep: false,
     },
   },
-  scene: [BootScene, TitleScene, PickScene, LevelScene],
+  scene: [BootScene, TitleScene, PickScene, LevelScene, CelebrateScene],
 });
 
 // Handy in the browser console while developing (e.g. game.scene.dump()). Not in the build.

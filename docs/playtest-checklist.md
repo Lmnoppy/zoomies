@@ -29,3 +29,12 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] As Islay, hold Space while falling: she floats down slowly with sparkles.
 - [ ] Push against a wall for a couple of seconds: a key picture appears above the hero showing what to press.
 - [ ] Did the child work out what to do at a wall (with or without the hint)? Did they enjoy swapping heroes to try both?
+
+## M2: Black Hole Meadow with diamonds
+- [ ] Diamonds ding, and the ding climbs when grabbed quickly. The corner count goes up.
+- [ ] Pink bounce pads launch you high; the one after the first crystal wall reaches a shelf of diamonds.
+- [ ] You can jump up through the cream platforms and land on top.
+- [ ] Stand still for 10 s: a big yellow arrow points the way. Press any key and it goes.
+- [ ] The tartan flag at the end starts a party: confetti, dancing hero, diamond count, 3 stars.
+- [ ] After the party, any key plays the level again.
+- [ ] How long did the child play the level? Which bits did they repeat? (Target 2–4 minutes.)
