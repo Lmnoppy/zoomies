@@ -234,10 +234,7 @@ export const EMBER = {
 } as const;
 
 /** The black hole in the sky (B12). Calm: slow shimmer only (G7). */
+/** The black hole's look and size come from the storyboard (src/config/palette.ts); only its motion is tuned here. */
 export const BLACK_HOLE = {
-  radius: 99,
-  glow: 1,
   shimmerTime: 3.2,
-  /** Degrees; a slight tilt looks more natural. */
-  tilt: -8,
 } as const;
