@@ -3,6 +3,7 @@ import { HEROES, MENUS, VIEW, type HeroId } from '../config/tuning';
 import { HeroPicture } from '../entities/HeroPicture';
 import { buildBackdrop } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
+import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 
 const ORDER: HeroId[] = ['logan', 'islay'];
@@ -30,6 +31,7 @@ export class PickScene extends Phaser.Scene {
   }
 
   create(): void {
+    Music.for(this).play('title');
     buildBackdrop(this, 0);
     this.cameras.main.fadeIn(300, 205, 239, 253);
 

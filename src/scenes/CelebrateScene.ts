@@ -5,6 +5,7 @@ import { makeFriend, type FriendId } from '../entities/Friends';
 import { LEVELS } from '../levels';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
+import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 
 interface CelebrateData {
@@ -46,6 +47,8 @@ export class CelebrateScene extends Phaser.Scene {
     buildBackdrop(this, 0);
     this.cameras.main.fadeIn(400, 205, 239, 253);
     const sfx = Sfx.for(this);
+    // The bagpipe sting is still ringing from the level; the calm air comes back in after it.
+    this.time.delayedCall(1800, () => Music.for(this).play('title'));
     const cx = VIEW.width / 2;
 
     // Confetti in the heroes' and tartan colours, falling gently.

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { HEROES, MENUS, VIEW } from '../config/tuning';
 import { HeroPicture } from '../entities/HeroPicture';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
+import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 
 /** Storyboard panel 1. Any key (except Esc) starts, so a toddler can't get it wrong (G2, G8). */
@@ -17,6 +18,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    Music.for(this).play('title'); // starts once the first key unlocks sound
     buildBackdrop(this, 0);
     this.cameras.main.fadeIn(400, 205, 239, 253);
 

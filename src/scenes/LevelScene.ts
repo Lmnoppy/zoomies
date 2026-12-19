@@ -11,6 +11,7 @@ import { groundBelow, shadowScale } from '../systems/groundBelow';
 import { FriendQuestRunner } from '../systems/FriendQuestRunner';
 import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
+import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 import { BaddieRunner } from '../systems/BaddieRunner';
 import { PowerUpRunner } from '../systems/PowerUpRunner';
@@ -92,6 +93,8 @@ export class LevelScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, lv.width, lv.height);
     buildBackdrop(this, lv.width, this.def.theme);
     this.sfx = Sfx.for(this);
+    // The jig, a touch slower in the calmer, darker worlds.
+    Music.for(this).play('level', this.def.theme === 'caves' || this.def.theme === 'volcano' ? 1.12 : 1);
     this.cameras.main.fadeIn(350, 205, 239, 253);
 
     const solids = this.buildGround();
@@ -644,7 +647,20 @@ export class LevelScene extends Phaser.Scene {
       ease: 'Cubic.Out',
       onComplete: () => gem.setVisible(false),
     });
+    this.twinkle(gem.x, gem.y);
     this.countDiamond();
+  }
+
+  /** Four tiny twinkles spring out from a grabbed diamond and fade (one soft burst, no flashing, G7). */
+  private twinkle(x: number, y: number): void {
+    for (let k = 0; k < 4; k++) {
+      const a = Math.PI / 4 + (k * Math.PI) / 2;
+      const p = this.add.image(x, y, 'puff').setTint(k % 2 ? 0xb8fbff : 0xffffff).setScale(0.6).setDepth(11);
+      this.tweens.add({
+        targets: p, x: x + Math.cos(a) * 34, y: y + Math.sin(a) * 34, scale: 0.15, alpha: 0,
+        duration: 320, ease: 'Cubic.Out', onComplete: () => p.destroy(),
+      });
+    }
   }
 
   /** Add one diamond: ding (rising notes for quick grabs) and bump the counter. */
@@ -692,7 +708,8 @@ export class LevelScene extends Phaser.Scene {
     this.leaving = true;
     this.hero.body.setVelocity(0, this.hero.body.velocity.y);
     this.arrow.setVisible(false);
-    this.sfx.party();
+    // The bagpipe sting (Music) is the end-of-level fanfare now.
+    Music.for(this).sting();
     this.squash(JUICE.jumpStretch.x, JUICE.jumpStretch.y);
     this.time.delayedCall(1200, () => {
       this.cameras.main.fadeOut(400, 205, 239, 253);
