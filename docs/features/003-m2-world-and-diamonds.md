@@ -70,3 +70,7 @@ Logan couldn't reach the top 3 diamonds of the arc over the first crystal wall (
 Star Spin). Not intended. The arc is now one row lower, and a new test checks that **every diamond can be
 reached by both heroes** with a plain jump or a bounce pad, so a toddler playing either hero never meets a
 diamond they can't get.
+
+## Decision (2026-12-19)
+The grown-up is happy with L01's length as the learn-the-game first level. The 2–4 minute target applies
+to later levels; L01 stays short.
