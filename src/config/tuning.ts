@@ -161,12 +161,12 @@ export const SHADOW = {
 } as const;
 
 export const THEMES = {
-  meadow: { ground: 0x80b918, block: 0xa7c957, stroke: 0x3a5a40, shadowAlpha: 0.2 },
+  meadow: { ground: 0x9c6644, block: 0xb08968, stroke: 0x5e3a1f, shadowAlpha: 0.2, top: 0x80b918, detail: 'grass' },
   // Softer in the dim cave, but kept: it shows toddlers where they will land.
-  caves: { ground: 0x7b68b5, block: 0x9d8fd6, stroke: 0x4a3d80, shadowAlpha: 0.13 },
-  workshop: { ground: 0xb08968, block: 0xddb892, stroke: 0x7f5539, shadowAlpha: 0.2 },
-  hills: { ground: 0x55a630, block: 0x80b918, stroke: 0x2b9348, shadowAlpha: 0.2 },
-  volcano: { ground: 0xc8553d, block: 0xf28f3b, stroke: 0x8c3a2b, shadowAlpha: 0.18 },
+  caves: { ground: 0x7b68b5, block: 0x9d8fd6, stroke: 0x4a3d80, shadowAlpha: 0.13, top: 0xc8b6ff, detail: 'crystal' },
+  workshop: { ground: 0xb08968, block: 0xddb892, stroke: 0x7f5539, shadowAlpha: 0.2, top: 0xede0d4, detail: 'pebble' },
+  hills: { ground: 0x9c6644, block: 0xb08968, stroke: 0x5e3a1f, shadowAlpha: 0.2, top: 0x55a630, detail: 'flower' },
+  volcano: { ground: 0xb56576, block: 0xc97b84, stroke: 0x6d3b47, shadowAlpha: 0.18, top: 0xf4a582, detail: 'pebble' },
 } as const;
 
 /** Baddies (M3): silly, never scary (G3). Sizes are the touch box in px; speed is the patrol speed. */

@@ -341,11 +341,12 @@ export class LevelScene extends Phaser.Scene {
   private buildCrystals(): void {
     const walls: Phaser.GameObjects.Rectangle[] = [];
     for (const c of this.level.crystals) {
-      const wall = this.add
-        .rectangle(c.x, c.y - CRYSTAL.height / 2, CRYSTAL.width, CRYSTAL.height, CRYSTAL.colour, 0.9)
-        .setStrokeStyle(4, 0x4cc9f0);
+      // The physics box is an invisible rectangle; the art is a cluster of faceted crystals on top of it.
+      const wall = this.add.rectangle(c.x, c.y - CRYSTAL.height / 2, CRYSTAL.width, CRYSTAL.height, CRYSTAL.colour, 0);
       this.physics.add.existing(wall, true);
-      this.tweens.add({ targets: wall, alpha: 0.7, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      const art = this.drawCrystalWall(c.x, c.y);
+      wall.setData('art', art);
+      this.tweens.add({ targets: art, alpha: 0.8, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       walls.push(wall);
     }
     this.physics.add.collider(this.hero, walls, undefined, (_hero, wallObj) => {
@@ -357,6 +358,29 @@ export class LevelScene extends Phaser.Scene {
       this.lastCrystalPush = this.time.now;
       return true;
     });
+  }
+
+  /** A tall cluster of see-through crystals with light facets, standing on the ground at (x, bottom). */
+  private drawCrystalWall(x: number, bottom: number): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics({ x, y: bottom }).setDepth(6);
+    const H = CRYSTAL.height;
+    const w = CRYSTAL.width;
+    const shards: [number, number, number][] = [
+      [-w * 0.3, w * 0.6, H * 0.66],
+      [w * 0.3, w * 0.6, H * 0.8],
+      [0, w * 0.85, H],
+    ];
+    for (const [dx, sw, sh] of shards) {
+      const pts = [
+        [dx - sw / 2, 0], [dx - sw / 2, -sh * 0.8], [dx, -sh], [dx + sw / 2, -sh * 0.8], [dx + sw / 2, 0],
+      ].map(([px, py]) => new Phaser.Math.Vector2(px, py));
+      g.fillStyle(CRYSTAL.colour, 0.85).fillPoints(pts, true);
+      // A lighter facet on the left half and a bright edge line: reads as shiny glass.
+      g.fillStyle(0xffffff, 0.35).fillPoints([pts[0], pts[1], pts[2], new Phaser.Math.Vector2(dx, 0)], true);
+      g.lineStyle(3, 0x4cc9f0, 1).strokePoints(pts, true);
+      g.lineStyle(2, 0xffffff, 0.8).lineBetween(dx - sw / 4, -sh * 0.15, dx - sw / 4, -sh * 0.7);
+    }
+    return g;
   }
 
   /**
@@ -400,7 +424,9 @@ export class LevelScene extends Phaser.Scene {
 
   private smash(wall: Phaser.GameObjects.Rectangle): void {
     (wall.body as Phaser.Physics.Arcade.StaticBody).enable = false;
-    this.tweens.killTweensOf(wall);
+    const art = wall.getData('art') as Phaser.GameObjects.Graphics;
+    this.tweens.killTweensOf(art);
+    art.setVisible(false);
     wall.setVisible(false);
     this.sfx.smash();
     // Sparkly shards fly forward and fade (rare event, so plain objects are fine; no pool needed).
@@ -483,10 +509,47 @@ export class LevelScene extends Phaser.Scene {
       const r = this.add.rectangle(x + w / 2, y + h / 2, w, h, colour).setStrokeStyle(4, theme.stroke);
       this.physics.add.existing(r, true); // true = static body: it never moves
       solids.push(r);
+      this.decorateGround(x, y, w, h);
     };
     // Ground (touching the bottom) is darker; raised blocks are lighter.
     for (const r of this.level.solids) add(r.x, r.y, r.w, r.h, r.y + r.h >= this.level.height ? theme.ground : theme.block);
     return solids;
+  }
+
+  /**
+   * Art for a block of ground (drawn in code, A1): a rounded top layer (grass, sand, soft rock...)
+   * with a scalloped edge, speckles in the soil, and little details on top per world. Purely visual.
+   */
+  private decorateGround(x: number, y: number, w: number, h: number): void {
+    const theme = THEMES[this.def.theme];
+    const g = this.add.graphics({ x, y }).setDepth(1);
+    // Deterministic "random" from the position, so the level looks the same every time.
+    let seed = (x * 7 + y * 13) % 997;
+    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    // Speckles in the soil.
+    g.fillStyle(theme.stroke, 0.18);
+    for (let i = 0; i < (w * h) / 2200; i++) g.fillEllipse(6 + rnd() * (w - 12), 24 + rnd() * Math.max(h - 30, 4), 8 + rnd() * 8, 5 + rnd() * 4);
+    // Top layer with a wavy lower edge.
+    g.fillStyle(theme.top, 1).fillRoundedRect(0, -2, w, 16, 6);
+    for (let px = 8; px < w; px += 16) g.fillCircle(px, 13, 7);
+    g.lineStyle(3, theme.stroke, 0.5).lineBetween(2, -1, w - 2, -1);
+    // Little things on top.
+    for (let px = 10; px < w - 10; px += 22 + rnd() * 30) {
+      const kind = theme.detail;
+      if (kind === 'grass') {
+        g.fillStyle(0x55a630, 1).fillTriangle(px - 4, 0, px, -10, px + 2, 0).fillTriangle(px, 0, px + 5, -8, px + 7, 0);
+      } else if (kind === 'flower') {
+        if (rnd() < 0.5) g.fillStyle(0x2b9348, 1).fillTriangle(px - 4, 0, px, -10, px + 2, 0);
+        else {
+          g.lineStyle(2, 0x2b9348, 1).lineBetween(px, 0, px, -10);
+          g.fillStyle([0xffffff, 0xffd166, 0xff70a6][Math.floor(rnd() * 3)], 1).fillCircle(px, -12, 4);
+        }
+      } else if (kind === 'crystal') {
+        if (rnd() < 0.4) g.fillStyle([0x9bf6ff, 0xffc6ff, 0xfdffb6][Math.floor(rnd() * 3)], 0.9).fillTriangle(px - 5, 0, px + 5, 0, px, -14);
+      } else if (rnd() < 0.5) {
+        g.fillStyle(theme.stroke, 0.45).fillEllipse(px, -2, 12 + rnd() * 8, 7);
+      }
+    }
   }
 
   /**
@@ -508,6 +571,18 @@ export class LevelScene extends Phaser.Scene {
         g.lineStyle(2, 0x7f5539, 1);
         for (let px = 4; px < r.w - 4; px += 20) g.strokeRoundedRect(px, 2, 16, 18, 3);
         this.tweens.add({ targets: g, y: r.y + 5, angle: { from: -0.6, to: 0.6 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      } else {
+        // A floating plank: rounded wood (or a crystal slab in the caves) with a soft shadow under it.
+        plat.setVisible(false);
+        const cave = this.def.theme === 'caves';
+        const [face, edge, grain] = cave ? [0xf3edff, 0x4a3d80, 0x9d8fd6] : [0xddb892, 0x7f5539, 0xb08968];
+        const g = this.add.graphics({ x: r.x, y: r.y }).setDepth(2);
+        g.fillStyle(0x000000, 0.12).fillRoundedRect(4, 22, r.w - 8, 8, 4);
+        g.fillStyle(face, 1).fillRoundedRect(0, 0, r.w, 22, 9);
+        g.lineStyle(3, edge, 1).strokeRoundedRect(0, 0, r.w, 22, 9);
+        g.lineStyle(2, grain, cave ? 0.6 : 0.9);
+        for (let px = 18; px < r.w - 18; px += 44) g.lineBetween(px, 8, px + 22, 8);
+        if (!cave) for (const px of [8, r.w - 8]) g.fillStyle(edge, 1).fillCircle(px, 11, 2.5);
       }
       this.physics.add.existing(plat, true);
       const body = plat.body as Phaser.Physics.Arcade.StaticBody;
