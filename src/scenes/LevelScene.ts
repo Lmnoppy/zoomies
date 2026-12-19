@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, JUICE, LEVEL, THEMES, WORLD, type HeroId } from '../config/tuning';
 import { Hero } from '../entities/Hero';
+import { HeroPicture } from '../entities/HeroPicture';
 import { LEVELS, type LevelDef } from '../levels';
 import type { LevelData } from '../levels/parseLevel';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
@@ -26,7 +27,7 @@ export class LevelScene extends Phaser.Scene {
   private keys!: Keys;
   private trail: Phaser.GameObjects.Rectangle[] = [];
   private trailTimer = 0;
-  private hudFace!: Phaser.GameObjects.Rectangle;
+  private hudFace!: HeroPicture;
   /** Current camera look-ahead in px; glides towards facing × CAMERA.lookAhead. */
   private lookAhead = 0;
   private startHero: HeroId = 'logan';
@@ -154,6 +155,7 @@ export class LevelScene extends Phaser.Scene {
     // clip bounce-pad launches, so we clamp downward speed ourselves.)
     if (body.velocity.y > out.maxFallSpeed) body.setVelocityY(out.maxFallSpeed);
     this.hero.face(out.facing);
+    this.hero.picture.setPose(out.state);
     this.updateLookAhead(out.facing, dt);
 
     if (out.jumped) {
@@ -194,7 +196,7 @@ export class LevelScene extends Phaser.Scene {
     this.hero.setHero(next);
     this.registry.set('lastHero', next);
     this.motor.setSpecial(HEROES[next].special);
-    this.hudFace.setFillStyle(HEROES[next].body);
+    this.hudFace.setHero(next);
     this.sfx.swap();
     this.squash(FX.swapPopScale, FX.swapPopScale);
   }
@@ -551,11 +553,9 @@ export class LevelScene extends Phaser.Scene {
 
   private buildHud(): void {
     // Icons first (G5): a big face badge showing who is playing, and a diamond with the count.
-    this.hudFace = this.add
-      .rectangle(48, 48, 56, 56, HEROES[this.hero.heroId].body)
-      .setStrokeStyle(5, 0xffffff)
-      .setScrollFactor(0)
-      .setDepth(100);
+    this.add.circle(48, 48, 34, 0xffffff, 0.9).setStrokeStyle(5, 0x1d3557).setScrollFactor(0).setDepth(100);
+    this.hudFace = new HeroPicture(this, 48, 74, this.hero.heroId).setScale(0.7).setScrollFactor(0).setDepth(101);
+    this.add.existing(this.hudFace);
     this.hudGem = this.add.image(112, 48, 'diamond').setScale(1.6).setScrollFactor(0).setDepth(100);
     this.hudCount = this.add
       .text(140, 48, this.countLabel(), { fontFamily: FONT, fontSize: '40px', color: '#ffffff', stroke: '#1d3557', strokeThickness: 8 })
