@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { DIAMONDS } from '../config/tuning';
+import { LEVELS } from '../levels';
+import { parseDevStart } from '../systems/devStart';
 
 /** Outline of a diamond gem in a d × d box. */
 const V = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
@@ -47,6 +49,9 @@ export class BootScene extends Phaser.Scene {
     // opens anything when they're hammered (G8).
     this.input.keyboard!.addCapture('SPACE,TAB,UP,DOWN,LEFT,RIGHT,ENTER,ESC');
 
-    this.scene.start('title');
+    // Grown-up testing shortcut (dev server only): ?level=2&hero=islay skips the title and pick screens.
+    const dev = import.meta.env.DEV ? parseDevStart(window.location.search, LEVELS.length) : undefined;
+    if (dev) this.scene.start('level', dev);
+    else this.scene.start('title');
   }
 }

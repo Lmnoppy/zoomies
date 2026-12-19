@@ -7,6 +7,10 @@ AI generated game for toddlers: Logan and Islay zoom across a planet by a giant 
 2. In this folder: `npm install` (first time only), then `npm run dev`. The game opens in your browser at http://localhost:5173.
 3. No mouse needed: arrows or WASD run, Space jumps, Shift zooms, Tab or 1/2 swaps hero.
 
+**Testing shortcut (grown-ups, `npm run dev` only):** add `?level=2` to the address to jump straight into a
+level, and `&hero=islay` to play as Islay, e.g. http://localhost:5173/?level=2&hero=islay. Without it the game
+starts at the title as normal.
+
 Other commands: `npm test`, `npm run typecheck`, `npm run build` (makes `dist/`; `npm run preview` serves it).
 
 ## Starter kit
