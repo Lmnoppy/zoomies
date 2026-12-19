@@ -231,7 +231,7 @@ export const EMBER = {
 
 /** The black hole in the sky (B12). Calm: slow shimmer only (G7). */
 export const BLACK_HOLE = {
-  radius: 78,
+  radius: 86,
   glow: 1,
   shimmerTime: 3.2,
   /** Degrees; a slight tilt looks more natural. */

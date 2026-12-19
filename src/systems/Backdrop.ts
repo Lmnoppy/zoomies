@@ -8,12 +8,16 @@ import { drawBlackHole } from './BlackHole';
  */
 export type BackdropTheme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano';
 
-/** Outdoor looks: sky top/bottom, far and near hill colours. All bright and soft (G3). */
+/**
+ * Outdoor looks: sky top/bottom, far and near hill colours. The sky takes the black hole's colours
+ * (its warm gold glow near the horizon fading up to soft lavender-indigo), because it fills so much of
+ * the sky. Kept light and bright for toddlers (G3).
+ */
 const OUTDOOR: Record<Exclude<BackdropTheme, 'caves'>, { sky: [number, number]; far: number; near: number }> = {
-  meadow: { sky: [0x6ab7e8, 0xcdeffd], far: 0xb5e2c4, near: 0x95d5a8 },
-  workshop: { sky: [0x7fc8f8, 0xffe5b4], far: 0xd8c3a5, near: 0xc9b38f },
-  hills: { sky: [0x74c0fc, 0xd0f4de], far: 0xa7d7a0, near: 0x7cc47f },
-  volcano: { sky: [0xffb4a2, 0xffe5d9], far: 0xf4b393, near: 0xe5989b },
+  meadow: { sky: [0xa99be0, 0xffdcae], far: 0xb5e2c4, near: 0x95d5a8 },
+  workshop: { sky: [0xb8a4ec, 0xffe3b8], far: 0xd8c3a5, near: 0xc9b38f },
+  hills: { sky: [0x9fa8f0, 0xffe6c4], far: 0xa7d7a0, near: 0x7cc47f },
+  volcano: { sky: [0xc29be8, 0xffc9a8], far: 0xf4b393, near: 0xe5989b },
 };
 
 export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: BackdropTheme = 'meadow'): void {
@@ -31,7 +35,7 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: B
     const cx = (i * 547) % (VIEW.width + scrollWidth * 0.1 + 400);
     const cy = 60 + ((i * 89) % 200);
     const cloud = scene.add.container(cx, cy).setScrollFactor(0.1).setDepth(-95).setAlpha(0.8);
-    for (const [dx, dy, rr] of [[0, 0, 28], [30, -10, 34], [62, 2, 26], [30, 10, 30]] as const) cloud.add(scene.add.circle(dx, dy, rr, 0xffffff));
+    for (const [dx, dy, rr] of [[0, 0, 28], [30, -10, 34], [62, 2, 26], [30, 10, 30]] as const) cloud.add(scene.add.circle(dx, dy, rr, 0xfff1e6)); // lit warm by the black hole
     scene.tweens.add({ targets: cloud, x: cx + 60, duration: 30000 + i * 3000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
   }
 

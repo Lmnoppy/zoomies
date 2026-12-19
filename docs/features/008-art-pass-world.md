@@ -25,3 +25,7 @@ A real shader black hole; texture atlases; animation polish; music (next phase).
 - G3: bright and soft everywhere; the black hole is indigo with a warm glow, not dark or scary.
 - G7: nothing flashes; the shimmer is a 3 s fade and the glow breathes over 4 s.
 - Collision boxes are unchanged, so every test and jump stays the same.
+
+## Change (2026-12-19, developer's request)
+Skies take the black hole's colours: soft lavender-indigo at the top fading to its warm golden glow at the
+horizon, a little different per world, still light and bright (G3). Clouds are lit warm. The black hole is 10% bigger.
