@@ -27,7 +27,7 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
   Dougie's 4 eggs rolled down the hill. They roll away when you come close (slower than you run) and stop
   to wait before the loch, so none are ever lost (G1). Level 4 (card 007).
 - **Ember** (the fire dragon, final level): not a baddie after all, just poorly with a cold. Quest: bring Ember 3
-  warm honey drinks. Near home Ember sneezes soft fire puffs (jump, dash, or let a shield pop). With the drinks
+  warm honey drinks. Near home Ember sneezes soapy bubbles that just pop with a boing (no fire, per the developer). With the drinks
   Ember is all better and joins the party. Level 5 (card 007).
 
 ## Baddies (silly, never scary)
@@ -38,7 +38,7 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 | Skeletons (Rattlebones) | Wobble along | Fall apart giggling, reassemble backwards |
 | Zombies (Snoozombies) | Very slow, yawn a lot | Tap → fall asleep snoring with a Zzz bubble |
 | Orc (Big Bruno) | Big slow stomps (no screen shake: motion comfort) | Bop, dash or sword tickle → laughs till he sits down |
-| Fire Dragon (Ember) | Final level: sneezes soft fire puffs from home | Bring 3 warm drinks → all better, becomes a friend |
+| Fire Dragon (Ember) | Final level: sneezes soapy bubbles (no fire) | Bring 3 warm drinks → all better, becomes a friend |
 
 ## Power-ups
 | Power-up | Effect | Duration |

@@ -118,10 +118,7 @@ export class LevelScene extends Phaser.Scene {
     // Swords are kept for the whole game, so the next level starts with the one you have.
     this.events.on('powerup', () => this.registry.set('swordTier', this.power.powers.swordTier));
     if (this.def.quest) {
-      this.quest = new FriendQuestRunner(this, this.def.quest, lv, this.hero, this.sfx, {
-        isDashing: () => this.motor.isDashing,
-        bumpFrom: (x) => this.baddies.bumpFrom(x),
-      });
+      this.quest = new FriendQuestRunner(this, this.def.quest, lv, this.hero, this.sfx);
     }
     this.buildFinish();
     this.arrow = this.buildArrow();

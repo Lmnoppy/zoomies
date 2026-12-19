@@ -23,13 +23,6 @@ const STYLES: Record<FriendId, QuestStyle> = {
   ember: { item: 'cup', follows: false, dim: 0, home: [0xc8553d, 0x8c3a2b, 0xffd166] },
 };
 
-/** What the level does for us when a sneeze puff touches the hero. */
-export interface PuffHost {
-  isDashing(): boolean;
-  /** A bump from x (shield pop or hop back and drop diamonds). False if the hero is in its safe moment. */
-  bumpFrom(x: number): void;
-}
-
 interface Item {
   view: Phaser.GameObjects.Container;
   glow: Phaser.GameObjects.Arc;
@@ -45,7 +38,8 @@ interface Item {
  *  - Wisp (lanterns) floats after you; the cave brightens with each lantern.
  *  - Morag (tools) and Ember (warm drinks) hurry home and wait for you there.
  *  - Dougie (eggs): the eggs roll away when you get close, and stop to wait (G1).
- *  - Ember sneezes soft fire puffs from home until she gets her drinks.
+ *  - Ember sneezes soapy bubbles from home until she gets her drinks (no fire: the developer's call).
+ *    Touching one just pops it with a little boing; nothing is lost.
  * The rules live in FetchQuest (tested); this class draws and reacts.
  */
 export class FriendQuestRunner {
@@ -72,7 +66,6 @@ export class FriendQuestRunner {
     private readonly level: LevelData,
     private readonly hero: Phaser.GameObjects.Container & { body: Phaser.Physics.Arcade.Body },
     private readonly sfx: Sfx,
-    private readonly puffHost?: PuffHost,
   ) {
     this.friendId = friendId;
     this.style = STYLES[friendId];
@@ -275,6 +268,7 @@ export class FriendQuestRunner {
     for (const p of [...this.puffs]) {
       if (!p.active) continue;
       p.x -= EMBER.puffSpeed * dt;
+      p.y = (p.getData('baseY') as number) + Math.sin((p.x + this.scene.time.now * 0.15) / 40) * 10; // gentle float
       const travelled = (p.getData('fromX') as number) - p.x;
       p.setAlpha(Math.min(1, (EMBER.puffRange - travelled) / 150));
       if (travelled >= EMBER.puffRange) {
@@ -283,29 +277,31 @@ export class FriendQuestRunner {
       }
       const hit = Math.abs(p.x - this.hero.x) < EMBER.puffSize / 2 + 20 && Math.abs(p.y - this.hero.y) < EMBER.puffSize / 2 + 30;
       if (!hit) continue;
-      if (this.puffHost?.isDashing()) this.popPuff(p);
-      else {
-        this.puffHost?.bumpFrom(p.x);
-        this.popPuff(p);
-      }
+      // Pop! A happy little boing upwards, nothing lost (G1).
+      this.sfx.pop();
+      this.hero.body.setVelocityY(Math.min(this.hero.body.velocity.y, -380));
+      this.popPuff(p);
     }
   }
 
-  /** A-a-achoo! A soft round fire puff (more like a warm cloud than a fireball, G3) rolls along the floor. */
+  /** A-a-achoo! Out float a few soapy sneeze bubbles that drift towards you (no fire, G3). */
   private sneeze(): void {
     const ember = this.friend;
     this.sfx.achoo();
     this.scene.tweens.add({ targets: ember, scaleY: 0.68, duration: 120, yoyo: true });
-    const y = this.level.finish.y - EMBER.puffSize / 2 - 2;
     const s = EMBER.puffSize;
-    const puff = this.scene.add.container(ember.x - 70, y, [
-      this.scene.add.circle(0, 0, s / 2, 0xffb26b, 0.95),
-      this.scene.add.circle(-6, -4, s / 3, 0xffd166, 1),
-      this.scene.add.circle(4, 5, s / 5, 0xfff3b0, 1),
-    ]).setDepth(12);
-    puff.setData('fromX', puff.x);
-    this.scene.tweens.add({ targets: puff, scale: { from: 0.9, to: 1.1 }, duration: 250, yoyo: true, repeat: -1 });
-    this.puffs.push(puff);
+    // Two bubbles: one low (jump over or pop it), one a bit higher.
+    [0, 1].forEach((k) => {
+      const y = this.level.finish.y - s / 2 - 10 - k * 60;
+      const tint = k === 0 ? 0x9bf6ff : 0xffc6ff;
+      const puff = this.scene.add.container(ember.x - 70 - k * 30, y, [
+        this.scene.add.circle(0, 0, s / 2, tint, 0.35).setStrokeStyle(3, 0xffffff, 0.9),
+        this.scene.add.circle(-s / 6, -s / 6, s / 8, 0xffffff, 0.9),
+      ]).setDepth(12);
+      puff.setData('fromX', puff.x).setData('baseY', y);
+      this.scene.tweens.add({ targets: puff, scale: { from: 0.92, to: 1.08 }, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      this.puffs.push(puff);
+    });
   }
 
   private popPuff(p: Phaser.GameObjects.Container): void {

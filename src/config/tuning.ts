@@ -219,12 +219,12 @@ export const EGGS = {
   rollMax: 360,
 } as const;
 
-/** Ember's sneezes: soft fire puffs that roll along the ground towards you. Jump them or dash through. */
+/** Ember's sneezes: soapy bubbles that float towards you and just pop with a boing (no fire). */
 export const EMBER = {
   sneezeEvery: 3.2,
   /** Ember only sneezes when you're this close (and still poorly). */
   wakeDistance: 900,
-  puffSpeed: 170,
+  puffSpeed: 130,
   puffRange: 700,
   puffSize: 34,
 } as const;

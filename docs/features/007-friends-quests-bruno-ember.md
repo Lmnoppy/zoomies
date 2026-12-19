@@ -47,3 +47,7 @@ scene), `game-feel` (egg roll and wobble, puff squash, bubble pops).
 - G4: the arrow points to the nearest missing thing, then home. G5: bubbles and slots are pictures.
 - G6: something nice every few seconds; every level ends in a party with the friend.
 - G7: no screen shake anywhere; the slowest, softest wobbles. G8: mash test passed.
+
+## Change (2026-12-19): no fire
+The developer asked to leave fire out for now. Ember's sneezes are now soapy bubbles (one low, one
+higher) that float towards you; touching one pops it with a little boing upwards. Nothing is lost.
