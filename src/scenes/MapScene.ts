@@ -104,6 +104,7 @@ export class MapScene extends Phaser.Scene {
     this.going = true;
     Sfx.for(this).jingle();
     this.registry.set('lastLevel', this.index);
+    this.registry.set('score', 0); // a fresh run from the map starts the score at 0
     this.cameras.main.fadeOut(350, 205, 239, 253);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('level', { hero: this.hero, level: this.index }));
   }

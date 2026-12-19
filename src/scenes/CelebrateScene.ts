@@ -7,6 +7,9 @@ import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
+import { clock, tally } from '../systems/Score';
+import { settings, updateSettings } from '../systems/Settings';
+import { storyImage } from '../entities/storyArt';
 
 interface CelebrateData {
   hero: HeroId;
@@ -16,6 +19,9 @@ interface CelebrateData {
   level: number;
   /** The friend whose quest it was joins the party. */
   friend?: FriendId;
+  /** How long the level took, and its par time (for the time bonus). */
+  seconds: number;
+  par: number;
 }
 
 /**
@@ -39,6 +45,8 @@ export class CelebrateScene extends Phaser.Scene {
       total: data.total ?? 0,
       level: data.level ?? 0,
       friend: data.friend,
+      seconds: data.seconds ?? 0,
+      par: data.par ?? 60,
     };
     this.leaving = false;
   }
@@ -101,11 +109,76 @@ export class CelebrateScene extends Phaser.Scene {
       });
     });
 
+    this.showTally(sfx);
+
     this.escHold = new EscHold(this, () => this.go('title'));
     // Let the party play a moment before a key can end it, then any key plays again.
     this.time.delayedCall(MENUS.inputGuard * 1000 + 2000, () => this.input.keyboard!.on('keydown', this.onKey, this));
     this.time.delayedCall(15000, () => this.goNext());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', this.onKey, this));
+  }
+
+  /**
+   * Sonic-style score tally on a pill to the left: each bonus counts up with little ticks, then the
+   * running score for this game. Icons first, numbers for the grown-ups (G5). Points only go up.
+   */
+  private showTally(sfx: Sfx): void {
+    const r = this.result;
+    const t = tally({ diamonds: r.diamonds, total: r.total, seconds: r.seconds, par: r.par, friend: !!r.friend });
+    const before = (this.registry.get('score') as number) ?? 0;
+    const score = before + t.total;
+    this.registry.set('score', score);
+    const best = Math.max(settings().best, score);
+    if (best > settings().best) updateSettings((s) => (s.best = best));
+
+    const x = 70;
+    const rows: { icon: () => Phaser.GameObjects.GameObject; label: string; points: number }[] = [
+      { icon: () => this.add.image(0, 0, 'diamond').setScale(1.3), label: `× ${r.diamonds}`, points: t.diamonds },
+      { icon: () => this.clockIcon(), label: clock(r.seconds), points: t.time },
+    ];
+    if (t.friend) {
+      const key = r.friend === 'ember' ? 'dragon-well' : r.friend!;
+      rows.push({ icon: () => storyImage(this, key, 0, 0, 64).setFlipX(false).setOrigin(0.5, 0.6), label: '', points: t.friend });
+    }
+    if (t.perfect) rows.push({ icon: () => this.add.star(0, 0, 5, 10, 22, 0xffd166), label: 'all!', points: t.perfect });
+
+    const h = 70 + rows.length * 62 + 80;
+    this.add.graphics().fillStyle(0x0a0828, 0.72).fillRoundedRect(x - 30, 190, 420, h, 30).lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(x - 30, 190, 420, h, 30);
+    const style = { fontFamily: FONT, fontSize: '32px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 6 };
+    rows.forEach((row, i) => {
+      const y = 240 + i * 62;
+      const icon = row.icon() as Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject;
+      icon.setPosition(x + 10, y);
+      this.add.text(x + 50, y, row.label, style).setOrigin(0, 0.5);
+      const pts = this.add.text(x + 360, y, '0', style).setOrigin(1, 0.5);
+      this.countUp(pts, row.points, 1200 + i * 500, sfx);
+    });
+    const ty = 240 + rows.length * 62 + 30;
+    this.add.rectangle(x + 175, ty - 28, 360, 3, 0xffffff, 0.35);
+    const total = this.add.text(x + 360, ty + 8, String(before), { ...style, fontSize: '44px', color: '#ffd34d' }).setOrigin(1, 0.5);
+    this.add.text(x - 6, ty + 8, '★', { ...style, fontSize: '40px', color: '#ffd34d' }).setOrigin(0, 0.5);
+    this.time.delayedCall(1200 + rows.length * 500, () => this.countUp(total, score, 0, sfx, before));
+  }
+
+  private clockIcon(): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics();
+    g.fillStyle(0xffffff, 1).fillCircle(0, 0, 18);
+    g.lineStyle(3, 0x0a0828, 1).lineBetween(0, 0, 0, -12).lineBetween(0, 0, 9, 4);
+    return g;
+  }
+
+  /** Count a number up over ~0.8 s with soft ticks (no flashing, G7). */
+  private countUp(text: Phaser.GameObjects.Text, to: number, delay: number, sfx: Sfx, from = 0): void {
+    const o = { v: from };
+    let ticks = 0;
+    this.tweens.add({
+      targets: o, v: to, delay, duration: 800, ease: 'Quad.Out',
+      onUpdate: () => {
+        text.setText(String(Math.round(o.v)));
+        if (++ticks % 6 === 0) sfx.ding(Math.min(7, Math.floor(ticks / 6)));
+      },
+      onComplete: () => text.setText(String(to)),
+    });
   }
 
   update(_t: number, deltaMs: number): void {

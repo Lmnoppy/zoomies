@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, THEMES, WORLD, type HeroId } from '../config/tuning';
+import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, THEMES, VIEW, WORLD, type HeroId } from '../config/tuning';
 import { Hero } from '../entities/Hero';
 import { HeroPicture } from '../entities/HeroPicture';
 import { LEVELS, type LevelDef } from '../levels';
@@ -13,6 +13,7 @@ import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
 import { Music } from '../systems/Music';
 import { GrabberRunner } from '../systems/GrabberRunner';
+import { clock, parTime } from '../systems/Score';
 import { Sfx } from '../systems/Sfx';
 import { BaddieRunner } from '../systems/BaddieRunner';
 import { PowerUpRunner } from '../systems/PowerUpRunner';
@@ -43,6 +44,9 @@ export class LevelScene extends Phaser.Scene {
   private power!: PowerUpRunner;
   private baddies!: BaddieRunner;
   private grabbers!: GrabberRunner;
+  /** Seconds since the level started (counts UP; only ever adds bonus points). */
+  private elapsed = 0;
+  private hudClock!: Phaser.GameObjects.Text;
   /** Current camera look-ahead in px; glides towards facing × CAMERA.lookAhead. */
   private lookAhead = 0;
   private startHero: HeroId = 'logan';
@@ -86,6 +90,7 @@ export class LevelScene extends Phaser.Scene {
     this.level = this.def.data;
     this.quest = undefined;
     this.forceArrowUntil = 0;
+    this.elapsed = 0;
     this.bag = new DiamondBag(DIAMONDS.streakGap, Sfx.DING_SCALE.length);
     this.idle = new HoldTimer(LEVEL.idleHintAfter);
   }
@@ -164,6 +169,9 @@ export class LevelScene extends Phaser.Scene {
     const dt = Math.min(deltaMs / 1000, 1 / 20);
     this.escHold.update(dt);
     if (this.leaving) return;
+    this.elapsed += dt;
+    const shown = clock(this.elapsed);
+    if (this.hudClock.text !== shown) this.hudClock.setText(shown);
     const k = this.keys;
     const JD = Phaser.Input.Keyboard.JustDown;
     const anyInput = [k.left, k.right, k.a, k.d, k.up, k.w, k.space, k.shift].some((key) => key.isDown);
@@ -733,6 +741,8 @@ export class LevelScene extends Phaser.Scene {
           total: this.level.diamonds.length,
           level: this.levelIndex,
           friend: this.quest?.friendId,
+          seconds: this.elapsed,
+          par: parTime(Math.abs(this.level.finish.x - this.level.start.x), HERO.runSpeed, this.level.items.length),
         }),
       );
     });
@@ -793,6 +803,17 @@ export class LevelScene extends Phaser.Scene {
       .setOrigin(0, 0.5)
       .setScrollFactor(0)
       .setDepth(100);
+    // A clock in the top middle, counting up (Sonic-style: quicker = more bonus points, never a countdown).
+    this.add.graphics().setScrollFactor(0).setDepth(99)
+      .fillStyle(0x0a0828, 0.72).fillRoundedRect(VIEW.width / 2 - 95, 8, 190, 64, 32)
+      .lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(VIEW.width / 2 - 95, 8, 190, 64, 32);
+    const face = this.add.graphics().setScrollFactor(0).setDepth(100);
+    face.fillStyle(0xffffff, 1).fillCircle(VIEW.width / 2 - 58, 40, 18);
+    face.lineStyle(3, 0x0a0828, 1).lineBetween(VIEW.width / 2 - 58, 40, VIEW.width / 2 - 58, 28).lineBetween(VIEW.width / 2 - 58, 40, VIEW.width / 2 - 49, 44);
+    this.hudClock = this.add
+      .text(VIEW.width / 2 - 30, 40, '0:00', { fontFamily: FONT, fontSize: '34px', color: '#ffffff', stroke: '#1d3557', strokeThickness: 6 })
+      .setOrigin(0, 0.5).setScrollFactor(0).setDepth(100);
+
     // The storyboard's HUD pill: dark, see-through, thin light border, so it reads on any sky.
     const pillW = 140 + this.hudCount.width + 30;
     this.add.graphics().setScrollFactor(0).setDepth(99)
