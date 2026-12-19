@@ -5,7 +5,7 @@ import { Hero } from '../entities/Hero';
 import { HeroPicture } from '../entities/HeroPicture';
 import { LEVELS, type LevelDef } from '../levels';
 import { lockTunnels, type LevelData, type Rect } from '../levels/parseLevel';
-import { settings, updateSettings } from '../systems/Settings';
+import { currentPlayer } from '../systems/Players';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { DiamondBag } from '../systems/DiamondBag';
 import { HoldTimer } from '../systems/HoldTimer';
@@ -99,7 +99,7 @@ export class LevelScene extends Phaser.Scene {
     this.levelIndex = Phaser.Math.Clamp(data.level ?? 0, 0, LEVELS.length - 1);
     this.def = LEVELS[this.levelIndex];
     // Secret tunnels open once the level has been finished once (until then the holes are ground).
-    this.tunnelsOpen = settings().cleared.includes(this.def.id);
+    this.tunnelsOpen = currentPlayer()?.levels[this.def.id]?.done ?? false;
     this.level = this.tunnelsOpen ? this.def.data : lockTunnels(this.def.data);
     this.quest = undefined;
     this.forceArrowUntil = 0;
@@ -745,8 +745,6 @@ export class LevelScene extends Phaser.Scene {
   private finish(): void {
     if (this.leaving) return;
     this.leaving = true;
-    const firstTime = !settings().cleared.includes(this.def.id);
-    if (firstTime) updateSettings((s) => s.cleared.push(this.def.id));
     this.hero.body.setVelocity(0, this.hero.body.velocity.y);
     this.arrow.setVisible(false);
     // The bagpipe sting (Music) is the end-of-level fanfare now.

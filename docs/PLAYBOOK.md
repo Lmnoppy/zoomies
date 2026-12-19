@@ -59,7 +59,7 @@ How the plan meets them (keep this table updated):
 
 ### Engineering guidelines (B1, B3)
 - **E1 Stack:** TypeScript, Phaser 4 (Arcade Physics), Vite, Vitest. Ask before adding any other npm package.
-- **E2 Structure:** `src/scenes/` (Boot, Title, Settings, Pick, Map, Level, Celebrate), `src/entities/`, `src/systems/`, `src/levels/`, `src/config/tuning.ts`.
+- **E2 Structure:** `src/scenes/` (Boot, Title, Settings, Players, NewPlayer, Scores, Pick, Map, Level, Celebrate), `src/entities/`, `src/systems/`, `src/levels/`, `src/config/tuning.ts`.
 - **E3 Tuning:** every number someone might tweak lives in `tuning.ts`.
 - **E4 Testable logic:** timers, scoring, health, state machines in plain TS classes with Vitest tests.
 - **E5 Frame-rate safe:** movement uses `delta`; target 60 fps on the MacBook; pool diamonds, particles, puffs.
@@ -198,7 +198,8 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
   3. Add tests for any logic touched.
   4. Mash test: hammer every key for 30 s, nothing breaks (G8). Check fps.
      Include the title (tapping S must still start; only a hold opens Settings), the map and the party.
-  5. Clear saved settings when testing a fresh start: `localStorage.removeItem('zoomies.settings.v1')`.
+  5. Clear saved data when testing a fresh start: `localStorage.removeItem('zoomies.settings.v1')` and
+     `localStorage.removeItem('zoomies.players.v1')`. Keep music and sound off when checking in a browser panel.
   6. Update `docs/playtest-checklist.md`.
 - **Output:** pass/fail report with file, line and fix. **Serves:** B1, B3.
 

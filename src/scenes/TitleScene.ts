@@ -99,7 +99,7 @@ export class TitleScene extends Phaser.Scene {
     this.leaving = true;
     Sfx.for(this).jingle();
     this.cameras.main.fadeOut(300, 205, 239, 253);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('pick'));
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('players'));
   }
 
   private zipIn(id: keyof typeof HEROES, fromX: number, toX: number, dir: 1 | -1): void {

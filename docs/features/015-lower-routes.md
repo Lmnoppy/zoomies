@@ -9,7 +9,7 @@
 - **Unlocks after a first finish** (user, 2026-12-19): until a level has been finished once, the holes are
   plain ground and the tunnel's diamonds don't count, so "every diamond" is still possible first time.
   After that the holes are open, and the level-select map shows a little badge (a diamond over a down
-  arrow) on that level. Finished levels are saved on this Mac (`cleared` in the settings). A bouncy mushroom at each end springs you back up, so you can go through either way and
+  arrow) on that level. Finished levels are saved per player on this Mac (card 017). A bouncy mushroom at each end springs you back up, so you can go through either way and
   always get back to anything you missed (G1, G4).
 - The camera glides gently down to show the tunnel and back up after (a slow up/down follow,
   `CAMERA.followLerpY`), so it's comfortable to watch. On the surface the view is exactly as before.

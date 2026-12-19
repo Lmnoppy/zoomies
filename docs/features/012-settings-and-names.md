@@ -1,6 +1,6 @@
 # 012: Settings and the heroes' names
 
-**Status:** Built, waiting for playtest. Serves B2, B4 (G7 calm senses: sound can be turned off).
+**Status:** Built. Name rows replaced by players (card 017): kids now type their own name, and the heroes keep theirs. Serves B2, B4 (G7 calm senses: sound can be turned off).
 
 ## How it plays
 - On the title screen, **hold S** for about a second (a ring fills round the little gear in the corner).

@@ -5,12 +5,17 @@ import { buildBackdrop } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
-import { settings } from '../systems/Settings';
+import { currentPlayer, updatePlayers } from '../systems/Players';
+import { ABILITIES } from '../config/abilities';
 import { FONT } from '../systems/Backdrop';
 
 const ORDER: HeroId[] = ['logan', 'islay'];
 
-/** Storyboard panel 2: ←/→ (or A/D) moves the glowing frame, Space/Enter picks, 1/2 pick directly. */
+/**
+ * Storyboard panel 2: the player's name at the top, a card per hero with their name and what they can
+ * do (icons for kids, words and keys for grown-ups). ←/→ (or A/D) move the glowing frame, Space/Enter
+ * picks, 1/2 pick directly. The choice is saved to the player.
+ */
 export class PickScene extends Phaser.Scene {
   private index = 0;
   private frame!: Phaser.GameObjects.Rectangle;
@@ -26,7 +31,8 @@ export class PickScene extends Phaser.Scene {
 
   init(): void {
     // Start on the hero played last time, so coming back round from the title keeps your choice.
-    this.index = Math.max(0, ORDER.indexOf(this.registry.get('lastHero') as HeroId));
+    const fav = currentPlayer()?.hero ?? (this.registry.get('lastHero') as HeroId);
+    this.index = Math.max(0, ORDER.indexOf(fav));
     this.cards = [];
     this.ready = false;
     this.picked = false;
@@ -39,20 +45,28 @@ export class PickScene extends Phaser.Scene {
 
     ORDER.forEach((id, i) => {
       const x = VIEW.width / 2 + (i === 0 ? -230 : 230);
-      const y = VIEW.height / 2 + 20;
+      const y = VIEW.height / 2 + 50;
       const card = this.add.container(x, y, [
-        this.add.rectangle(0, 8, 340, 440, 0x1d3557, 0.25),
-        this.add.rectangle(0, 0, 340, 440, 0xffffff, 0.92).setStrokeStyle(6, HEROES[id].trim),
-        this.add.rectangle(0, 150, 300, 70, HEROES[id].trail, 0.6),
+        this.add.rectangle(0, 18, 400, 580, 0x1d3557, 0.25),
+        this.add.rectangle(0, 10, 400, 580, 0xffffff, 0.92).setStrokeStyle(6, HEROES[id].trim),
+        this.add.rectangle(0, 50, 360, 64, HEROES[id].trail, 0.6),
       ]);
-      // The hero's name (kids can change it in Settings).
-      card.add(this.add.text(0, 150, settings().names[id].trim(), { fontFamily: FONT, fontSize: '44px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 8 }).setOrigin(0.5));
-      const pic = new HeroPicture(this, 0, 120, id).setScale(3);
+      card.add(this.add.text(0, 50, HEROES[id].name, { fontFamily: FONT, fontSize: '42px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 8 }).setOrigin(0.5));
+      const pic = new HeroPicture(this, 0, 10, id).setScale(2.4);
       pic.face(i === 0 ? 1 : -1);
       card.add(pic);
+      // What this hero can do: a big icon each, then the name and key for grown-ups.
+      ABILITIES[id].forEach((ab, j) => {
+        const ay = 106 + j * 47;
+        card.add(this.add.text(-165, ay, ab.icon, { fontFamily: FONT, fontSize: '32px' }).setOrigin(0, 0.5));
+        card.add(this.add.text(-115, ay - 9, ab.name, { fontFamily: FONT, fontSize: '17px', color: '#1d3557', wordWrap: { width: 290 } }).setOrigin(0, 0.5));
+        card.add(this.add.text(-115, ay + 12, ab.keys, { fontFamily: FONT, fontSize: '15px', color: '#6d597a' }).setOrigin(0, 0.5));
+      });
       this.cards.push(card);
     });
-    this.frame = this.add.rectangle(0, 0, 370, 470).setStrokeStyle(12, 0xffd166).setDepth(5);
+    const who = currentPlayer();
+    if (who) this.add.text(VIEW.width / 2, 48, who.name, { fontFamily: FONT, fontSize: '52px', color: '#ffd34d', stroke: '#0a0828', strokeThickness: 10 }).setOrigin(0.5);
+    this.frame = this.add.rectangle(0, 0, 430, 610).setStrokeStyle(12, 0xffd166).setDepth(5);
     this.tweens.add({ targets: this.frame, alpha: 0.6, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.highlight(this.index, false);
 
@@ -88,7 +102,7 @@ export class PickScene extends Phaser.Scene {
   private highlight(i: number, withSound: boolean): void {
     this.index = i;
     const card = this.cards[i];
-    this.frame.setPosition(card.x, card.y);
+    this.frame.setPosition(card.x, card.y + 10);
     this.cards.forEach((c, j) => {
       this.tweens.killTweensOf(c);
       this.tweens.add({ targets: c, scale: j === i ? 1.05 : 0.92, duration: 200, ease: 'Back.Out' });
@@ -102,8 +116,10 @@ export class PickScene extends Phaser.Scene {
     this.highlight(i, false);
     Sfx.for(this).jingle();
     const hero = ORDER[i];
+    const who = currentPlayer();
+    if (who) updatePlayers(() => (who.hero = hero));
     this.registry.set('swordTier', 0);
-    this.registry.set('score', 0); // a new game starts the score at 0 // a new game starts with no sword
+    this.registry.set('score', 0); // a new game starts the score at 0
     this.cameras.main.fadeOut(350, 205, 239, 253);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('map', { hero }));
   }
@@ -112,6 +128,6 @@ export class PickScene extends Phaser.Scene {
     if (this.picked) return;
     this.picked = true;
     Sfx.for(this).bye();
-    this.scene.start('title');
+    this.scene.start('players');
   }
 }

@@ -1,0 +1,167 @@
+import { HEROES, type HeroId } from '../config/tuning';
+import { NAME_MAX, cleanName } from './Settings';
+
+/**
+ * Players on this Mac (not a real login): each kid has a name, a favourite hero and their own progress.
+ * Plain TS with the storage passed in, so it's tested with Vitest (E4).
+ * Java analogy: a small repository of Player records, serialised to one JSON blob in localStorage.
+ *
+ * Built to grow: new heroes only need a HeroId; new per-level facts go in LevelProgress; anything else
+ * per player can go in `extras` without changing the save format.
+ */
+export interface LevelProgress {
+  /** Finished at least once (also opens the level's secret tunnel). */
+  done: boolean;
+  /** Most diamonds found in one go. */
+  bestGems: number;
+  bestScore: number;
+  /** Quickest finish, seconds. */
+  bestTime?: number;
+}
+
+export interface Player {
+  id: string;
+  name: string;
+  hero: HeroId;
+  created: number;
+  levels: Record<string, LevelProgress>;
+  /** Best whole-game score (levels in a row since picking a hero). */
+  best: number;
+  extras: Record<string, unknown>;
+}
+
+export interface PlayersData {
+  players: Player[];
+  current?: string;
+}
+
+export const MAX_PLAYERS = 8;
+const KEY = 'zoomies.players.v1';
+
+const isHero = (h: unknown): h is HeroId => typeof h === 'string' && h in HEROES;
+const num = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
+
+function cleanPlayer(raw: Partial<Player>, i: number): Player | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const name = cleanName(String(raw.name ?? ''), '');
+  if (!name) return undefined;
+  const levels: Record<string, LevelProgress> = {};
+  for (const [id, p] of Object.entries(raw.levels ?? {})) {
+    if (!p || typeof p !== 'object') continue;
+    levels[id] = { done: p.done === true, bestGems: num(p.bestGems), bestScore: num(p.bestScore), bestTime: num(p.bestTime) || undefined };
+  }
+  return {
+    id: typeof raw.id === 'string' && raw.id ? raw.id : `p${i}-${Date.now()}`,
+    name,
+    hero: isHero(raw.hero) ? raw.hero : 'logan',
+    created: num(raw.created),
+    levels,
+    best: num(raw.best),
+    extras: raw.extras && typeof raw.extras === 'object' ? raw.extras : {},
+  };
+}
+
+export function loadPlayers(storage: Pick<Storage, 'getItem'> | undefined): PlayersData {
+  try {
+    const raw = JSON.parse(storage?.getItem(KEY) ?? 'null') as Partial<PlayersData> | null;
+    const players = (Array.isArray(raw?.players) ? raw.players : [])
+      .map((p, i) => cleanPlayer(p, i))
+      .filter((p): p is Player => !!p)
+      .slice(0, MAX_PLAYERS);
+    const current = players.some((p) => p.id === raw?.current) ? raw!.current : undefined;
+    return { players, current };
+  } catch {
+    return { players: [] }; // broken data: start fresh, never crash (G8)
+  }
+}
+
+export function savePlayers(storage: Pick<Storage, 'setItem'> | undefined, data: PlayersData): void {
+  try {
+    storage?.setItem(KEY, JSON.stringify(data));
+  } catch {
+    /* storage full or blocked: progress just won't stick */
+  }
+}
+
+export function addPlayer(data: PlayersData, rawName: string, now = Date.now()): Player | undefined {
+  const name = cleanName(rawName, '').trim();
+  if (!name || data.players.length >= MAX_PLAYERS) return undefined;
+  const p: Player = {
+    id: `p${now.toString(36)}${data.players.length}`,
+    name: name.charAt(0).toLocaleUpperCase() + [...name].slice(1, NAME_MAX).join(''),
+    hero: 'logan',
+    created: now,
+    levels: {},
+    best: 0,
+    extras: {},
+  };
+  data.players.push(p);
+  data.current = p.id;
+  return p;
+}
+
+export function removePlayer(data: PlayersData, id: string): void {
+  data.players = data.players.filter((p) => p.id !== id);
+  if (data.current === id) data.current = undefined;
+}
+
+/** After a level's party: keep the bests. Returns true the first time the level is finished. */
+export function recordLevel(p: Player, levelId: string, r: { gems: number; score: number; seconds: number }): boolean {
+  const old = p.levels[levelId];
+  const first = !old?.done;
+  p.levels[levelId] = {
+    done: true,
+    bestGems: Math.max(old?.bestGems ?? 0, r.gems),
+    bestScore: Math.max(old?.bestScore ?? 0, r.score),
+    bestTime: Math.min(old?.bestTime ?? Infinity, Math.round(r.seconds)),
+  };
+  return first;
+}
+
+/**
+ * How much of a level is done, 0–100: finishing it is half; the other half fills up with the most
+ * diamonds found (out of every diamond, the secret tunnel's included). All diamonds = 100%.
+ */
+export function levelPercent(progress: LevelProgress | undefined, totalGems: number): number {
+  if (!progress?.done) return 0;
+  const gems = totalGems > 0 ? Math.min(1, progress.bestGems / totalGems) : 1;
+  return Math.floor(50 + 50 * gems);
+}
+
+export interface HighScore {
+  name: string;
+  hero: HeroId;
+  best: number;
+  gems: number;
+  finished: number;
+}
+
+/** Everyone's best, highest first (players with no score yet come last, by name). */
+export function highScores(data: PlayersData): HighScore[] {
+  return data.players
+    .map((p) => ({
+      name: p.name,
+      hero: p.hero,
+      best: p.best,
+      gems: Object.values(p.levels).reduce((n, l) => n + l.bestGems, 0),
+      finished: Object.values(p.levels).filter((l) => l.done).length,
+    }))
+    .sort((a, b) => b.best - a.best || b.gems - a.gems || a.name.localeCompare(b.name));
+}
+
+/** The one copy the game uses, loaded once from the browser. */
+let cache: PlayersData | undefined;
+const store = () => (typeof localStorage === 'undefined' ? undefined : localStorage);
+export function players(): PlayersData {
+  cache ??= loadPlayers(store());
+  return cache;
+}
+export function currentPlayer(): Player | undefined {
+  const d = players();
+  return d.players.find((p) => p.id === d.current);
+}
+export function updatePlayers(change: (d: PlayersData) => void): void {
+  const d = players();
+  change(d);
+  savePlayers(store(), d);
+}

@@ -14,7 +14,8 @@ the playbook and its Toddler Rules win on any conflict.
 - Design source of truth: `docs/GAME_DESIGN.md`. Look and flow: `docs/STORYBOARD.md`.
   Feature cards: `docs/features/`. Levels: `docs/levels/`. Playtests: `docs/playtest-log.md`.
 - Controls: arrows or WASD move, Space jump, Shift dash, Tab/1/2 swap hero, hold Esc 2 s to quit.
-  Title: hold S for Settings (music, sound, names). Map: ←/→ or 1–5 pick a level.
+  Flow: Title → Who's playing? (players, + new, 🏆 scores) → hero pick → level map → level → party → map.
+  Title: hold S for Settings (music, sound, delete players). Map: ←/→ or 1–5 pick a level.
 - All tuning numbers live in `src/config/tuning.ts`.
 - Testing shortcut (dev only): `http://localhost:5173/?level=2&hero=islay` jumps straight into a level.
 - Commands: `npm run dev`, `npm run typecheck`, `npm test`, `npm run build`.

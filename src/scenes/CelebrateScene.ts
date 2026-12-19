@@ -8,7 +8,7 @@ import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 import { clock, tally } from '../systems/Score';
-import { settings, updateSettings } from '../systems/Settings';
+import { currentPlayer, recordLevel, updatePlayers } from '../systems/Players';
 import { storyImage } from '../entities/storyArt';
 
 interface CelebrateData {
@@ -128,8 +128,14 @@ export class CelebrateScene extends Phaser.Scene {
     const before = (this.registry.get('score') as number) ?? 0;
     const score = before + t.total;
     this.registry.set('score', score);
-    const best = Math.max(settings().best, score);
-    if (best > settings().best) updateSettings((s) => (s.best = best));
+    // Save this player's bests (and open the level's secret tunnel the first time it's finished).
+    const player = currentPlayer();
+    if (player) {
+      updatePlayers(() => {
+        recordLevel(player, LEVELS[r.level].id, { gems: r.diamonds, score: t.total, seconds: r.seconds });
+        player.best = Math.max(player.best, score);
+      });
+    }
 
     const x = 70;
     const rows: { icon: () => Phaser.GameObjects.GameObject; label: string; points: number }[] = [
@@ -145,6 +151,7 @@ export class CelebrateScene extends Phaser.Scene {
     const h = 70 + rows.length * 62 + 80;
     this.add.graphics().fillStyle(0x0a0828, 0.72).fillRoundedRect(x - 30, 190, 420, h, 30).lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(x - 30, 190, 420, h, 30);
     const style = { fontFamily: FONT, fontSize: '32px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 6 };
+    if (player) this.add.text(x + 175, 190, player.name, { ...style, fontSize: '36px', color: '#ffd34d' }).setOrigin(0.5, 1.1);
     rows.forEach((row, i) => {
       const y = 240 + i * 62;
       const icon = row.icon() as Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject;

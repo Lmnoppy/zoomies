@@ -7,21 +7,21 @@ const mem = () => {
 };
 
 describe('Settings', () => {
-  it('starts with music and sound on and the heroes’ own names', () => {
+  it('starts with music and sound on', () => {
     expect(loadSettings(mem())).toEqual(DEFAULT_SETTINGS);
     expect(loadSettings(undefined)).toEqual(DEFAULT_SETTINGS);
   });
   it('saves and loads back', () => {
     const s = mem();
-    saveSettings(s, { music: false, sound: true, names: { logan: 'Finn', islay: 'Isla' }, best: 1234, cleared: ['L02'] });
-    expect(loadSettings(s)).toEqual({ music: false, sound: true, names: { logan: 'Finn', islay: 'Isla' }, best: 1234, cleared: ['L02'] });
+    saveSettings(s, { music: false, sound: true });
+    expect(loadSettings(s)).toEqual({ music: false, sound: true });
   });
   it('survives broken or odd saved data', () => {
     const s = mem();
     s.setItem('zoomies.settings.v1', '{not json');
     expect(loadSettings(s)).toEqual(DEFAULT_SETTINGS);
     s.setItem('zoomies.settings.v1', JSON.stringify({ music: 'yes', names: { islay: '<b>' }, best: -5 }));
-    expect(loadSettings(s)).toEqual({ ...DEFAULT_SETTINGS, names: { logan: 'Logan', islay: 'b' } });
+    expect(loadSettings(s)).toEqual(DEFAULT_SETTINGS);
   });
   it('keeps names short and friendly', () => {
     expect(cleanName('Islay-Rose O’Neil 123', 'x').length).toBeLessThanOrEqual(NAME_MAX);

@@ -1,27 +1,16 @@
-import type { HeroId } from '../config/tuning';
-
 /**
- * Grown-up settings, saved on this Mac (localStorage) so they survive closing the browser.
+ * Grown-up settings for the whole Mac (each kid's own progress is in Players.ts), saved on this Mac (localStorage) so they survive closing the browser.
  * Plain TS with the storage passed in, so it's tested with Vitest (E4).
  * Java analogy: a tiny preferences DAO with a validating loader.
  */
 export interface SettingsData {
   music: boolean;
   sound: boolean;
-  /** What each hero is called (kids can type their own names). */
-  names: Record<HeroId, string>;
-  /** Best total score so far (bragging rights only). */
-  best: number;
-  /** Ids of levels finished at least once: their secret tunnels are open. */
-  cleared: string[];
 }
 
 export const DEFAULT_SETTINGS: SettingsData = {
   music: true,
   sound: true,
-  names: { logan: 'Logan', islay: 'Islay' },
-  best: 0,
-  cleared: [],
 };
 
 export const NAME_MAX = 10;
@@ -42,12 +31,6 @@ export function loadSettings(storage: Pick<Storage, 'getItem'> | undefined): Set
     return {
       music: typeof raw.music === 'boolean' ? raw.music : d.music,
       sound: typeof raw.sound === 'boolean' ? raw.sound : d.sound,
-      names: {
-        logan: cleanName(String(raw.names?.logan ?? ''), d.names.logan),
-        islay: cleanName(String(raw.names?.islay ?? ''), d.names.islay),
-      },
-      best: Number.isFinite(raw.best) && (raw.best as number) > 0 ? Math.floor(raw.best as number) : 0,
-      cleared: Array.isArray(raw.cleared) ? raw.cleared.filter((id): id is string => typeof id === 'string') : [],
     };
   } catch {
     return structuredClone(d); // broken data: just start fresh, never crash (G8)
