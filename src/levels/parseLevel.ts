@@ -3,8 +3,9 @@
  * Java analogy: a small parser/factory that builds an immutable LevelData DTO from text.
  *
  * Legend: # solid, = one-way platform, * diamond, C crystal wall (stands on the tile below),
- * ^ bounce pad, S start, F finish, L lantern (Wisp's quest), W where Wisp waits.
- * Baddies (stand on the tile below): w wolf, k skeleton, z zombie.
+ * ^ bounce pad, S start, F finish, L a friend's lost thing (quest item), W where the quest friend waits,
+ * ~ wobbly bridge plank (a one-way platform that sways a little).
+ * Baddies (stand on the tile below): w wolf, k skeleton, z zombie, b Big Bruno the orc.
  * Power-ups (float like diamonds): O shield bubble, s sword (next one up), X magic sword, m diamond magnet.
  * Anything else is sky.
  */
@@ -33,16 +34,18 @@ export interface LevelData {
   /** Solid blocks, merged into as few rectangles as possible. */
   solids: Rect[];
   oneWays: Rect[];
+  /** The one-way platforms that are wobbly rope bridges (also listed in oneWays). */
+  bridges: Rect[];
   /** Centres of diamonds. */
   diamonds: Point[];
   /** Crystal walls: x = centre, y = bottom (the ground they stand on). */
   crystals: Point[];
   /** Bounce pads: x = centre, y = bottom. */
   bouncePads: Point[];
-  /** Lantern centres (Wisp's quest). */
-  lanterns: Point[];
-  /** Where Wisp waits (x = centre, y = bottom), if this level has Wisp. */
-  wisp?: Point;
+  /** Centres of a friend's lost things (lanterns, tools, eggs, cups): legend L. */
+  items: Point[];
+  /** Where the quest friend waits at the start (x = centre, y = bottom): legend W. */
+  friend?: Point;
   /** Baddies: x = centre, y = bottom; they patrol between minX and maxX (centres). */
   baddies: BaddieSpawn[];
   /** Power-up centres. */
@@ -59,7 +62,7 @@ export interface PowerUpSpawn extends Point {
   kind: PowerKind;
 }
 
-const BADDIE_CHARS: Record<string, BaddieKind> = { w: 'wolf', k: 'skeleton', z: 'zombie' };
+const BADDIE_CHARS: Record<string, BaddieKind> = { w: 'wolf', k: 'skeleton', z: 'zombie', b: 'orc' };
 const POWER_CHARS: Record<string, PowerKind> = { O: 'shield', s: 'sword', X: 'magic', m: 'magnet' };
 const BLOCKS_WALKING = new Set(['#', 'C', '^']);
 
@@ -69,7 +72,7 @@ const BLOCKS_WALKING = new Set(['#', 'C', '^']);
  */
 function patrolRange(map: string[], row: number, col: number, maxTiles: number): [number, number] {
   const canStand = (c: number) =>
-    c >= 0 && c < map[row].length && !BLOCKS_WALKING.has(map[row][c]) && ['#', '='].includes(map[row + 1]?.[c] ?? '');
+    c >= 0 && c < map[row].length && !BLOCKS_WALKING.has(map[row][c]) && ['#', '=', '~'].includes(map[row + 1]?.[c] ?? '');
   let left = col;
   while (col - left < maxTiles && canStand(left - 1)) left--;
   let right = col;
@@ -134,10 +137,10 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4): LevelD
   const diamonds: Point[] = [];
   const crystals: Point[] = [];
   const bouncePads: Point[] = [];
-  const lanterns: Point[] = [];
+  const items: Point[] = [];
   const baddies: BaddieSpawn[] = [];
   const powerUps: PowerUpSpawn[] = [];
-  let wisp: Point | undefined;
+  let friend: Point | undefined;
   let start: Point | undefined;
   let finish: Point | undefined;
 
@@ -150,8 +153,8 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4): LevelD
       else if (ch === '^') bouncePads.push({ x: cx, y: bottom });
       else if (ch === 'S') start = { x: cx, y: bottom };
       else if (ch === 'F') finish = { x: cx, y: bottom };
-      else if (ch === 'L') lanterns.push({ x: cx, y: r * tile + tile / 2 });
-      else if (ch === 'W') wisp = { x: cx, y: bottom };
+      else if (ch === 'L') items.push({ x: cx, y: r * tile + tile / 2 });
+      else if (ch === 'W') friend = { x: cx, y: bottom };
       else if (BADDIE_CHARS[ch]) {
         const [l, r2] = patrolRange(map, r, c, patrolTiles);
         baddies.push({ kind: BADDIE_CHARS[ch], x: cx, y: bottom, minX: l * tile + tile / 2, maxX: r2 * tile + tile / 2 });
@@ -162,9 +165,11 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4): LevelD
   if (!finish) throw new Error('Level has no finish (F)');
 
   // One-way platforms stay one tile thick: split any stacked ones back into single rows.
-  const oneWays = mergeRuns(map, '=', tile).flatMap((r) =>
-    Array.from({ length: r.h / tile }, (_, i) => ({ ...r, y: r.y + i * tile, h: tile })),
-  );
+  const rows = (ch: string) =>
+    mergeRuns(map, ch, tile).flatMap((r) => Array.from({ length: r.h / tile }, (_, i) => ({ ...r, y: r.y + i * tile, h: tile })));
+  // Wobbly bridges are one-way platforms too (same rules), just drawn as swaying planks.
+  const bridges = rows('~');
+  const oneWays = [...rows('='), ...bridges];
 
   return {
     width: width * tile,
@@ -174,11 +179,12 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4): LevelD
     finish,
     solids: mergeRuns(map, '#', tile),
     oneWays,
+    bridges,
     diamonds,
     crystals,
     bouncePads,
-    lanterns,
-    wisp,
+    items,
+    friend,
     baddies,
     powerUps,
   };

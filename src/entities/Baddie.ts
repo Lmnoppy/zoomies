@@ -55,6 +55,7 @@ export class Baddie extends Phaser.GameObjects.Container {
     // Each kind has its own silly walk: wolves trot, skeletons wobble, zombies sway sleepily.
     if (this.kind === 'wolf') this.art.y = -Math.abs(Math.sin(this.phase)) * 4;
     else if (this.kind === 'skeleton') this.art.angle = Math.sin(this.phase) * 6;
+    else if (this.kind === 'orc') this.art.y = -Math.max(0, Math.sin(this.phase * 0.5)) * 6; // big slow stomps
     else this.art.angle = Math.sin(this.phase) * 4;
   }
 
@@ -70,6 +71,7 @@ export class Baddie extends Phaser.GameObjects.Container {
     const away = this.x >= awayFrom ? 1 : -1;
     if (this.kind === 'wolf') return this.becomePuppy(away);
     if (this.kind === 'skeleton') return this.fallApart(away);
+    if (this.kind === 'orc') return this.laughAndSit();
     return this.fallAsleep();
   }
 
@@ -107,6 +109,18 @@ export class Baddie extends Phaser.GameObjects.Container {
       this.art.scaleX = -away; // reassembled backwards, so it walks off backwards
       this.walkOff(away, 2200);
     });
+  }
+
+  /** Big Bruno → tickled! Laughs so much he has to sit down (and stays sitting, chuckling). */
+  private laughAndSit(): void {
+    const scene = this.scene;
+    scene.tweens.add({ targets: this.art, scaleY: 0.72, y: 0, duration: 400, ease: 'Bounce.Out' });
+    scene.tweens.add({ targets: this.art, angle: { from: -4, to: 4 }, duration: 180, yoyo: true, repeat: -1, delay: 400 });
+    const ha = scene.add
+      .text(this.x, this.y - 110, 'ha ha!', { fontFamily: 'sans-serif', fontSize: '26px', color: '#ffffff', stroke: '#1d3557', strokeThickness: 6 })
+      .setOrigin(0.5)
+      .setDepth(9);
+    scene.tweens.add({ targets: ha, y: ha.y - 12, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
   }
 
   /** Zombie → curls up for a nap with a Zzz bubble, and stays asleep. */
@@ -191,6 +205,19 @@ function draw(g: Phaser.GameObjects.Graphics, kind: BaddieKind): void {
     g.fillStyle(INK, 1);
     for (const tx of [-2, 3, 8]) g.fillRect(tx, -44, 3, 4);
     g.fillStyle(0xff8fab, 0.6).fillCircle(-8, -47, 3).fillCircle(14, -47, 3);
+  } else if (kind === 'orc') {
+    // Big Bruno: a huge, round, green orc in a kilt, with little tusks and a big grin. More teddy than terror.
+    g.fillStyle(0x4f772d, 1).fillRect(-26, -22, 18, 22).fillRect(8, -22, 18, 22); // legs
+    g.fillStyle(0x2a9d8f, 1).fillRect(-32, -40, 64, 20); // kilt
+    g.fillStyle(0x2f6fde, 0.8).fillRect(-32, -33, 64, 5).fillRect(-12, -40, 6, 20).fillRect(10, -40, 6, 20);
+    g.lineStyle(3, INK, 1).strokeRect(-32, -40, 64, 20);
+    g.fillStyle(0x90a955, 1).fillEllipse(0, -64, 76, 56).strokeEllipse(0, -64, 76, 56); // tummy
+    g.fillStyle(0x90a955, 1).fillCircle(-40, -66, 11).fillCircle(40, -66, 11); // fists
+    g.fillStyle(0x90a955, 1).fillCircle(4, -98, 22).strokeCircle(4, -98, 22); // head
+    eyes(g, -4, -104);
+    g.fillStyle(0xffffff, 1).fillTriangle(-6, -86, -2, -86, -4, -94).fillTriangle(12, -86, 16, -86, 14, -94); // tusks
+    g.lineStyle(3, INK, 1).beginPath().arc(5, -90, 8, 0.2, Math.PI - 0.2).strokePath();
+    g.fillStyle(0x6d4c41, 1).fillRoundedRect(-12, -124, 32, 10, 4); // wee bonnet
   } else {
     // A sleepy green zombie in pyjamas, with droopy eyes and a yawn.
     g.fillStyle(0x6a4c93, 1).fillRect(-11, -18, 9, 18).fillRect(2, -18, 9, 18);

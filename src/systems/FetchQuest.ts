@@ -1,8 +1,8 @@
 /**
- * Wisp's lantern quest rules (plain TS, tested, E4). Lanterns are identified by index.
+ * A friend's fetch quest rules (lanterns, tools, eggs, cups) (plain TS, tested, E4). Items are identified by index.
  * Java analogy: a tiny domain object with a Set<Integer> of found ids.
  */
-export class LanternQuest {
+export class FetchQuest {
   private readonly found = new Set<number>();
 
   constructor(private readonly positions: { x: number; y: number }[]) {}

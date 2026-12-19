@@ -8,7 +8,7 @@ import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { DiamondBag } from '../systems/DiamondBag';
 import { HoldTimer } from '../systems/HoldTimer';
 import { groundBelow, shadowScale } from '../systems/groundBelow';
-import { LanternQuestRunner } from '../systems/LanternQuestRunner';
+import { FriendQuestRunner } from '../systems/FriendQuestRunner';
 import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
 import { Sfx } from '../systems/Sfx';
@@ -54,7 +54,7 @@ export class LevelScene extends Phaser.Scene {
   private level!: LevelData;
   private levelIndex = 0;
   private def!: LevelDef;
-  private quest?: LanternQuestRunner;
+  private quest?: FriendQuestRunner;
   /** Show the big arrow until this time even without idling (e.g. after touching a shut door). */
   private forceArrowUntil = 0;
   private bag!: DiamondBag;
@@ -117,7 +117,12 @@ export class LevelScene extends Phaser.Scene {
     this.events.on('shieldpop', () => this.power.popShield());
     // Swords are kept for the whole game, so the next level starts with the one you have.
     this.events.on('powerup', () => this.registry.set('swordTier', this.power.powers.swordTier));
-    if (this.def.lanternQuest) this.quest = new LanternQuestRunner(this, lv, this.hero, this.sfx);
+    if (this.def.quest) {
+      this.quest = new FriendQuestRunner(this, this.def.quest, lv, this.hero, this.sfx, {
+        isDashing: () => this.motor.isDashing,
+        bumpFrom: (x) => this.baddies.bumpFrom(x),
+      });
+    }
     this.buildFinish();
     this.arrow = this.buildArrow();
     this.hint = this.add.container(0, 0).setDepth(50).setVisible(false);
@@ -494,7 +499,19 @@ export class LevelScene extends Phaser.Scene {
   private buildOneWays(): void {
     const bodies: Phaser.GameObjects.Rectangle[] = [];
     for (const r of this.level.oneWays) {
+      const wobbly = this.level.bridges.some((b) => b.x === r.x && b.y === r.y);
       const plat = this.add.rectangle(r.x + r.w / 2, r.y + 12, r.w, 24, 0xffe8c2).setStrokeStyle(4, 0xd4a373);
+      if (wobbly) {
+        // Morag's wobbly rope bridge: planks on ropes that sway a little (the body stays put, so
+        // landing is always reliable; it just looks wobbly).
+        plat.setVisible(false);
+        const g = this.add.graphics({ x: r.x, y: r.y });
+        g.lineStyle(4, 0x7f5539, 1).lineBetween(0, 4, r.w, 4);
+        for (let px = 4; px < r.w - 4; px += 20) g.fillStyle(0xddb892, 1).fillRoundedRect(px, 2, 16, 18, 3);
+        g.lineStyle(2, 0x7f5539, 1);
+        for (let px = 4; px < r.w - 4; px += 20) g.strokeRoundedRect(px, 2, 16, 18, 3);
+        this.tweens.add({ targets: g, y: r.y + 5, angle: { from: -0.6, to: 0.6 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      }
       this.physics.add.existing(plat, true);
       const body = plat.body as Phaser.Physics.Arcade.StaticBody;
       body.checkCollision.down = false;
@@ -608,7 +625,7 @@ export class LevelScene extends Phaser.Scene {
           diamonds: this.bag.count,
           total: this.level.diamonds.length,
           level: this.levelIndex,
-          withWisp: Boolean(this.quest),
+          friend: this.quest?.friendId,
         }),
       );
     });

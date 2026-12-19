@@ -105,6 +105,13 @@ export class Sfx {
     [784, 659, 523].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.14, peak: 0.45, delay: i * 0.1 }));
   }
 
+  /** Ember's sneeze: a little "a-a-achoo" (soft, never loud, G3). */
+  achoo(): void {
+    this.tone({ type: 'sine', from: 500, to: 700, dur: 0.18, peak: 0.3 });
+    this.tone({ type: 'sine', from: 560, to: 760, dur: 0.18, peak: 0.3, delay: 0.2 });
+    this.whoosh(0.25, 2000, 600, 0.5);
+  }
+
   /** Bopped a baddie on the head: a springy "boing" up. */
   bop(): void {
     this.tone({ type: 'square', from: 300, to: 900, dur: 0.15, peak: 0.25 });

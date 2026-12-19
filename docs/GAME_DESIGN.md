@@ -21,10 +21,14 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
   the lanterns (each one makes the cave brighter), then open Wisp's door home. No timer: the lanterns wait for you (G1).
   Built as level 2 (feature card 004, `docs/levels/L02-crystal-caves.md`).
 - **Big Morag** (friendly monster): a huge, fluffy, teal monster with one horn and three eyes, scared of tiny things
-  (like mice!). Runs the planet's diamond workshop. Quest: carry Morag's dropped toolbox pieces back across a wobbly
-  bridge before it sways, using big jumps.
+  (like mice!). Runs the planet's diamond workshop. Quest: find Morag's 4 dropped tools (hammer, spanner, brush, cog)
+  and bring them home, over wobbly rope bridges. No timer: the bridges only look wobbly (G1). Level 3 (card 007).
 - **Dougie the Dino** (friendly dinosaur): a gentle green long-neck who loves bagpipe music and naps a lot. Quest:
-  Dougie's eggs rolled down the hill; race ahead at super speed to catch them before they reach the loch.
+  Dougie's 4 eggs rolled down the hill. They roll away when you come close (slower than you run) and stop
+  to wait before the loch, so none are ever lost (G1). Level 4 (card 007).
+- **Ember** (the fire dragon, final level): not a baddie after all, just poorly with a cold. Quest: bring Ember 3
+  warm honey drinks. Near home Ember sneezes soft fire puffs (jump, dash, or let a shield pop). With the drinks
+  Ember is all better and joins the party. Level 5 (card 007).
 
 ## Baddies (silly, never scary)
 | Baddie | Behaviour | Defeat |
@@ -33,8 +37,8 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 | Wolves (the Howlers) | Trot back and forth, howl off-key | Bounce on head → turns into a puppy and wags away |
 | Skeletons (Rattlebones) | Wobble along | Fall apart giggling, reassemble backwards |
 | Zombies (Snoozombies) | Very slow, yawn a lot | Tap → fall asleep snoring with a Zzz bubble |
-| Orc (Big Bruno) | Stomps, shakes the ground gently | Tickle with sword → laughs till he sits down |
-| Fire Dragon (Ember) | Final boss, sneezes fire puffs | Help Ember with a cold → becomes a friend |
+| Orc (Big Bruno) | Big slow stomps (no screen shake: motion comfort) | Bop, dash or sword tickle → laughs till he sits down |
+| Fire Dragon (Ember) | Final level: sneezes soft fire puffs from home | Bring 3 warm drinks → all better, becomes a friend |
 
 ## Power-ups
 | Power-up | Effect | Duration |

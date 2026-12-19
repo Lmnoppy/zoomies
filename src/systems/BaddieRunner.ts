@@ -99,7 +99,13 @@ export class BaddieRunner {
   }
 
   private bump(b: Baddie): void {
-    this.knockDir = this.hero.x < b.x ? -1 : 1;
+    this.bumpFrom(b.x);
+  }
+
+  /** Something at x bumped the hero (a baddie or one of Ember's sneeze puffs). Ignored in the safe moment. */
+  bumpFrom(x: number): void {
+    if (this.safeLeft > 0) return;
+    this.knockDir = this.hero.x < x ? -1 : 1;
     this.safeLeft = HIT.safeTime;
     if (this.powers.takeHit() === 'shield') {
       this.sfx.pop();

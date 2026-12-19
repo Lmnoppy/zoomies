@@ -43,7 +43,7 @@ describe('parseLevel', () => {
   });
 });
 
-describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data, lanternQuest }) => {
+describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data, quest }) => {
   it('has ground under every column: no pits anywhere (G1)', () => {
     for (const row of map.slice(-2)) expect(row).toMatch(/^#+$/);
   });
@@ -64,15 +64,18 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
     const half = DIAMONDS.size / 2;
     const walls = data.crystals.map((c) => ({ x: c.x - CRYSTAL.width / 2, y: c.y - CRYSTAL.height, w: CRYSTAL.width, h: CRYSTAL.height }));
     const blockers = [...data.solids, ...walls];
-    const stuck = [...data.diamonds, ...data.lanterns, ...data.powerUps].filter((d) =>
+    const stuck = [...data.diamonds, ...data.items, ...data.powerUps].filter((d) =>
       blockers.some((b) => d.x + half > b.x && d.x - half < b.x + b.w && d.y + half > b.y && d.y - half < b.y + b.h),
     );
     expect(stuck).toEqual([]);
   });
 
-  it('has Wisp and exactly 5 lanterns when it is the lantern quest (and none otherwise)', () => {
-    expect(data.lanterns.length).toBe(lanternQuest ? 5 : 0);
-    expect(Boolean(data.wisp)).toBe(lanternQuest);
+  it('has a friend and 3 to 5 lost things when it is a quest level (and none otherwise)', () => {
+    if (quest) {
+      expect(data.items.length).toBeGreaterThanOrEqual(3);
+      expect(data.items.length).toBeLessThanOrEqual(5);
+    } else expect(data.items.length).toBe(0);
+    expect(Boolean(data.friend)).toBe(Boolean(quest));
   });
 
   it('every diamond and lantern can be reached by BOTH heroes: a plain jump (no Star Spin) or a bounce pad', () => {
@@ -80,7 +83,7 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
     const bounce = LEVEL.bounceVelocity ** 2 / (2 * WORLD.gravity);
     const t = data.tile;
     const surfaces = [...data.solids, ...data.oneWays];
-    const unreachable = [...data.diamonds, ...data.lanterns, ...data.powerUps].filter((d) => {
+    const unreachable = [...data.diamonds, ...data.items, ...data.powerUps].filter((d) => {
       const itemBottom = d.y + DIAMONDS.size / 2;
       return !surfaces.some((s) => {
         // Standing on this surface within a couple of tiles of the item, can the hero's head reach it?

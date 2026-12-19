@@ -1,0 +1,6 @@
+# Ember's Volcano (last level)
+
+- **Theme:** volcano (soft peach, white cloud puffs)
+- **Quest:** 3 warm drinks. Map and legend: `src/levels/L05-*.ts`. Feature card 007.
+- **Beats:** Meet sniffly Ember → drink up high (skeleton below) → warm rocks and a zombie → Big Bruno and a shield → bounce up to a drink → drink between rocks, magic sword → shield, then the long flat run where Ember's sneezes roll towards you → Ember's home.
+- **Checks:** the map tests in `src/levels/parseLevel.test.ts` run on this level (no pits, reachability, placements).

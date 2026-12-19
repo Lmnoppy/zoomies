@@ -164,14 +164,19 @@ export const THEMES = {
   meadow: { ground: 0x80b918, block: 0xa7c957, stroke: 0x3a5a40, shadowAlpha: 0.2 },
   // Softer in the dim cave, but kept: it shows toddlers where they will land.
   caves: { ground: 0x7b68b5, block: 0x9d8fd6, stroke: 0x4a3d80, shadowAlpha: 0.13 },
+  workshop: { ground: 0xb08968, block: 0xddb892, stroke: 0x7f5539, shadowAlpha: 0.2 },
+  hills: { ground: 0x55a630, block: 0x80b918, stroke: 0x2b9348, shadowAlpha: 0.2 },
+  volcano: { ground: 0xc8553d, block: 0xf28f3b, stroke: 0x8c3a2b, shadowAlpha: 0.18 },
 } as const;
 
 /** Baddies (M3): silly, never scary (G3). Sizes are the touch box in px; speed is the patrol speed. */
-export type BaddieKind = 'wolf' | 'skeleton' | 'zombie';
+export type BaddieKind = 'wolf' | 'skeleton' | 'zombie' | 'orc';
 export const BADDIES = {
   wolf: { speed: 90, width: 60, height: 44 },
   skeleton: { speed: 55, width: 40, height: 64 },
   zombie: { speed: 25, width: 44, height: 66 },
+  /** Big Bruno the orc: big and slow, stomps (a puff of dust, no screen shake: motion comfort). */
+  orc: { speed: 35, width: 76, height: 96 },
   /** How far a baddie walks each way from where it starts (tiles), stopping at walls and pads. */
   patrolTiles: 4,
   /** Landing on a baddie's head counts if your feet are within this many px of its top. */
@@ -204,4 +209,22 @@ export const POWERS = {
   magnetTime: 10,
   magnetRadius: 230,
   size: 44,
+} as const;
+
+/** Dougie's eggs roll away when you come close (slower than you run, so you always catch them). */
+export const EGGS = {
+  startDistance: 420,
+  rollSpeed: 140,
+  /** An egg stops after this far, or just before a block, and waits wobbling (G1: never lost). */
+  rollMax: 360,
+} as const;
+
+/** Ember's sneezes: soft fire puffs that roll along the ground towards you. Jump them or dash through. */
+export const EMBER = {
+  sneezeEvery: 3.2,
+  /** Ember only sneezes when you're this close (and still poorly). */
+  wakeDistance: 900,
+  puffSpeed: 170,
+  puffRange: 700,
+  puffSize: 34,
 } as const;

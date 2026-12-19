@@ -5,10 +5,21 @@ import { VIEW } from '../config/tuning';
  * Shared bright sky, the black hole swirl and parallax hills (B12, B13). Used by the title, pick
  * and level scenes. `scrollWidth` is how far the camera can travel (0 for still screens).
  */
-export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: 'meadow' | 'caves' = 'meadow'): void {
+export type BackdropTheme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano';
+
+/** Outdoor looks: sky top/bottom, far and near hill colours. All bright and soft (G3). */
+const OUTDOOR: Record<Exclude<BackdropTheme, 'caves'>, { sky: [number, number]; far: number; near: number }> = {
+  meadow: { sky: [0x6ab7e8, 0xcdeffd], far: 0xb5e2c4, near: 0x95d5a8 },
+  workshop: { sky: [0x7fc8f8, 0xffe5b4], far: 0xd8c3a5, near: 0xc9b38f },
+  hills: { sky: [0x74c0fc, 0xd0f4de], far: 0xa7d7a0, near: 0x7cc47f },
+  volcano: { sky: [0xffb4a2, 0xffe5d9], far: 0xf4b393, near: 0xe5989b },
+};
+
+export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: BackdropTheme = 'meadow'): void {
   if (theme === 'caves') return buildCaves(scene, scrollWidth);
+  const look = OUTDOOR[theme];
   const sky = scene.add.graphics().setScrollFactor(0).setDepth(-100);
-  sky.fillGradientStyle(0x6ab7e8, 0x6ab7e8, 0xcdeffd, 0xcdeffd, 1);
+  sky.fillGradientStyle(look.sky[0], look.sky[0], look.sky[1], look.sky[1], 1);
   sky.fillRect(0, 0, VIEW.width, VIEW.height);
 
   // Placeholder for the black hole: a soft ring, calm and not dark (G3). Shader comes in the Visuals play.
@@ -21,6 +32,28 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: '
   ]);
   scene.tweens.add({ targets: bh, angle: 360, duration: 120000, repeat: -1 });
 
+  // Far scenery that belongs to the place: mountains by Morag's workshop, Ember's sleepy volcano.
+  if (theme === 'workshop' || theme === 'volcano') {
+    const g = scene.add.graphics().setScrollFactor(0.12).setDepth(-85);
+    const span = VIEW.width + scrollWidth * 0.12 + 400;
+    if (theme === 'workshop') {
+      for (let x = -100, i = 0; x < span; x += 330, i++) {
+        const h = 230 + ((i * 71) % 120);
+        g.fillStyle(0xb7a69e, 1).fillTriangle(x, 520, x + 360, 520, x + 180, 520 - h);
+        g.fillStyle(0xffffff, 0.9).fillTriangle(x + 140, 520 - h + 50, x + 220, 520 - h + 50, x + 180, 520 - h);
+      }
+    } else {
+      // One big round-topped volcano near the end, puffing soft white clouds (not smoke, not scary).
+      const vx = 900 + scrollWidth * 0.12;
+      g.fillStyle(0xb56576, 1).fillTriangle(vx - 260, 540, vx + 260, 540, vx, 240);
+      g.fillStyle(0xffb26b, 1).fillEllipse(vx, 262, 90, 26);
+      for (let k = 0; k < 4; k++) {
+        const puff = scene.add.circle(vx - 20 + k * 14, 220 - k * 40, 24 + k * 6, 0xffffff, 0.75).setScrollFactor(0.12).setDepth(-84);
+        scene.tweens.add({ targets: puff, y: puff.y - 16, alpha: 0.45, duration: 2400 + k * 300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      }
+    }
+  }
+
   const hills = (factor: number, colour: number, baseY: number, size: number, depth: number) => {
     const g = scene.add.graphics().setScrollFactor(factor).setDepth(depth);
     g.fillStyle(colour, 1);
@@ -28,8 +61,16 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: '
     for (let x = -size; x < span; x += size * 1.4) g.fillCircle(x, baseY, size);
     g.fillRect(-size, baseY, span + size, VIEW.height);
   };
-  hills(0.2, 0xb5e2c4, 560, 220, -80);
-  hills(0.45, 0x95d5a8, 620, 160, -70);
+  hills(0.2, look.far, 560, 220, -80);
+  hills(0.45, look.near, 620, 160, -70);
+
+  // Dougie's loch, glinting at the far end of the hills.
+  if (theme === 'hills') {
+    const lx = 760 + scrollWidth * 0.45;
+    const loch = scene.add.graphics().setScrollFactor(0.45).setDepth(-69);
+    loch.fillStyle(0x4cc9f0, 1).fillEllipse(lx, 640, 700, 90);
+    loch.fillStyle(0xffffff, 0.7).fillEllipse(lx - 120, 630, 120, 8).fillEllipse(lx + 90, 650, 90, 6);
+  }
 }
 
 /** Rounded, friendly type (Fredoka-style per A3, using fonts every Mac already has). */

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { MENUS, VIEW, type HeroId } from '../config/tuning';
 import { HeroPicture } from '../entities/HeroPicture';
-import { Wisp } from '../entities/Wisp';
+import { makeFriend, type FriendId } from '../entities/Friends';
 import { LEVELS } from '../levels';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
@@ -13,8 +13,8 @@ interface CelebrateData {
   total: number;
   /** Index of the level just finished. */
   level: number;
-  /** Wisp joins the party after the lantern quest. */
-  withWisp: boolean;
+  /** The friend whose quest it was joins the party. */
+  friend?: FriendId;
 }
 
 /**
@@ -37,7 +37,7 @@ export class CelebrateScene extends Phaser.Scene {
       diamonds: data.diamonds ?? 0,
       total: data.total ?? 0,
       level: data.level ?? 0,
-      withWisp: data.withWisp ?? false,
+      friend: data.friend,
     };
     this.leaving = false;
   }
@@ -66,9 +66,12 @@ export class CelebrateScene extends Phaser.Scene {
     this.tweens.add({ targets: pic, y: 430, scaleY: 2.7, scaleX: 2.2, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.tweens.add({ targets: pic, angle: { from: -6, to: 6 }, duration: 760, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
 
-    if (this.result.withWisp) {
-      const wisp = new Wisp(this, cx + 200, 380).setScale(1.6);
-      this.tweens.add({ targets: wisp, angle: { from: -10, to: 10 }, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    if (this.result.friend) {
+      const id = this.result.friend;
+      const friend = makeFriend(this, id, cx + 230, 540).setScale(id === 'wisp' ? 1.6 : 1.3);
+      if (id === 'wisp') friend.setY(380);
+      if (id === 'ember') (friend as unknown as { getWell(): void }).getWell(); // all better at the party
+      this.tweens.add({ targets: friend, angle: { from: -8, to: 8 }, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       sfx.woo();
     }
 

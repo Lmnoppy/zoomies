@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { LanternQuest } from './LanternQuest';
+import { FetchQuest } from './FetchQuest';
 
 const spots = [100, 500, 900].map((x) => ({ x, y: 0 }));
 
-describe('LanternQuest', () => {
+describe('FetchQuest', () => {
   it('counts lanterns once each and is done when all are found', () => {
-    const q = new LanternQuest(spots);
+    const q = new FetchQuest(spots);
     expect(q.collect(1)).toBe(true);
     expect(q.collect(1)).toBe(false);
     expect(q.count).toBe(1);
@@ -16,13 +16,13 @@ describe('LanternQuest', () => {
   });
 
   it('ignores ids that do not exist', () => {
-    const q = new LanternQuest(spots);
+    const q = new FetchQuest(spots);
     expect(q.collect(7)).toBe(false);
     expect(q.count).toBe(0);
   });
 
   it('points to the nearest missing lantern, in either direction', () => {
-    const q = new LanternQuest(spots);
+    const q = new FetchQuest(spots);
     expect(q.nearestMissing(450)).toBe(1);
     q.collect(1);
     expect(q.nearestMissing(450)).toBe(0); // 100 is closer than 900
