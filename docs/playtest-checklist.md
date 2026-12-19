@@ -38,3 +38,11 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] The tartan flag at the end starts a party: confetti, dancing hero, diamond count, 3 stars.
 - [ ] After the party, any key plays the level again.
 - [ ] How long did the child play the level? Which bits did they repeat? (Target 2–4 minutes.)
+
+## M5: Wisp's lantern quest (Crystal Caves, level 2)
+- [ ] After the Meadow party, the Crystal Caves start. They feel cosy, not dark.
+- [ ] Walking up to Wisp shows a picture bubble (5 lanterns, arrow, house). Wisp then floats after you.
+- [ ] Each lantern found: warm chime, Wisp wiggles, the corner slot lights up, the cave gets brighter.
+- [ ] Touching Wisp's door too early: Wisp shows the bubble with the missing lanterns and the arrow points to one.
+- [ ] With all 5, the door swings open; touching it starts the party with Wisp dancing. Then back to the title.
+- [ ] Did the child understand the bubble? Did they go back for a missed lantern when the arrow showed them?

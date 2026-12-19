@@ -68,6 +68,17 @@ export class Sfx {
     notes.forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: i === notes.length - 1 ? 0.5 : 0.14, peak: 0.55, delay: i * 0.13 }));
   }
 
+  /** Found a lantern: a warm, soft three-note chime. */
+  lantern(): void {
+    [659, 988, 1319].forEach((f, i) => this.tone({ type: 'sine', from: f, dur: 0.3, peak: 0.5, delay: i * 0.08 }));
+  }
+
+  /** Wisp's friendly "woo": a gentle rising-and-falling glide. */
+  woo(): void {
+    this.tone({ type: 'sine', from: 420, to: 640, dur: 0.25, peak: 0.45 });
+    this.tone({ type: 'sine', from: 640, to: 380, dur: 0.3, peak: 0.4, delay: 0.24 });
+  }
+
   /** Islay's Star Spin: a quick sparkly rising arpeggio. */
   spin(): void {
     [880, 1175, 1568].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.1, peak: 0.45, delay: i * 0.05 }));

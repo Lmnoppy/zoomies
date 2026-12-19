@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
-import { CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, JUICE, LEVEL, WORLD, type HeroId } from '../config/tuning';
+import { CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, JUICE, LEVEL, THEMES, WORLD, type HeroId } from '../config/tuning';
 import { Hero } from '../entities/Hero';
-import { L01 } from '../levels/L01-meadow';
+import { LEVELS, type LevelDef } from '../levels';
 import type { LevelData } from '../levels/parseLevel';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { DiamondBag } from '../systems/DiamondBag';
 import { HoldTimer } from '../systems/HoldTimer';
+import { LanternQuestRunner } from '../systems/LanternQuestRunner';
 import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
 import { Sfx } from '../systems/Sfx';
@@ -38,6 +39,11 @@ export class LevelScene extends Phaser.Scene {
   private crystalPushTime = 0;
   private hint!: Phaser.GameObjects.Container;
   private level!: LevelData;
+  private levelIndex = 0;
+  private def!: LevelDef;
+  private quest?: LanternQuestRunner;
+  /** Show the big arrow until this time even without idling (e.g. after touching a shut door). */
+  private forceArrowUntil = 0;
   private bag!: DiamondBag;
   private hudCount!: Phaser.GameObjects.Text;
   private hudGem!: Phaser.GameObjects.Image;
@@ -48,7 +54,7 @@ export class LevelScene extends Phaser.Scene {
     super('level');
   }
 
-  init(data: { hero?: HeroId } = {}): void {
+  init(data: { hero?: HeroId; level?: number } = {}): void {
     // Scenes are reused on restart, so reset run state here, not in the constructor.
     this.startHero = data.hero ?? 'logan';
     this.dust = [];
@@ -59,7 +65,11 @@ export class LevelScene extends Phaser.Scene {
     this.sparkleTimer = 0;
     this.lastCrystalPush = -1;
     this.crystalPushTime = 0;
-    this.level = L01.data;
+    this.levelIndex = Phaser.Math.Clamp(data.level ?? 0, 0, LEVELS.length - 1);
+    this.def = LEVELS[this.levelIndex];
+    this.level = this.def.data;
+    this.quest = undefined;
+    this.forceArrowUntil = 0;
     this.bag = new DiamondBag(DIAMONDS.streakGap, Sfx.DING_SCALE.length);
     this.idle = new HoldTimer(LEVEL.idleHintAfter);
   }
@@ -67,7 +77,7 @@ export class LevelScene extends Phaser.Scene {
   create(): void {
     const lv = this.level;
     this.physics.world.setBounds(0, 0, lv.width, lv.height);
-    buildBackdrop(this, lv.width);
+    buildBackdrop(this, lv.width, this.def.theme);
     this.sfx = Sfx.for(this);
     this.cameras.main.fadeIn(350, 205, 239, 253);
 
@@ -80,6 +90,7 @@ export class LevelScene extends Phaser.Scene {
     this.buildCrystals();
     this.buildBouncePads();
     this.buildDiamonds();
+    if (this.def.lanternQuest) this.quest = new LanternQuestRunner(this, lv, this.hero, this.sfx);
     this.buildFinish();
     this.arrow = this.buildArrow();
     this.hint = this.add.container(0, 0).setDepth(50).setVisible(false);
@@ -169,6 +180,7 @@ export class LevelScene extends Phaser.Scene {
     if (out.dashStarted) this.sfx.dash();
     this.updateTrail(dt, out.dashing);
     this.updateHint(dt);
+    this.quest?.update(dt, out.facing);
   }
 
   private handleSwap(tab: boolean, one: boolean, two: boolean): void {
@@ -375,13 +387,14 @@ export class LevelScene extends Phaser.Scene {
 
   private buildGround(): Phaser.GameObjects.Rectangle[] {
     const solids: Phaser.GameObjects.Rectangle[] = [];
+    const theme = THEMES[this.def.theme];
     const add = (x: number, y: number, w: number, h: number, colour: number) => {
-      const r = this.add.rectangle(x + w / 2, y + h / 2, w, h, colour).setStrokeStyle(4, 0x3a5a40);
+      const r = this.add.rectangle(x + w / 2, y + h / 2, w, h, colour).setStrokeStyle(4, theme.stroke);
       this.physics.add.existing(r, true); // true = static body: it never moves
       solids.push(r);
     };
-    // Ground (touching the bottom) is darker grass; raised blocks are lighter.
-    for (const r of this.level.solids) add(r.x, r.y, r.w, r.h, r.y + r.h >= this.level.height ? 0x80b918 : 0xa7c957);
+    // Ground (touching the bottom) is darker; raised blocks are lighter.
+    for (const r of this.level.solids) add(r.x, r.y, r.w, r.h, r.y + r.h >= this.level.height ? theme.ground : theme.block);
     return solids;
   }
 
@@ -459,9 +472,22 @@ export class LevelScene extends Phaser.Scene {
     this.tweens.add({ targets: this.hudGem, scale: 1, duration: 200, ease: 'Back.Out' });
   }
 
-  /** The finish flag (tartan colours). Touching it starts the party (G6). */
+  /**
+   * The finish: a tartan flag, or Wisp's door in a lantern-quest level (drawn by the quest runner).
+   * Touching it starts the party (G6); a shut door makes Wisp show what's still missing instead.
+   */
   private buildFinish(): void {
     const f = this.level.finish;
+    const zone = this.add.zone(f.x, f.y - 200, 120, 400);
+    this.physics.add.existing(zone, true);
+    this.physics.add.overlap(this.hero, zone, () => {
+      if (this.quest && !this.quest.tryDoor()) {
+        this.forceArrowUntil = this.time.now + 4000;
+        return;
+      }
+      this.finish();
+    });
+    if (this.quest) return;
     const pole = this.add.rectangle(f.x, f.y - 120, 10, 240, 0xffffff).setStrokeStyle(3, 0x1d3557);
     const flag = this.add.container(f.x + 5, f.y - 230, [
       this.add.rectangle(45, 30, 90, 60, 0x2a9d8f).setStrokeStyle(3, 0x1d3557),
@@ -470,9 +496,6 @@ export class LevelScene extends Phaser.Scene {
     ]);
     this.tweens.add({ targets: flag, scaleX: 0.9, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     pole.setDepth(5);
-    const zone = this.add.zone(f.x, f.y - 200, 120, 400);
-    this.physics.add.existing(zone, true);
-    this.physics.add.overlap(this.hero, zone, () => this.finish());
   }
 
   private finish(): void {
@@ -485,7 +508,13 @@ export class LevelScene extends Phaser.Scene {
     this.time.delayedCall(1200, () => {
       this.cameras.main.fadeOut(400, 205, 239, 253);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () =>
-        this.scene.start('celebrate', { hero: this.hero.heroId, diamonds: this.bag.count, total: this.level.diamonds.length }),
+        this.scene.start('celebrate', {
+          hero: this.hero.heroId,
+          diamonds: this.bag.count,
+          total: this.level.diamonds.length,
+          level: this.levelIndex,
+          withWisp: Boolean(this.quest),
+        }),
       );
     });
   }
@@ -503,14 +532,19 @@ export class LevelScene extends Phaser.Scene {
 
   private updateIdleArrow(idle: boolean, dt: number): void {
     this.idle.update(idle, dt);
-    const show = idle && this.idle.progress >= 1;
+    const show = (idle && this.idle.progress >= 1) || this.time.now < this.forceArrowUntil;
     if (show && !this.arrow.visible) {
       this.arrow.setVisible(true).setAlpha(0);
       this.tweens.add({ targets: this.arrow, alpha: 1, duration: 400 });
     }
     if (!show) this.arrow.setVisible(false);
-    // Points right (the way to the finish) and nudges forward slowly, once a second.
-    if (show) this.arrow.setPosition(this.hero.x + 110 + Math.sin(this.time.now / 160) * 12, this.hero.y - 20);
+    if (!show) return;
+    // Points to the finish, or in a lantern quest to the nearest missing lantern (which may be behind
+    // you), and nudges that way slowly, once a second.
+    const targetX = this.quest ? this.quest.targetX(this.hero.x) : this.level.finish.x;
+    const dir = targetX < this.hero.x - 20 ? -1 : 1;
+    this.arrow.setScale(dir, 1);
+    this.arrow.setPosition(this.hero.x + dir * (110 + Math.sin(this.time.now / 160) * 12), this.hero.y - 20);
   }
 
   private buildHud(): void {

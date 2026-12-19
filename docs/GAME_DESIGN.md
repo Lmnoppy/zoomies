@@ -17,8 +17,9 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 
 ## Friends (each has a quest)
 - **Wisp** (friendly ghost): a shy glowing ghost in a little tartan bonnet who lived in an old castle on the planet.
-  Wisp lost their lanterns in the dark caves; quest: zoom through the caves collecting lanterns before they flicker out,
-  lighting the way home.
+  Wisp lost five lanterns in the Crystal Caves (soft and glowy, never dark); quest: zoom through the caves finding
+  the lanterns (each one makes the cave brighter), then open Wisp's door home. No timer: the lanterns wait for you (G1).
+  Built as level 2 (feature card 004, `docs/levels/L02-crystal-caves.md`).
 - **Big Morag** (friendly monster): a huge, fluffy, teal monster with one horn and three eyes, scared of tiny things
   (like mice!). Runs the planet's diamond workshop. Quest: carry Morag's dropped toolbox pieces back across a wobbly
   bridge before it sways, using big jumps.

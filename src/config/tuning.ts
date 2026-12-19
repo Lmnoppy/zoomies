@@ -137,3 +137,23 @@ export const MENUS = {
   /** Slow pulses only (well under 3 per second, G7). */
   pulseTime: 0.9,
 } as const;
+
+/** Wisp and the lantern quest (feature card 004). */
+export const WISP = {
+  /** How quickly Wisp floats after the hero (higher = snappier). Frame-rate safe. */
+  followRate: 3,
+  followBehind: 80,
+  followAbove: 70,
+  /** Seconds the picture bubble stays up. */
+  bubbleTime: 4.5,
+  /** Show the bubble when the hero comes this close to Wisp at the start. */
+  meetDistance: 220,
+  /** How dim the caves start (0 = full brightness); each lantern brightens a fifth. Kept low, never dark (G3). */
+  startDim: 0.22,
+} as const;
+
+/** Colours per level theme. */
+export const THEMES = {
+  meadow: { ground: 0x80b918, block: 0xa7c957, stroke: 0x3a5a40 },
+  caves: { ground: 0x7b68b5, block: 0x9d8fd6, stroke: 0x4a3d80 },
+} as const;

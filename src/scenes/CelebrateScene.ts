@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { MENUS, VIEW, type HeroId } from '../config/tuning';
 import { HeroPicture } from '../entities/HeroPicture';
+import { Wisp } from '../entities/Wisp';
+import { LEVELS } from '../levels';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
 import { Sfx } from '../systems/Sfx';
@@ -9,11 +11,16 @@ interface CelebrateData {
   hero: HeroId;
   diamonds: number;
   total: number;
+  /** Index of the level just finished. */
+  level: number;
+  /** Wisp joins the party after the lantern quest. */
+  withWisp: boolean;
 }
 
 /**
  * Storyboard panel 8: every level ends in a party (G6). Confetti, the hero dancing, the diamond
- * tally and 3 stars, ALWAYS 3 (no grading toddlers). Any key goes straight on to play again.
+ * tally and 3 stars, ALWAYS 3 (no grading toddlers). Any key goes straight on to the next level
+ * (after the last level, back to the title).
  */
 export class CelebrateScene extends Phaser.Scene {
   private result!: CelebrateData;
@@ -25,7 +32,13 @@ export class CelebrateScene extends Phaser.Scene {
   }
 
   init(data: CelebrateData): void {
-    this.result = { hero: data.hero ?? 'logan', diamonds: data.diamonds ?? 0, total: data.total ?? 0 };
+    this.result = {
+      hero: data.hero ?? 'logan',
+      diamonds: data.diamonds ?? 0,
+      total: data.total ?? 0,
+      level: data.level ?? 0,
+      withWisp: data.withWisp ?? false,
+    };
     this.leaving = false;
   }
 
@@ -53,6 +66,12 @@ export class CelebrateScene extends Phaser.Scene {
     this.tweens.add({ targets: pic, y: 430, scaleY: 2.7, scaleX: 2.2, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.tweens.add({ targets: pic, angle: { from: -6, to: 6 }, duration: 760, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
 
+    if (this.result.withWisp) {
+      const wisp = new Wisp(this, cx + 200, 380).setScale(1.6);
+      this.tweens.add({ targets: wisp, angle: { from: -10, to: 10 }, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      sfx.woo();
+    }
+
     // Diamond tally: gem icon and the number (the number is for the grown-up, G5).
     // Shown as "94 / 144"; turns gold if every diamond was found.
     const allFound = this.result.total > 0 && this.result.diamonds >= this.result.total;
@@ -79,7 +98,7 @@ export class CelebrateScene extends Phaser.Scene {
     this.escHold = new EscHold(this, () => this.go('title'));
     // Let the party play a moment before a key can end it, then any key plays again.
     this.time.delayedCall(MENUS.inputGuard * 1000 + 2000, () => this.input.keyboard!.on('keydown', this.onKey, this));
-    this.time.delayedCall(15000, () => this.go('level'));
+    this.time.delayedCall(15000, () => this.goNext());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', this.onKey, this));
   }
 
@@ -88,7 +107,12 @@ export class CelebrateScene extends Phaser.Scene {
   }
 
   private onKey(e: KeyboardEvent): void {
-    if (e.code !== 'Escape') this.go('level');
+    if (e.code !== 'Escape') this.goNext();
+  }
+
+  /** Straight on to the next level, or back to the title after the last one. */
+  private goNext(): void {
+    this.go(this.result.level + 1 < LEVELS.length ? 'level' : 'title');
   }
 
   private go(scene: 'level' | 'title'): void {
@@ -96,6 +120,8 @@ export class CelebrateScene extends Phaser.Scene {
     this.leaving = true;
     Sfx.for(this).jingle();
     this.cameras.main.fadeOut(350, 205, 239, 253);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(scene, { hero: this.result.hero }));
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () =>
+      this.scene.start(scene, { hero: this.result.hero, level: this.result.level + 1 }),
+    );
   }
 }

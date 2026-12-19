@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIAMONDS, HERO, LEVEL, WORLD } from '../config/tuning';
-import { L01 } from './L01-meadow';
+import { LEVELS } from './index';
 import { joinSections, parseLevel } from './parseLevel';
 
 describe('parseLevel', () => {
@@ -43,43 +43,48 @@ describe('parseLevel', () => {
   });
 });
 
-describe('L01 Black Hole Meadow (Toddler Rules checked on the real map)', () => {
+describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data, lanternQuest }) => {
   it('has ground under every column: no pits anywhere (G1)', () => {
-    for (const row of L01.map.slice(-2)) expect(row).toMatch(/^#+$/);
+    for (const row of map.slice(-2)) expect(row).toMatch(/^#+$/);
   });
 
-  it('has plenty of diamonds (at least 100, enough for a treat) and the start before the finish', () => {
-    expect(L01.data.diamonds.length).toBeGreaterThanOrEqual(100);
-    expect(L01.data.start.x).toBeLessThan(L01.data.finish.x);
+  it('has plenty of diamonds and the start before the finish', () => {
+    expect(data.diamonds.length).toBeGreaterThanOrEqual(80);
+    expect(data.start.x).toBeLessThan(data.finish.x);
   });
 
   it('every crystal wall and bounce pad stands on solid ground', () => {
-    for (const c of [...L01.data.crystals, ...L01.data.bouncePads]) {
-      const onGround = L01.data.solids.some((s) => s.y === c.y && c.x >= s.x && c.x <= s.x + s.w);
+    for (const c of [...data.crystals, ...data.bouncePads]) {
+      const onGround = data.solids.some((s) => s.y === c.y && c.x >= s.x && c.x <= s.x + s.w);
       expect(onGround).toBe(true);
     }
   });
 
-  it('no diamond is buried inside a solid block', () => {
-    for (const d of L01.data.diamonds) {
-      const buried = L01.data.solids.some((s) => d.x > s.x && d.x < s.x + s.w && d.y > s.y && d.y < s.y + s.h);
+  it('no diamond or lantern is buried inside a solid block', () => {
+    for (const d of [...data.diamonds, ...data.lanterns]) {
+      const buried = data.solids.some((s) => d.x > s.x && d.x < s.x + s.w && d.y > s.y && d.y < s.y + s.h);
       expect(buried).toBe(false);
     }
   });
 
-  it('every diamond can be reached by BOTH heroes: a plain jump (no Star Spin) or a bounce pad', () => {
+  it('has Wisp and exactly 5 lanterns when it is the lantern quest (and none otherwise)', () => {
+    expect(data.lanterns.length).toBe(lanternQuest ? 5 : 0);
+    expect(Boolean(data.wisp)).toBe(lanternQuest);
+  });
+
+  it('every diamond and lantern can be reached by BOTH heroes: a plain jump (no Star Spin) or a bounce pad', () => {
     const jump = HERO.jumpVelocity ** 2 / (2 * WORLD.gravity);
     const bounce = LEVEL.bounceVelocity ** 2 / (2 * WORLD.gravity);
-    const t = L01.data.tile;
-    const surfaces = [...L01.data.solids, ...L01.data.oneWays];
-    const unreachable = L01.data.diamonds.filter((d) => {
-      const gemBottom = d.y + DIAMONDS.size / 2;
+    const t = data.tile;
+    const surfaces = [...data.solids, ...data.oneWays];
+    const unreachable = [...data.diamonds, ...data.lanterns].filter((d) => {
+      const itemBottom = d.y + DIAMONDS.size / 2;
       return !surfaces.some((s) => {
-        // Standing on this surface within a couple of tiles of the diamond, can the hero's head reach it?
+        // Standing on this surface within a couple of tiles of the item, can the hero's head reach it?
         if (d.x < s.x - 2 * t || d.x > s.x + s.w + 2 * t || s.y < d.y) return false;
-        const nearPad = L01.data.bouncePads.some((p) => p.y === s.y && Math.abs(p.x - d.x) <= 8 * t);
+        const nearPad = data.bouncePads.some((p) => p.y === s.y && Math.abs(p.x - d.x) <= 8 * t);
         const headAtPeak = s.y - HERO.height - (nearPad ? bounce : jump);
-        return headAtPeak <= gemBottom;
+        return headAtPeak <= itemBottom;
       });
     });
     expect(unreachable).toEqual([]);

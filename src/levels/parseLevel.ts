@@ -3,7 +3,7 @@
  * Java analogy: a small parser/factory that builds an immutable LevelData DTO from text.
  *
  * Legend: # solid, = one-way platform, * diamond, C crystal wall (stands on the tile below),
- * ^ bounce pad, S start, F finish. Anything else is empty sky.
+ * ^ bounce pad, S start, F finish, L lantern (Wisp's quest), W where Wisp waits. Anything else is sky.
  */
 export interface Rect {
   x: number;
@@ -34,6 +34,10 @@ export interface LevelData {
   crystals: Point[];
   /** Bounce pads: x = centre, y = bottom. */
   bouncePads: Point[];
+  /** Lantern centres (Wisp's quest). */
+  lanterns: Point[];
+  /** Where Wisp waits (x = centre, y = bottom), if this level has Wisp. */
+  wisp?: Point;
 }
 
 /** Joins sections side by side, padding each at the top with sky to `rows` rows. */
@@ -93,6 +97,8 @@ export function parseLevel(map: string[], tile: number): LevelData {
   const diamonds: Point[] = [];
   const crystals: Point[] = [];
   const bouncePads: Point[] = [];
+  const lanterns: Point[] = [];
+  let wisp: Point | undefined;
   let start: Point | undefined;
   let finish: Point | undefined;
 
@@ -105,6 +111,8 @@ export function parseLevel(map: string[], tile: number): LevelData {
       else if (ch === '^') bouncePads.push({ x: cx, y: bottom });
       else if (ch === 'S') start = { x: cx, y: bottom };
       else if (ch === 'F') finish = { x: cx, y: bottom };
+      else if (ch === 'L') lanterns.push({ x: cx, y: r * tile + tile / 2 });
+      else if (ch === 'W') wisp = { x: cx, y: bottom };
     });
   });
   if (!start) throw new Error('Level has no start (S)');
@@ -126,5 +134,7 @@ export function parseLevel(map: string[], tile: number): LevelData {
     diamonds,
     crystals,
     bouncePads,
+    lanterns,
+    wisp,
   };
 }
