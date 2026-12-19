@@ -1,0 +1,20 @@
+# Zoomies
+
+Starring Logan and Islay.
+
+A 2.5D side-scrolling super-speed platformer for toddlers, played on a MacBook with the keyboard only.
+
+**Follow `docs/PLAYBOOK.md` for every task.** It holds the original brief (B1–B13), the guidelines
+(Toddler Rules G1–G8, engineering E1–E8, assets A1–A3), the lifecycle, and the plays to run.
+Pick the matching play for each request; if the user names one, use it. Run the Toddler Check play
+before calling anything done. Skills in `.claude/skills/` are reference only (see playbook section 2b);
+the playbook and its Toddler Rules win on any conflict.
+
+- Stack: TypeScript, Phaser 4 (Arcade Physics), Vite, Vitest. Runs in the browser (Safari/Chrome).
+- Design source of truth: `docs/GAME_DESIGN.md`. Look and flow: `docs/STORYBOARD.md`.
+  Feature cards: `docs/features/`. Levels: `docs/levels/`. Playtests: `docs/playtest-log.md`.
+- Controls: arrows or WASD move, Space jump, Shift dash, Tab/1/2 swap hero, hold Esc 2 s to quit.
+- All tuning numbers live in `src/config/tuning.ts`.
+- Commands: `npm run dev`, `npm run typecheck`, `npm test`, `npm run build`.
+- The developer knows Java well and some Node/React but is new to game dev: explain game ideas briefly,
+  with Java analogies when helpful.

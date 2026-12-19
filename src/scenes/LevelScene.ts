@@ -1,0 +1,201 @@
+import Phaser from 'phaser';
+import { CAMERA, FX, HERO, HEROES, VIEW, WORLD, type HeroId } from '../config/tuning';
+import { Hero } from '../entities/Hero';
+import { MEADOW_PLATFORMS, MEADOW_START } from '../levels/meadow';
+import { HeroMotor } from '../systems/HeroMotor';
+
+type Keys = Record<
+  'left' | 'right' | 'a' | 'd' | 'up' | 'w' | 'space' | 'shift' | 'tab' | 'one' | 'two',
+  Phaser.Input.Keyboard.Key
+>;
+
+/**
+ * The playable level. Each frame: read keys → ask HeroMotor what to do → apply to the physics body.
+ * (Like a game-loop `tick()` that delegates rules to a plain service class.)
+ */
+export class LevelScene extends Phaser.Scene {
+  private hero!: Hero;
+  private motor!: HeroMotor;
+  private keys!: Keys;
+  private trail: Phaser.GameObjects.Rectangle[] = [];
+  private trailTimer = 0;
+  private hudFace!: Phaser.GameObjects.Rectangle;
+
+  constructor() {
+    super('level');
+  }
+
+  init(): void {
+    // Scenes are reused on restart, so reset run state here, not in the constructor.
+    this.trail = [];
+    this.trailTimer = 0;
+  }
+
+  create(): void {
+    this.physics.world.setBounds(0, 0, WORLD.width, WORLD.height);
+    this.buildBackground();
+
+    const solids = this.buildGround();
+
+    this.hero = new Hero(this, MEADOW_START.x, MEADOW_START.y, 'logan');
+    this.motor = new HeroMotor(HERO);
+    this.physics.add.collider(this.hero, solids);
+
+    this.buildTrailPool();
+    this.buildHud();
+
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, WORLD.width, WORLD.height);
+    cam.startFollow(this.hero, true, CAMERA.followLerp, CAMERA.followLerp);
+    cam.setFollowOffset(-CAMERA.lookAhead, 0);
+
+    // addKey captures the key, so Space won't scroll the page and Tab won't move browser focus (G8).
+    const kb = this.input.keyboard!;
+    const K = Phaser.Input.Keyboard.KeyCodes;
+    this.keys = kb.addKeys({
+      left: K.LEFT, right: K.RIGHT, a: K.A, d: K.D, up: K.UP, w: K.W,
+      space: K.SPACE, shift: K.SHIFT, tab: K.TAB, one: K.ONE, two: K.TWO,
+    }) as Keys;
+    // If the window loses focus with a key held, don't leave the hero running forever.
+    this.game.events.on(Phaser.Core.Events.BLUR, this.releaseKeys, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(Phaser.Core.Events.BLUR, this.releaseKeys, this);
+    });
+  }
+
+  update(_time: number, deltaMs: number): void {
+    // Clamp dt so a hiccup (tab switch) can't make timers jump wildly.
+    const dt = Math.min(deltaMs / 1000, 1 / 20);
+    const k = this.keys;
+    const JD = Phaser.Input.Keyboard.JustDown;
+
+    this.handleSwap(JD(k.tab), JD(k.one), JD(k.two));
+
+    const body = this.hero.body;
+    const out = this.motor.step(
+      {
+        left: k.left.isDown || k.a.isDown,
+        right: k.right.isDown || k.d.isDown,
+        // JustDown must be called on each key every frame, so evaluate all three before OR-ing.
+        jumpPressed: [JD(k.space), JD(k.up), JD(k.w)].some(Boolean),
+        dashPressed: JD(k.shift),
+      },
+      { onFloor: body.blocked.down, vy: body.velocity.y, gravity: WORLD.gravity },
+      dt,
+    );
+
+    body.setVelocityX(out.vx);
+    if (out.jumpVy !== undefined) body.setVelocityY(out.jumpVy);
+    body.setGravityY(out.extraGravity);
+    this.hero.face(out.facing);
+    this.cameras.main.setFollowOffset(-CAMERA.lookAhead * out.facing, 0);
+
+    if (out.dashStarted) this.onDashStart();
+    this.updateTrail(dt, out.dashing);
+  }
+
+  private handleSwap(tab: boolean, one: boolean, two: boolean): void {
+    let next: HeroId | undefined;
+    if (one) next = 'logan';
+    else if (two) next = 'islay';
+    else if (tab) next = this.hero.heroId === 'logan' ? 'islay' : 'logan';
+    if (!next || next === this.hero.heroId) return;
+
+    this.hero.setHero(next);
+    this.hudFace.setFillStyle(HEROES[next].body);
+    this.tweens.killTweensOf(this.hero);
+    this.hero.setScale(FX.swapPopScale);
+    this.tweens.add({ targets: this.hero, scale: 1, duration: 200, ease: 'Back.Out' });
+  }
+
+  private onDashStart(): void {
+    // Pass ease functions, not strings: in Phaser 4.3 an unknown ease string crashes the camera zoom.
+    const cam = this.cameras.main;
+    cam.zoomTo(CAMERA.dashZoom, CAMERA.dashZoomTime * 1000, Phaser.Math.Easing.Sine.Out, true);
+    this.time.delayedCall(HERO.dashDuration * 1000, () => {
+      cam.zoomTo(1, CAMERA.dashZoomTime * 1000 * 2, Phaser.Math.Easing.Sine.InOut, true);
+    });
+  }
+
+  private updateTrail(dt: number, dashing: boolean): void {
+    if (!dashing) return;
+    this.trailTimer -= dt;
+    if (this.trailTimer > 0) return;
+    this.trailTimer = FX.trailInterval;
+    // Reuse a pooled after-image instead of creating new objects every frame (E5).
+    const ghost = this.trail.find((g) => !g.visible);
+    if (!ghost) return;
+    ghost
+      .setPosition(this.hero.x, this.hero.y)
+      .setFillStyle(this.hero.colours.trail, 0.55)
+      .setVisible(true)
+      .setAlpha(1);
+    this.tweens.add({
+      targets: ghost,
+      alpha: 0,
+      duration: FX.trailFadeTime * 1000,
+      onComplete: () => ghost.setVisible(false),
+    });
+  }
+
+  private buildTrailPool(): void {
+    for (let i = 0; i < FX.trailPoolSize; i++) {
+      const r = this.add.rectangle(0, 0, HERO.width, HERO.height, 0xffffff).setVisible(false);
+      r.setDepth(-1);
+      this.trail.push(r);
+    }
+    this.hero.setDepth(10);
+  }
+
+  private buildGround(): Phaser.GameObjects.Rectangle[] {
+    const solids: Phaser.GameObjects.Rectangle[] = [];
+    const add = (x: number, y: number, w: number, h: number, colour: number) => {
+      const r = this.add.rectangle(x + w / 2, y + h / 2, w, h, colour).setStrokeStyle(4, 0x3a5a40);
+      this.physics.add.existing(r, true); // true = static body: it never moves
+      solids.push(r);
+    };
+    add(0, WORLD.height - WORLD.groundHeight, WORLD.width, WORLD.groundHeight, 0x80b918);
+    for (const p of MEADOW_PLATFORMS) add(p.x, p.y, p.w, p.h, 0xa7c957);
+    return solids;
+  }
+
+  /** Bright sky, a friendly swirl far away and two hill layers that scroll slower (parallax). */
+  private buildBackground(): void {
+    const sky = this.add.graphics().setScrollFactor(0).setDepth(-100);
+    sky.fillGradientStyle(0x6ab7e8, 0x6ab7e8, 0xcdeffd, 0xcdeffd, 1);
+    sky.fillRect(0, 0, VIEW.width, VIEW.height);
+
+    // Placeholder for the black hole (B12): a soft ring, calm and not dark (G3). Shader comes in the Visuals play.
+    const bh = this.add.container(VIEW.width * 0.72, 190).setScrollFactor(0.05).setDepth(-90);
+    bh.add([
+      this.add.ellipse(0, 0, 420, 90, 0xffd6a5, 0.55),
+      this.add.circle(0, 0, 92, 0xffc6ff, 0.5),
+      this.add.circle(0, 0, 70, 0x5a4a8a, 1),
+      this.add.circle(0, 0, 70).setStrokeStyle(6, 0xfff1a8, 0.9),
+    ]);
+    this.tweens.add({ targets: bh, angle: 360, duration: 120000, repeat: -1 });
+
+    const hills = (factor: number, colour: number, baseY: number, size: number, depth: number) => {
+      const g = this.add.graphics().setScrollFactor(factor).setDepth(depth);
+      g.fillStyle(colour, 1);
+      const span = VIEW.width + WORLD.width * factor + size * 2;
+      for (let x = -size; x < span; x += size * 1.4) g.fillCircle(x, baseY, size);
+      g.fillRect(-size, baseY, span + size, VIEW.height);
+    };
+    hills(0.2, 0xb5e2c4, 560, 220, -80);
+    hills(0.45, 0x95d5a8, 620, 160, -70);
+  }
+
+  private buildHud(): void {
+    // Icons only (G5): a big face badge showing who is playing.
+    this.hudFace = this.add
+      .rectangle(48, 48, 56, 56, HEROES[this.hero.heroId].body)
+      .setStrokeStyle(5, 0xffffff)
+      .setScrollFactor(0)
+      .setDepth(100);
+  }
+
+  private releaseKeys(): void {
+    this.input.keyboard?.resetKeys();
+  }
+}

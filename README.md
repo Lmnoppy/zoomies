@@ -1,2 +1,24 @@
-# zoomies
-AI generated game for toddlers.
+# Zoomies
+
+AI generated game for toddlers: Logan and Islay zoom across a planet by a giant black hole.
+
+## Play it
+1. Install Node.js 20 or newer (nodejs.org).
+2. In this folder: `npm install` (first time only), then `npm run dev`. The game opens in your browser at http://localhost:5173.
+3. No mouse needed: arrows or WASD run, Space jumps, Shift zooms, Tab or 1/2 swaps hero.
+
+Other commands: `npm test`, `npm run typecheck`, `npm run build` (makes `dist/`; `npm run preview` serves it).
+
+## Starter kit
+
+What's here:
+- `docs/PLAYBOOK.md` the one playbook Claude follows: original brief, guidelines and plays (start here)
+- `docs/ADLC.md` background on the workflow, tech choice and milestones
+- `docs/GAME_DESIGN.md` heroes, friends, baddies, power-ups
+- `docs/STORYBOARD.md` the storyboard panels (link to the visual storyboard inside)
+- `.claude/skills/` four reference skills (Phaser core, Arcade physics, platformer, game feel)
+- `CLAUDE.md` project rules Claude Code reads automatically (points at the playbook)
+
+## Getting started on your Mac
+1. Install Node.js LTS (nodejs.org) and, optionally, Tiled (mapeditor.org).
+2. Run `claude` in this folder and ask for the next play, e.g. "Next play?" or "Run the Movement play for M1."
