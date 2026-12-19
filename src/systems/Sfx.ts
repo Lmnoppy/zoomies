@@ -40,12 +40,23 @@ export class Sfx {
   }
 
   dash(): void {
-    this.whoosh(0.35);
+    this.whoosh(0.35, 400, 1800, 0.9);
   }
 
   swap(): void {
     this.tone({ type: 'triangle', from: 660, dur: 0.08, peak: 0.6 });
     this.tone({ type: 'triangle', from: 880, dur: 0.12, peak: 0.6, delay: 0.07 });
+  }
+
+  /** Islay's Star Spin: a quick sparkly rising arpeggio. */
+  spin(): void {
+    [880, 1175, 1568].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.1, peak: 0.45, delay: i * 0.05 }));
+  }
+
+  /** Logan's Thunder Dash smashing a crystal wall: soft crystal clinks, not a crash (G7). */
+  smash(): void {
+    this.whoosh(0.15, 2500, 5000, 0.5);
+    [2093, 1568, 2637, 1976].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.18, peak: 0.35, delay: 0.03 + i * 0.06 }));
   }
 
   /** A short note per hero: Logan low, Islay high. */
@@ -83,7 +94,7 @@ export class Sfx {
     osc.stop(t0 + o.dur + 0.05);
   }
 
-  private whoosh(dur: number): void {
+  private whoosh(dur: number, fromHz: number, toHz: number, peak: number): void {
     if (!this.ready()) return;
     const ctx = this.ctx!;
     const t0 = ctx.currentTime;
@@ -92,10 +103,10 @@ export class Sfx {
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
     filter.Q.value = 1.2;
-    filter.frequency.setValueAtTime(400, t0);
-    filter.frequency.exponentialRampToValueAtTime(1800, t0 + dur);
+    filter.frequency.setValueAtTime(fromHz, t0);
+    filter.frequency.exponentialRampToValueAtTime(toHz, t0 + dur);
     src.connect(filter);
-    filter.connect(this.envelope(t0, dur, 0.9));
+    filter.connect(this.envelope(t0, dur, peak));
     src.start(t0);
     src.stop(t0 + dur + 0.05);
   }

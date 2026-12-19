@@ -22,3 +22,6 @@ export const MEADOW_PLATFORMS: PlatformDef[] = [
 ];
 
 export const MEADOW_START = { x: 200, y: 500 };
+
+/** Crystal walls stand on the ground at these x positions (left edge). Logan dashes through, Islay spins over. */
+export const MEADOW_CRYSTALS: number[] = [1950, 3250, 4600];

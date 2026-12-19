@@ -22,3 +22,10 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] Hold Esc: a ring fills round a little house; at 2 s you go back to the title. Tapping Esc does nothing.
 - [ ] Mash every key on every screen: nothing breaks, you only ever move forward through the screens.
 - [ ] Did the child understand the title and pick screens without any help?
+
+## M1b: Thunder Dash and Star Spin
+- [ ] As Logan, walk into a crystal wall: it stops you gently. Shift: it smashes with a clink and you zoom through.
+- [ ] As Islay, jump then press Space again: she twirls up with sparkles and clears the wall.
+- [ ] As Islay, hold Space while falling: she floats down slowly with sparkles.
+- [ ] Push against a wall for a couple of seconds: a key picture appears above the hero showing what to press.
+- [ ] Did the child work out what to do at a wall (with or without the hint)? Did they enjoy swapping heroes to try both?

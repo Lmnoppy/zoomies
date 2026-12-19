@@ -21,11 +21,21 @@ export interface MotorTuning {
   minAirTimeForLanding: number;
 }
 
+/** The per-hero special part of movement; swapping hero swaps this. */
+export interface MotorSpecial {
+  airJumps: number;
+  airJumpVelocity: number;
+  /** 0 = no float. */
+  floatFallSpeed: number;
+}
+
 export interface MotorInput {
   left: boolean;
   right: boolean;
   /** True only on the frame the jump key went down. */
   jumpPressed: boolean;
+  /** True while the jump key is held (for floating). */
+  jumpHeld: boolean;
   /** True only on the frame the dash key went down. */
   dashPressed: boolean;
 }
@@ -53,6 +63,12 @@ export interface MotorOutput {
   jumped: boolean;
   /** True on the frame the hero touches down after being in the air a little while, for effects. */
   landed: boolean;
+  /** True on the frame an air jump (Star Spin) fires. */
+  airJumped: boolean;
+  /** Floating gently down (Islay, Space held). */
+  floating: boolean;
+  /** Clamp vertical speed to this (px/s, downwards) this frame. */
+  maxFallSpeed: number;
 }
 
 export class HeroMotor {
@@ -63,8 +79,21 @@ export class HeroMotor {
   private dashCooldown = 0;
   private facing: 1 | -1 = 1;
   private airTime = 0;
+  private airJumpsLeft = 0;
+  private special: MotorSpecial = { airJumps: 0, airJumpVelocity: 0, floatFallSpeed: 0 };
 
-  constructor(private readonly t: MotorTuning) {}
+  constructor(
+    private readonly t: MotorTuning & { maxFallSpeed: number },
+    special?: MotorSpecial,
+  ) {
+    if (special) this.setSpecial(special);
+  }
+
+  /** Swap specials (hero swap). Keeps air jumps already used so swapping can't give endless spins. */
+  setSpecial(special: MotorSpecial): void {
+    this.special = special;
+    this.airJumpsLeft = Math.min(this.airJumpsLeft, special.airJumps);
+  }
 
   get isDashing(): boolean {
     return this.dashTime > 0;
@@ -78,8 +107,10 @@ export class HeroMotor {
     this.dashTime = Math.max(0, this.dashTime - dt);
     this.dashCooldown = Math.max(0, this.dashCooldown - dt);
 
-    if (sense.onFloor && this.jumpLock === 0) this.coyote = this.t.coyoteTime;
-    else this.coyote = Math.max(0, this.coyote - dt);
+    if (sense.onFloor && this.jumpLock === 0) {
+      this.coyote = this.t.coyoteTime;
+      this.airJumpsLeft = this.special.airJumps;
+    } else this.coyote = Math.max(0, this.coyote - dt);
 
     if (input.jumpPressed) this.buffer = this.t.jumpBuffer;
 
@@ -104,6 +135,14 @@ export class HeroMotor {
       this.jumpLock = this.t.jumpLockTime;
     }
 
+    let airJumped = false;
+    if (!jumped && input.jumpPressed && !sense.onFloor && this.coyote === 0 && this.airJumpsLeft > 0) {
+      jumpVy = this.special.airJumpVelocity;
+      airJumped = true;
+      this.airJumpsLeft--;
+      this.buffer = 0;
+    }
+
     let landed = false;
     if (sense.onFloor && !jumped) {
       landed = this.airTime >= this.t.minAirTimeForLanding;
@@ -117,13 +156,15 @@ export class HeroMotor {
 
     const airborne = !sense.onFloor || jumped;
     const vy = jumpVy ?? sense.vy;
-    const extraGravity = airborne && vy > 0 ? sense.gravity * (this.t.fallGravityMultiplier - 1) : 0;
+    const floating = airborne && vy > 0 && input.jumpHeld && this.special.floatFallSpeed > 0;
+    const extraGravity = airborne && vy > 0 && !floating ? sense.gravity * (this.t.fallGravityMultiplier - 1) : 0;
+    const maxFallSpeed = floating ? this.special.floatFallSpeed : this.t.maxFallSpeed;
 
     let state: HeroState;
     if (dashing) state = 'dash';
     else if (airborne) state = vy < 0 ? 'jump' : 'fall';
     else state = dir !== 0 ? 'run' : 'idle';
 
-    return { vx, jumpVy, extraGravity, state, facing: this.facing, dashing, dashStarted, jumped, landed };
+    return { vx, jumpVy, extraGravity, state, facing: this.facing, dashing, dashStarted, jumped, landed, airJumped, floating, maxFallSpeed };
   }
 }

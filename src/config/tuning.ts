@@ -70,10 +70,40 @@ export const FX = {
 
 export type HeroId = 'logan' | 'islay';
 
-export const HEROES: Record<HeroId, { name: string; body: number; trim: number; trail: number }> = {
-  logan: { name: 'Logan', body: 0x2f6fde, trim: 0x2a9d8f, trail: 0x6ec6ff },
-  islay: { name: 'Islay', body: 0xe0559b, trim: 0x8e44ad, trail: 0xffd166 },
+/** Each hero's special move (M1b). Logan: Thunder Dash smashes crystal walls. Islay: Star Spin + float. */
+export interface HeroSpecial {
+  /** Extra jumps allowed in the air (Islay's Star Spin). */
+  airJumps: number;
+  airJumpVelocity: number;
+  /** Max fall speed while Space is held (Islay's float); 0 = no float. */
+  floatFallSpeed: number;
+  /** Dash smashes crystal walls (Logan's Thunder Dash). */
+  smashesCrystal: boolean;
+}
+
+export const HEROES: Record<HeroId, { name: string; body: number; trim: number; trail: number; special: HeroSpecial }> = {
+  logan: {
+    name: 'Logan', body: 0x2f6fde, trim: 0x2a9d8f, trail: 0x6ec6ff,
+    special: { airJumps: 0, airJumpVelocity: 0, floatFallSpeed: 0, smashesCrystal: true },
+  },
+  islay: {
+    name: 'Islay', body: 0xe0559b, trim: 0x8e44ad, trail: 0xffd166,
+    special: { airJumps: 1, airJumpVelocity: -600, floatFallSpeed: 140, smashesCrystal: false },
+  },
 };
+
+export const CRYSTAL = {
+  width: 40,
+  /** Taller than a normal jump (~165 px) so it needs a special move. */
+  height: 220,
+  colour: 0x9bf6ff,
+  shards: 10,
+  shardTime: 0.7,
+  /** Pushing against a wall this long shows a key hint over the hero (G4: never stuck). */
+  hintAfter: 1.5,
+  /** Seconds for Islay's one twirl. */
+  spinTime: 0.4,
+} as const;
 
 export const AUDIO = {
   musicVolume: 0.5,
