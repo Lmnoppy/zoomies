@@ -175,3 +175,53 @@ function paintItem(g: Phaser.GameObjects.Graphics, kind: ItemKind, found: boolea
     }
   }
 }
+
+/**
+ * The building around a friend's door at the finish (drawn behind the door, feet at y = 0, door
+ * centred at x = 0 and 120 × 200 px).
+ */
+export function drawHome(scene: Phaser.Scene, id: FriendId, x: number, y: number): Phaser.GameObjects.Graphics {
+  const g = scene.add.graphics({ x, y }).setDepth(4);
+  g.lineStyle(4, INK, 1);
+  if (id === 'wisp') {
+    // A little old castle tower: soft lavender stone, battlements, a round window and a tartan banner.
+    g.fillStyle(0xb8b0d9, 1).fillRect(-110, -330, 220, 330).strokeRect(-110, -330, 220, 330);
+    for (let bx = -110; bx < 110; bx += 44) g.fillStyle(0xb8b0d9, 1).fillRect(bx, -360, 26, 32).strokeRect(bx, -360, 26, 32);
+    g.fillStyle(0x9d8fd6, 0.6);
+    for (let row = 0; row < 7; row++) for (let col = 0; col < 4; col++) g.fillRoundedRect(-100 + col * 52 + (row % 2) * 24, -320 + row * 44, 40, 14, 5);
+    g.fillStyle(0xfff1a8, 1).fillCircle(0, -280, 22).strokeCircle(0, -280, 22);
+    g.fillStyle(0xd62828, 1).fillRect(70, -320, 26, 70);
+    g.fillStyle(0x2a9d8f, 0.9).fillRect(70, -300, 26, 8).fillRect(80, -320, 6, 70);
+  } else if (id === 'morag') {
+    // Morag's diamond workshop: a big wooden shed, teal roof, a cog sign and a fat chimney.
+    g.fillStyle(0xddb892, 1).fillRect(-140, -250, 280, 250).strokeRect(-140, -250, 280, 250);
+    g.lineStyle(2, 0xb08968, 1);
+    for (let py = -230; py < 0; py += 30) g.lineBetween(-140, py, 140, py);
+    g.lineStyle(4, INK, 1);
+    g.fillStyle(0x7f5539, 1).fillRect(80, -360, 36, 90).strokeRect(80, -360, 36, 90);
+    g.fillStyle(0x2ec4b6, 1).fillTriangle(-170, -245, 170, -245, 0, -360).strokeTriangle(-170, -245, 170, -245, 0, -360);
+    g.fillStyle(0xffd166, 1);
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) g.fillCircle(Math.cos(a) * 26, -300 + Math.sin(a) * 26, 9);
+    g.fillCircle(0, -300, 26).strokeCircle(0, -300, 26);
+    g.fillStyle(0x9bf6ff, 1).fillPoints([new Phaser.Math.Vector2(0, -314), new Phaser.Math.Vector2(12, -300), new Phaser.Math.Vector2(0, -284), new Phaser.Math.Vector2(-12, -300)], true);
+    g.fillStyle(0xfff1a8, 1).fillRect(-120, -200, 44, 44).strokeRect(-120, -200, 44, 44);
+  } else if (id === 'dougie') {
+    // Dougie's cosy straw hut by the loch, with a big round nest at the front.
+    g.fillStyle(0xe9c46a, 1).fillEllipse(0, -120, 300, 270).strokeEllipse(0, -120, 300, 270);
+    g.lineStyle(3, 0xc9a227, 1);
+    for (let k = -3; k <= 3; k++) g.beginPath().arc(k * 40, -120, 120, -Math.PI * 0.9, -Math.PI * 0.6).strokePath();
+    g.fillStyle(0xd4a373, 1).fillEllipse(-130, -10, 120, 36).fillEllipse(130, -10, 120, 36);
+    g.lineStyle(3, 0x8d5524, 1).strokeEllipse(-130, -10, 120, 36).strokeEllipse(130, -10, 120, 36);
+    g.fillStyle(0xfff3b0, 1).fillEllipse(-140, -24, 22, 28).fillEllipse(-118, -22, 22, 28).fillEllipse(130, -24, 22, 28);
+    g.lineStyle(4, INK, 1);
+  } else {
+    // Ember's cave: a big round rock mound with a warm glow inside and a tartan blanket on top.
+    g.fillStyle(0xb56576, 1);
+    for (const [bx, by, br] of [[-120, -60, 70], [120, -60, 70], [-70, -170, 90], [70, -170, 90], [0, -230, 90]] as const) g.fillCircle(bx, by, br);
+    g.fillRect(-180, -110, 360, 110);
+    g.fillStyle(0xc97b84, 1).fillCircle(-80, -200, 30).fillCircle(60, -250, 22);
+    g.fillStyle(0x2a9d8f, 1).fillRoundedRect(-60, -330, 120, 30, 8);
+    g.fillStyle(0xe0559b, 0.8).fillRect(-60, -320, 120, 6).fillRect(-20, -330, 8, 30).fillRect(20, -330, 8, 30);
+  }
+  return g;
+}

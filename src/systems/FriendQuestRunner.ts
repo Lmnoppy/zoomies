@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { EGGS, EMBER, WISP } from '../config/tuning';
-import { drawItem, makeFriend, setItemFound, type Friend, type FriendId, type ItemKind } from '../entities/Friends';
+import { drawHome, drawItem, makeFriend, setItemFound, type Friend, type FriendId, type ItemKind } from '../entities/Friends';
 import type { LevelData, Point } from '../levels/parseLevel';
 import { FetchQuest } from './FetchQuest';
 import type { Sfx } from './Sfx';
@@ -99,6 +99,7 @@ export class FriendQuestRunner {
 
     // The friend's home at the finish: holes for the lost things, shut until they're all found.
     const f = level.finish;
+    drawHome(scene, friendId, f.x, f.y);
     const [wall, roof, light] = this.style.home;
     this.doorPanel = scene.add.rectangle(0, -100, 120, 200, wall).setStrokeStyle(6, roof);
     const inside = scene.add.rectangle(0, -100, 120, 200, light);

@@ -29,3 +29,9 @@ A real shader black hole; texture atlases; animation polish; music (next phase).
 ## Change (2026-12-19, developer's request)
 Skies take the black hole's colours: soft lavender-indigo at the top fading to its warm golden glow at the
 horizon, a little different per world, still light and bright (G3). Clouds are lit warm. The black hole is 10% bigger, then another 15%. Hills and grass shifted to the sky's palette (far hills hazy lilac, near hills warm sage, softer olive grass) in every outdoor world so nothing clashes.
+
+## Friends' homes (2026-12-19)
+Each friend's door now sits in a real home (`drawHome` in Friends.ts): Wisp's little castle tower with a
+tartan banner (Caves), Morag's diamond workshop with a cog sign and chimney (Workshop), Dougie's straw hut
+with nests and eggs (Hills), and Ember's round rock cave with a tartan blanket (Volcano). The door, its holes
+and the touch area are unchanged.
