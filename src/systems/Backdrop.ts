@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { VIEW } from '../config/tuning';
+import { BLACK_HOLE, VIEW } from '../config/tuning';
+import { drawBlackHole } from './BlackHole';
 
 /**
  * Shared bright sky, the black hole swirl and parallax hills (B12, B13). Used by the title, pick
@@ -22,15 +23,17 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: B
   sky.fillGradientStyle(look.sky[0], look.sky[0], look.sky[1], look.sky[1], 1);
   sky.fillRect(0, 0, VIEW.width, VIEW.height);
 
-  // Placeholder for the black hole: a soft ring, calm and not dark (G3). Shader comes in the Visuals play.
-  const bh = scene.add.container(VIEW.width * 0.72, 190).setScrollFactor(0.05).setDepth(-90);
-  bh.add([
-    scene.add.ellipse(0, 0, 420, 90, 0xffd6a5, 0.55),
-    scene.add.circle(0, 0, 92, 0xffc6ff, 0.5),
-    scene.add.circle(0, 0, 70, 0x5a4a8a, 1),
-    scene.add.circle(0, 0, 70).setStrokeStyle(6, 0xfff1a8, 0.9),
-  ]);
-  scene.tweens.add({ targets: bh, angle: 360, duration: 120000, repeat: -1 });
+  // An Cuairteag Mhòr, the big black hole, far away (barely scrolls) and calm.
+  drawBlackHole(scene, VIEW.width * 0.7, 190, BLACK_HOLE.radius).setScrollFactor(0.05).setDepth(-90);
+
+  // Soft clouds drifting very slowly in front of the sky (another parallax layer, B13).
+  for (let i = 0; i < 5 + Math.floor(scrollWidth / 1500); i++) {
+    const cx = (i * 547) % (VIEW.width + scrollWidth * 0.1 + 400);
+    const cy = 60 + ((i * 89) % 200);
+    const cloud = scene.add.container(cx, cy).setScrollFactor(0.1).setDepth(-95).setAlpha(0.8);
+    for (const [dx, dy, rr] of [[0, 0, 28], [30, -10, 34], [62, 2, 26], [30, 10, 30]] as const) cloud.add(scene.add.circle(dx, dy, rr, 0xffffff));
+    scene.tweens.add({ targets: cloud, x: cx + 60, duration: 30000 + i * 3000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+  }
 
   // Far scenery that belongs to the place: mountains by Morag's workshop, Ember's sleepy volcano.
   if (theme === 'workshop' || theme === 'volcano') {
