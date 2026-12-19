@@ -30,7 +30,7 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: B
   const W = VIEW.width;
 
   // Sky: top → middle (55%) → horizon (80%), then horizon colour to the bottom.
-  const sky = scene.add.graphics().setScrollFactor(0).setDepth(-100);
+  const sky = scene.add.graphics().setScrollFactor(0, 0).setDepth(-100);
   const mid = VIEW.height * 0.55;
   const hor = VIEW.height * 0.8;
   sky.fillGradientStyle(c.top, c.top, c.mid, c.mid, 1).fillRect(0, 0, W, mid);
@@ -39,27 +39,27 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: B
 
   // Stars: small, still, soft (no twinkling flashes, G7).
   const rnd = seeded(7);
-  const stars = scene.add.graphics().setScrollFactor(0).setDepth(-99);
+  const stars = scene.add.graphics().setScrollFactor(0, 0).setDepth(-99);
   for (let i = 0; i < X.stars; i++) {
     stars.fillStyle(0xffffff, 0.4 + rnd() * 0.6).fillCircle(rnd() * W, rnd() * 420, [1, 1.5, 2, 2.5][Math.floor(rnd() * 4)]);
   }
 
   // The ringed planet and the little moon.
   const p = X.planet;
-  const planet = scene.add.graphics().setScrollFactor(0.02).setDepth(-98);
+  const planet = scene.add.graphics().setScrollFactor(0.02, 0).setDepth(-98);
   planet.fillStyle(p.colour, 1).fillCircle(p.x, p.y, p.r);
   planet.fillStyle(p.light, 0.5).fillCircle(p.x - 10, p.y - 10, p.r);
   planet.lineStyle(3, p.light, 0.7).strokeEllipse(p.x, p.y, 116, 20);
   planet.fillStyle(X.moon.colour, 0.8).fillCircle(X.moon.x, X.moon.y, X.moon.r);
 
   // An Cuairteag Mhòr, exactly where the storyboard puts it, barely scrolling.
-  drawBlackHole(scene, STORYBOARD_HOLE.x, STORYBOARD_HOLE.y).setScrollFactor(0.03).setDepth(-90);
+  drawBlackHole(scene, STORYBOARD_HOLE.x, STORYBOARD_HOLE.y).setScrollFactor(0.03, 0).setDepth(-90);
 
   if (theme === 'caves') return buildCaveFront(scene, scrollWidth, c);
 
   // Far scenery that belongs to the place: mountains by Morag's workshop, Ember's sleepy volcano.
   if (theme === 'workshop') {
-    const g = scene.add.graphics().setScrollFactor(0.12).setDepth(-85);
+    const g = scene.add.graphics().setScrollFactor(0.12, 0).setDepth(-85);
     for (let x = -100, i = 0; x < W + scrollWidth * 0.12 + 400; x += 330, i++) {
       const h = 200 + ((i * 71) % 110);
       g.fillStyle(c.far, 1).fillTriangle(x, 470, x + 360, 470, x + 180, 470 - h);
@@ -68,13 +68,13 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: B
   } else if (theme === 'volcano') {
     // The storyboard's volcano: dark plum cone with a soft orange glow, no smoke (G3).
     const vx = 330 + scrollWidth * 0.12;
-    const g = scene.add.graphics().setScrollFactor(0.12).setDepth(-85);
+    const g = scene.add.graphics().setScrollFactor(0.12, 0).setDepth(-85);
     g.fillStyle(0x4a1f2a, 1).fillPoints([
       new Phaser.Math.Vector2(vx - 150, 470), new Phaser.Math.Vector2(vx - 30, 300), new Phaser.Math.Vector2(vx, 312),
       new Phaser.Math.Vector2(vx + 30, 296), new Phaser.Math.Vector2(vx + 150, 470),
     ], true);
     g.fillStyle(0xff9d3d, 1).fillEllipse(vx, 300, 68, 20);
-    const flame = scene.add.ellipse(vx, 262, 26, 80, 0xff7a2e, 0.6).setScrollFactor(0.12).setDepth(-85);
+    const flame = scene.add.ellipse(vx, 262, 26, 80, 0xff7a2e, 0.6).setScrollFactor(0.12, 0).setDepth(-85);
     scene.tweens.add({ targets: flame, alpha: 0.35, scaleY: 0.9, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
   }
 
@@ -86,13 +86,13 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: B
   // Dougie's loch, glinting at the far end of the hills.
   if (theme === 'hills') {
     const lx = 760 + scrollWidth * 0.45;
-    const loch = scene.add.graphics().setScrollFactor(0.45).setDepth(-69);
+    const loch = scene.add.graphics().setScrollFactor(0.45, 0).setDepth(-69);
     loch.fillStyle(0x4cc9f0, 1).fillEllipse(lx, 640, 700, 90);
     loch.fillStyle(0xffffff, 0.7).fillEllipse(lx - 120, 630, 120, 8).fillEllipse(lx + 90, 650, 90, 6);
   }
   if (theme === 'volcano') {
     // The storyboard's warm lava-glow haze along the bottom.
-    scene.add.rectangle(0, 650, W, 70, 0xff7a2e, 0.35).setOrigin(0).setScrollFactor(0).setDepth(-69);
+    scene.add.rectangle(0, 650, W, 70, 0xff7a2e, 0.35).setOrigin(0).setScrollFactor(0, 0).setDepth(-69);
   }
 }
 
@@ -132,7 +132,7 @@ export const FONT = '"Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
 function buildCaveFront(scene: Phaser.Scene, scrollWidth: number, c: SkyLook): void {
   wave(scene, 0.15, c.far, 400, 40, 180, -80, scrollWidth, 5);
   wave(scene, 0.3, c.hill, 500, 20, 140, -75, scrollWidth, 9);
-  const ceil = scene.add.graphics().setScrollFactor(0.25).setDepth(-72);
+  const ceil = scene.add.graphics().setScrollFactor(0.25, 0).setDepth(-72);
   const span = VIEW.width + scrollWidth * 0.25 + 400;
   const top: Phaser.Math.Vector2[] = [new Phaser.Math.Vector2(-200, 0)];
   for (let x = -200, i = 0; x <= span; x += 100, i++) top.push(new Phaser.Math.Vector2(x, 80 + ((i * 37) % 3) * 30));
@@ -142,7 +142,7 @@ function buildCaveFront(scene: Phaser.Scene, scrollWidth: number, c: SkyLook): v
     const h = 70 + ((i * 41) % 60);
     ceil.fillStyle(X.crystals[i % 2], 0.85).fillTriangle(x - 15, 90, x + 15, 90, x, 90 + h);
   }
-  const mid = scene.add.graphics().setScrollFactor(0.5).setDepth(-70);
+  const mid = scene.add.graphics().setScrollFactor(0.5, 0).setDepth(-70);
   for (let x = 60, i = 0; x < VIEW.width + scrollWidth * 0.5; x += 260, i++) {
     const base = 600 + ((i * 13) % 12);
     for (let k = 0; k < 2; k++) {

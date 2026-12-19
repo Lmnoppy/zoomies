@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CRYSTAL, DIAMONDS, HERO, LEVEL, WORLD } from '../config/tuning';
 import { LEVELS } from './index';
-import { joinSections, parseLevel } from './parseLevel';
+import { deepen, joinSections, parseLevel } from './parseLevel';
 
 describe('parseLevel', () => {
   const map = [
@@ -131,8 +131,32 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
     const tooHigh: string[] = [];
     for (let c = 0; c + 1 < cols; c++) {
       const rise = Math.abs(top[c] - top[c + 1]); // the same climb is needed going left or right
-      if (rise > jump) tooHigh.push(`cols ${c}-${c + 1}: ${rise}px (jump ${Math.round(jump)}px)`);
+      // A lower route (tunnel) is fine if a bounce pad down there, near the edge, springs you back up.
+      const low = Math.max(top[c], top[c + 1]);
+      const edgeX = (c + 1) * t;
+      const padOut = data.bouncePads.some((p) => p.y === low && Math.abs(p.x - edgeX) <= 4 * t);
+      if (rise > jump && !padOut) tooHigh.push(`cols ${c}-${c + 1}: ${rise}px (jump ${Math.round(jump)}px)`);
     }
     expect(tooHigh).toEqual([]);
+  });
+});
+
+describe('lower routes', () => {
+  it('deepen adds rock under the shallow sections only', () => {
+    const out = deepen([['  ', '##'], ['  ', '##', '  ', '##']], 2);
+    expect(out[0]).toEqual(['  ', '##', '##', '##']);
+    expect(out[1]).toEqual(['  ', '##', '  ', '##']);
+  });
+
+  it.each(['L02', 'L04'])('%s has a secret tunnel full of diamonds, with a bounce pad out at BOTH ends', (id) => {
+    const { data } = LEVELS.find((l) => l.id === id)!;
+    const surface = (LEVEL.rows - 2) * data.tile;
+    const below = data.diamonds.filter((d) => d.y > surface);
+    expect(below.length).toBeGreaterThanOrEqual(15);
+    const pads = data.bouncePads.filter((p) => p.y > surface);
+    const left = Math.min(...below.map((d) => d.x));
+    const right = Math.max(...below.map((d) => d.x));
+    expect(pads.some((p) => p.x <= left)).toBe(true);
+    expect(pads.some((p) => p.x >= right)).toBe(true);
   });
 });

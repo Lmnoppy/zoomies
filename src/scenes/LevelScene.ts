@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, THEMES, VIEW, WORLD, type HeroId } from '../config/tuning';
+import { STORYBOARD_EXTRAS } from '../config/palette';
 import { Hero } from '../entities/Hero';
 import { HeroPicture } from '../entities/HeroPicture';
 import { LEVELS, type LevelDef } from '../levels';
@@ -47,6 +48,14 @@ export class LevelScene extends Phaser.Scene {
   /** Seconds since the level started (counts UP; only ever adds bonus points). */
   private elapsed = 0;
   private hudClock!: Phaser.GameObjects.Text;
+  /**
+   * Up/down camera offset: on the ground the view sits exactly as in a level with no tunnels; it only
+   * glides down when the hero drops into a lower route (levels taller than the screen).
+   */
+  private get followY(): number {
+    return (LEVEL.rows - 2) * this.level.tile - VIEW.height / 2;
+  }
+
   /** Current camera look-ahead in px; glides towards facing × CAMERA.lookAhead. */
   private lookAhead = 0;
   private startHero: HeroId = 'logan';
@@ -99,6 +108,11 @@ export class LevelScene extends Phaser.Scene {
     const lv = this.level;
     this.physics.world.setBounds(0, 0, lv.width, lv.height);
     buildBackdrop(this, lv.width, this.def.theme);
+    // Lower routes: the rock under the ground is a dark cave, so a tunnel reads as a tunnel.
+    const surface = (LEVEL.rows - 2) * lv.tile;
+    if (lv.height > surface + 2 * lv.tile) {
+      this.add.rectangle(0, surface + lv.tile, lv.width, lv.height - surface, STORYBOARD_EXTRAS.caveCeiling).setOrigin(0).setDepth(-10);
+    }
     this.sfx = Sfx.for(this);
     // The jig, a touch slower in the calmer, darker worlds.
     Music.for(this).play('level', this.def.theme === 'caves' || this.def.theme === 'volcano' ? 1.12 : 1);
@@ -147,8 +161,8 @@ export class LevelScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, lv.width, lv.height);
     cam.setRoundPixels(true);
-    cam.startFollow(this.hero, true, CAMERA.followLerp, CAMERA.followLerp);
-    cam.setFollowOffset(-this.lookAhead, 0);
+    cam.startFollow(this.hero, true, CAMERA.followLerp, CAMERA.followLerpY);
+    cam.setFollowOffset(-this.lookAhead, this.followY);
 
     // addKey captures the key, so Space won't scroll the page and Tab won't move browser focus (G8).
     const kb = this.input.keyboard!;
@@ -493,7 +507,7 @@ export class LevelScene extends Phaser.Scene {
     const target = CAMERA.lookAhead * facing;
     const maxStep = ((2 * CAMERA.lookAhead) / CAMERA.lookAheadTurnTime) * dt;
     this.lookAhead += Phaser.Math.Clamp(target - this.lookAhead, -maxStep, maxStep);
-    this.cameras.main.setFollowOffset(-this.lookAhead, 0);
+    this.cameras.main.setFollowOffset(-this.lookAhead, this.followY);
   }
 
   private updateTrail(dt: number, dashing: boolean): void {

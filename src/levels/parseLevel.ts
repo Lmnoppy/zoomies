@@ -87,6 +87,18 @@ function patrolRange(map: string[], row: number, col: number, maxTiles: number):
   return [left, right];
 }
 
+/**
+ * Lower routes: adds `extra` rows of solid rock under every section that doesn't already have them,
+ * so a level can have tunnels below the ground. A section drawn with its own tunnel (already
+ * `extra` rows deeper than the others) is left as it is.
+ */
+export function deepen(sections: string[][], extra: number): string[][] {
+  const deepest = Math.max(...sections.map((s) => s.length));
+  return sections.map((sec) =>
+    sec.length === deepest ? sec : [...sec, ...Array.from({ length: extra }, () => '#'.repeat(sec[0].length))],
+  );
+}
+
 /** Joins sections side by side, padding each at the top with sky to `rows` rows. */
 export function joinSections(sections: string[][], rows: number): string[] {
   const out: string[] = Array.from({ length: rows }, () => '');

@@ -72,6 +72,8 @@ export const CAMERA = {
   lookAhead: 140,
   /** Seconds to glide the look-ahead across when the hero turns round (no sudden whip pans). */
   lookAheadTurnTime: 0.9,
+  /** Up/down follow is gentler, so dipping into a secret tunnel is a slow glide, never a lurch. */
+  followLerpY: 0.08,
   /** Zoom stays at 1: zooming scales the whole picture and softens every edge. */
 } as const;
 
