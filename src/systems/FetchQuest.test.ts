@@ -31,4 +31,11 @@ describe('FetchQuest', () => {
     q.collect(2);
     expect(q.nearestMissing(0)).toBe(-1);
   });
+
+  it('a picked-up thing is no longer shown in the level (it goes to the corner)', () => {
+    const q = new FetchQuest(spots);
+    expect(spots.map((_, i) => q.isShown(i))).toEqual([true, true, true]);
+    q.collect(1);
+    expect(spots.map((_, i) => q.isShown(i))).toEqual([true, false, true]);
+  });
 });

@@ -23,6 +23,14 @@ export class FetchQuest {
     return this.found.has(i);
   }
 
+  /**
+   * Should item `i` still be drawn in the level? Only while it's missing: once picked up it is
+   * gone from the world (it shows in the corner slots instead).
+   */
+  isShown(i: number): boolean {
+    return i >= 0 && i < this.positions.length && !this.found.has(i);
+  }
+
   /** Mark lantern `i` found. Returns true only the first time (so effects play once). */
   collect(i: number): boolean {
     if (i < 0 || i >= this.positions.length || this.found.has(i)) return false;

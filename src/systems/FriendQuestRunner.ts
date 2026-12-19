@@ -219,10 +219,19 @@ export class FriendQuestRunner {
     this.scene.tweens.killTweensOf(view);
     view.setAngle(0);
     setItemFound(view, true);
-    view.setScale(1.8);
-    this.scene.tweens.add({ targets: view, scale: 1.3, duration: 350, ease: 'Back.Out' });
-    this.scene.tweens.add({ targets: glow, x: view.x, fillAlpha: 0.35, duration: 500 });
-    this.scene.tweens.add({ targets: glow, scale: 1.15, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    // Picked up: it pops, floats up and vanishes (it lives in the corner slot now). A soft glow
+    // flashes where it was. (FetchQuest.isShown says it's no longer in the level.)
+    this.scene.tweens.add({
+      targets: view,
+      scale: 1.9,
+      y: view.y - 50,
+      alpha: 0,
+      duration: 400,
+      ease: 'Cubic.Out',
+      onComplete: () => view.setVisible(this.quest.isShown(i)),
+    });
+    glow.setPosition(view.x, view.y);
+    this.scene.tweens.add({ targets: glow, fillAlpha: 0.4, scale: 1.3, duration: 250, yoyo: true });
 
     const slot = this.slots[i];
     setItemFound(slot, true);

@@ -51,3 +51,7 @@ scene), `game-feel` (egg roll and wobble, puff squash, bubble pops).
 ## Change (2026-12-19): no fire
 The developer asked to leave fire out for now. Ember's sneezes are now soapy bubbles (one low, one
 higher) that float towards you; touching one pops it with a little boing upwards. Nothing is lost.
+
+## Fix (2026-12-19): picked-up things vanish
+Tools, eggs, lanterns and drinks now pop, float up and disappear when picked up (they show in the
+corner slots instead). Tested in `FetchQuest.isShown`; checked in levels 2–5. Sneeze bubbles made bigger.

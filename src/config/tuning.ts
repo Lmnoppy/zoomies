@@ -226,5 +226,5 @@ export const EMBER = {
   wakeDistance: 900,
   puffSpeed: 130,
   puffRange: 700,
-  puffSize: 34,
+  puffSize: 48,
 } as const;
