@@ -1,0 +1,124 @@
+import Phaser from 'phaser';
+import { AUDIO } from '../config/tuning';
+
+/**
+ * Tiny sound-effect synth on Web Audio. Every sound is a few lines of "recipe" instead of an audio
+ * file, so there is nothing to download, load or credit (A1, A2). Real recorded sounds can replace
+ * these later in the Audio play without changing callers.
+ *
+ * Java analogy: one shared instance per Game (like a singleton service), fetched with `Sfx.for(scene)`.
+ */
+export class Sfx {
+  private static readonly instances = new WeakMap<Phaser.Game, Sfx>();
+  private readonly ctx?: AudioContext;
+  private readonly master?: GainNode;
+  private noise?: AudioBuffer;
+
+  static for(scene: Phaser.Scene): Sfx {
+    let sfx = Sfx.instances.get(scene.game);
+    if (!sfx) {
+      sfx = new Sfx(scene.sound);
+      Sfx.instances.set(scene.game, sfx);
+    }
+    return sfx;
+  }
+
+  private constructor(sound: Phaser.Sound.BaseSoundManager) {
+    if (!(sound instanceof Phaser.Sound.WebAudioSoundManager)) return; // no Web Audio: stay silent
+    this.ctx = sound.context;
+    this.master = this.ctx.createGain();
+    this.master.gain.value = AUDIO.sfxVolume;
+    this.master.connect(this.ctx.destination);
+  }
+
+  jump(): void {
+    this.tone({ type: 'sine', from: 320, to: 640, dur: 0.18, peak: 0.8 });
+  }
+
+  land(): void {
+    this.tone({ type: 'sine', from: 150, to: 80, dur: 0.12, peak: 0.6 });
+  }
+
+  dash(): void {
+    this.whoosh(0.35);
+  }
+
+  swap(): void {
+    this.tone({ type: 'triangle', from: 660, dur: 0.08, peak: 0.6 });
+    this.tone({ type: 'triangle', from: 880, dur: 0.12, peak: 0.6, delay: 0.07 });
+  }
+
+  /** A short note per hero: Logan low, Islay high. */
+  select(high: boolean): void {
+    this.tone({ type: 'triangle', from: high ? 784 : 523, dur: 0.16, peak: 0.6 });
+  }
+
+  /** Happy rising jingle for starting and picking. */
+  jingle(): void {
+    [523, 659, 784, 1047].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.12, peak: 0.55, delay: i * 0.09 }));
+  }
+
+  /** Gentle falling notes when going back to the title. */
+  bye(): void {
+    [784, 659, 523].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.14, peak: 0.45, delay: i * 0.1 }));
+  }
+
+  private ready(): boolean {
+    if (!this.ctx || !this.master) return false;
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    return this.ctx.state !== 'closed';
+  }
+
+  private tone(o: { type: OscillatorType; from: number; to?: number; dur: number; peak: number; delay?: number }): void {
+    if (!this.ready()) return;
+    const ctx = this.ctx!;
+    const t0 = ctx.currentTime + (o.delay ?? 0);
+    const osc = ctx.createOscillator();
+    osc.type = o.type;
+    osc.frequency.setValueAtTime(o.from, t0);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t0 + o.dur);
+    const env = this.envelope(t0, o.dur, o.peak);
+    osc.connect(env);
+    osc.start(t0);
+    osc.stop(t0 + o.dur + 0.05);
+  }
+
+  private whoosh(dur: number): void {
+    if (!this.ready()) return;
+    const ctx = this.ctx!;
+    const t0 = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer();
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = 1.2;
+    filter.frequency.setValueAtTime(400, t0);
+    filter.frequency.exponentialRampToValueAtTime(1800, t0 + dur);
+    src.connect(filter);
+    filter.connect(this.envelope(t0, dur, 0.9));
+    src.start(t0);
+    src.stop(t0 + dur + 0.05);
+  }
+
+  /** Fade in quickly (no click), fade out smoothly; everything is capped at AUDIO.notePeak (G7). */
+  private envelope(t0: number, dur: number, peak: number): GainNode {
+    const ctx = this.ctx!;
+    const g = ctx.createGain();
+    const top = AUDIO.notePeak * peak;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(top, t0 + AUDIO.attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    g.connect(this.master!);
+    return g;
+  }
+
+  private noiseBuffer(): AudioBuffer {
+    if (!this.noise) {
+      const ctx = this.ctx!;
+      this.noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
+      const data = this.noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    return this.noise;
+  }
+}

@@ -1,8 +1,11 @@
 import Phaser from 'phaser';
-import { CAMERA, FX, HERO, HEROES, VIEW, WORLD, type HeroId } from '../config/tuning';
+import { CAMERA, FX, HERO, HEROES, JUICE, WORLD, type HeroId } from '../config/tuning';
 import { Hero } from '../entities/Hero';
 import { MEADOW_PLATFORMS, MEADOW_START } from '../levels/meadow';
+import { buildBackdrop } from '../systems/Backdrop';
+import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
+import { Sfx } from '../systems/Sfx';
 
 type Keys = Record<
   'left' | 'right' | 'a' | 'd' | 'up' | 'w' | 'space' | 'shift' | 'tab' | 'one' | 'two',
@@ -22,13 +25,21 @@ export class LevelScene extends Phaser.Scene {
   private hudFace!: Phaser.GameObjects.Rectangle;
   /** Current camera look-ahead in px; glides towards facing × CAMERA.lookAhead. */
   private lookAhead = 0;
+  private startHero: HeroId = 'logan';
+  private dust: Phaser.GameObjects.Image[] = [];
+  private escHold!: EscHold;
+  private sfx!: Sfx;
+  private leaving = false;
 
   constructor() {
     super('level');
   }
 
-  init(): void {
+  init(data: { hero?: HeroId } = {}): void {
     // Scenes are reused on restart, so reset run state here, not in the constructor.
+    this.startHero = data.hero ?? 'logan';
+    this.dust = [];
+    this.leaving = false;
     this.trail = [];
     this.trailTimer = 0;
     this.lookAhead = CAMERA.lookAhead;
@@ -36,16 +47,20 @@ export class LevelScene extends Phaser.Scene {
 
   create(): void {
     this.physics.world.setBounds(0, 0, WORLD.width, WORLD.height);
-    this.buildBackground();
+    buildBackdrop(this);
+    this.sfx = Sfx.for(this);
+    this.cameras.main.fadeIn(350, 205, 239, 253);
 
     const solids = this.buildGround();
 
-    this.hero = new Hero(this, MEADOW_START.x, MEADOW_START.y, 'logan');
+    this.hero = new Hero(this, MEADOW_START.x, MEADOW_START.y, this.startHero);
     this.motor = new HeroMotor(HERO);
     this.physics.add.collider(this.hero, solids);
 
     this.buildTrailPool();
+    this.buildDustPool();
     this.buildHud();
+    this.escHold = new EscHold(this, () => this.backToTitle());
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, WORLD.width, WORLD.height);
@@ -70,6 +85,7 @@ export class LevelScene extends Phaser.Scene {
   update(_time: number, deltaMs: number): void {
     // Clamp dt so a hiccup (tab switch) can't make timers jump wildly.
     const dt = Math.min(deltaMs / 1000, 1 / 20);
+    this.escHold.update(dt);
     const k = this.keys;
     const JD = Phaser.Input.Keyboard.JustDown;
 
@@ -93,6 +109,17 @@ export class LevelScene extends Phaser.Scene {
     body.setGravityY(out.extraGravity);
     this.hero.face(out.facing);
     this.updateLookAhead(out.facing, dt);
+
+    if (out.jumped) {
+      this.sfx.jump();
+      this.squash(JUICE.jumpStretch.x, JUICE.jumpStretch.y);
+    }
+    if (out.landed) {
+      this.sfx.land();
+      this.squash(JUICE.landSquash.x, JUICE.landSquash.y);
+      this.puffDust();
+    }
+    if (out.dashStarted) this.sfx.dash();
     this.updateTrail(dt, out.dashing);
   }
 
@@ -105,9 +132,49 @@ export class LevelScene extends Phaser.Scene {
 
     this.hero.setHero(next);
     this.hudFace.setFillStyle(HEROES[next].body);
-    this.tweens.killTweensOf(this.hero);
-    this.hero.setScale(FX.swapPopScale);
-    this.tweens.add({ targets: this.hero, scale: 1, duration: 200, ease: 'Back.Out' });
+    this.sfx.swap();
+    this.squash(FX.swapPopScale, FX.swapPopScale);
+  }
+
+  /** Squash/stretch the hero's picture (never the body), then spring back to rest (game-feel skill). */
+  private squash(sx: number, sy: number): void {
+    const pic = this.hero.picture;
+    this.tweens.killTweensOf(pic);
+    pic.setScale(sx * Math.sign(pic.scaleX || 1), sy);
+    this.tweens.add({ targets: pic, scaleX: 1, scaleY: 1, duration: JUICE.squashTime * 1000, ease: 'Back.Out' });
+  }
+
+  private puffDust(): void {
+    const feetY = this.hero.y + HERO.height / 2 - 4;
+    for (let i = 0; i < JUICE.dustPuffs; i++) {
+      const puff = this.dust.find((d) => !d.visible);
+      if (!puff) return;
+      const dir = i - (JUICE.dustPuffs - 1) / 2;
+      puff.setPosition(this.hero.x + dir * 14, feetY).setScale(0.8).setAlpha(0.7).setVisible(true);
+      this.tweens.add({
+        targets: puff,
+        x: puff.x + dir * 26,
+        y: feetY - 10,
+        scale: 1.6,
+        alpha: 0,
+        duration: JUICE.dustTime * 1000,
+        ease: 'Sine.Out',
+        onComplete: () => puff.setVisible(false),
+      });
+    }
+  }
+
+  private buildDustPool(): void {
+    for (let i = 0; i < JUICE.dustPoolSize; i++) {
+      this.dust.push(this.add.image(0, 0, 'puff').setTint(0xf1f5e1).setVisible(false).setDepth(11));
+    }
+  }
+
+  private backToTitle(): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.sfx.bye();
+    this.scene.start('title');
   }
 
   /** Slide the camera's look-ahead smoothly when the hero turns, instead of whipping across. */
@@ -158,33 +225,6 @@ export class LevelScene extends Phaser.Scene {
     add(0, WORLD.height - WORLD.groundHeight, WORLD.width, WORLD.groundHeight, 0x80b918);
     for (const p of MEADOW_PLATFORMS) add(p.x, p.y, p.w, p.h, 0xa7c957);
     return solids;
-  }
-
-  /** Bright sky, a friendly swirl far away and two hill layers that scroll slower (parallax). */
-  private buildBackground(): void {
-    const sky = this.add.graphics().setScrollFactor(0).setDepth(-100);
-    sky.fillGradientStyle(0x6ab7e8, 0x6ab7e8, 0xcdeffd, 0xcdeffd, 1);
-    sky.fillRect(0, 0, VIEW.width, VIEW.height);
-
-    // Placeholder for the black hole (B12): a soft ring, calm and not dark (G3). Shader comes in the Visuals play.
-    const bh = this.add.container(VIEW.width * 0.72, 190).setScrollFactor(0.05).setDepth(-90);
-    bh.add([
-      this.add.ellipse(0, 0, 420, 90, 0xffd6a5, 0.55),
-      this.add.circle(0, 0, 92, 0xffc6ff, 0.5),
-      this.add.circle(0, 0, 70, 0x5a4a8a, 1),
-      this.add.circle(0, 0, 70).setStrokeStyle(6, 0xfff1a8, 0.9),
-    ]);
-    this.tweens.add({ targets: bh, angle: 360, duration: 120000, repeat: -1 });
-
-    const hills = (factor: number, colour: number, baseY: number, size: number, depth: number) => {
-      const g = this.add.graphics().setScrollFactor(factor).setDepth(depth);
-      g.fillStyle(colour, 1);
-      const span = VIEW.width + WORLD.width * factor + size * 2;
-      for (let x = -size; x < span; x += size * 1.4) g.fillCircle(x, baseY, size);
-      g.fillRect(-size, baseY, span + size, VIEW.height);
-    };
-    hills(0.2, 0xb5e2c4, 560, 220, -80);
-    hills(0.45, 0x95d5a8, 620, 160, -70);
   }
 
   private buildHud(): void {

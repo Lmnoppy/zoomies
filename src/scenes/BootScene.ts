@@ -16,6 +16,10 @@ export class BootScene extends Phaser.Scene {
     g.generateTexture('puff', 16, 16);
     g.destroy();
 
-    this.scene.start('level');
+    // Capture these keys for the whole game, so the browser never scrolls, moves focus or
+    // opens anything when they're hammered (G8).
+    this.input.keyboard!.addCapture('SPACE,TAB,UP,DOWN,LEFT,RIGHT,ENTER,ESC');
+
+    this.scene.start('title');
   }
 }

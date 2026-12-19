@@ -32,6 +32,20 @@ export const HERO = {
   dashSpeed: 900,
   dashDuration: 0.6,
   dashCooldown: 0.25,
+  minAirTimeForLanding: 0.12,
+} as const;
+
+/** Hold Esc this long to go back to the title (G8). */
+export const QUIT_HOLD_SECONDS = 2;
+
+/** Squash and stretch, small tier only (game-feel skill, playbook 2b). Scale of the picture, not the body. */
+export const JUICE = {
+  jumpStretch: { x: 0.85, y: 1.15 },
+  landSquash: { x: 1.2, y: 0.82 },
+  squashTime: 0.18,
+  dustPuffs: 3,
+  dustPoolSize: 12,
+  dustTime: 0.35,
 } as const;
 
 export const CAMERA = {
@@ -64,4 +78,15 @@ export const HEROES: Record<HeroId, { name: string; body: number; trim: number; 
 export const AUDIO = {
   musicVolume: 0.5,
   sfxVolume: 0.7,
+  /** Loudest any single synth note gets before sfxVolume (keeps everything soft, G7). */
+  notePeak: 0.3,
+  /** Seconds to fade a note in, so nothing starts with a click or a bang. */
+  attack: 0.01,
+} as const;
+
+export const MENUS = {
+  /** Ignore keys this long after a menu appears, so a key still held from before can't skip it. */
+  inputGuard: 0.5,
+  /** Slow pulses only (well under 3 per second, G7). */
+  pulseTime: 0.9,
 } as const;

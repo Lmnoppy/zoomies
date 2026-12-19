@@ -12,3 +12,13 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] Switch to another app with a key held, come back: the hero isn't stuck running.
 - [ ] Smooth and sharp while running and dashing on the MacBook (120 Hz screen) in Safari and Chrome: no judder, no blur, no whip pan when turning round.
 - [ ] Watch the child: did they work out run and jump without help? What made them smile?
+
+## M1: title, pick your hero, sounds, hold Esc
+- [ ] Title: the heroes zip in; pressing any key (not Esc) goes to Pick with a happy jingle.
+- [ ] Pick: ←/→ moves the yellow frame with a chime (low for Logan, high for Islay); Space or Enter picks; 1/2 pick straight away.
+- [ ] Level starts as the hero you picked.
+- [ ] Sounds: jump *boing*, landing *thump* with dust puffs, dash *whoosh*, swap *pop*. Nothing too loud or sudden.
+- [ ] Hero stretches on jump and squashes on landing, and never sinks into the floor.
+- [ ] Hold Esc: a ring fills round a little house; at 2 s you go back to the title. Tapping Esc does nothing.
+- [ ] Mash every key on every screen: nothing breaks, you only ever move forward through the screens.
+- [ ] Did the child understand the title and pick screens without any help?

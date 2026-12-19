@@ -17,6 +17,8 @@ export interface MotorTuning {
   dashSpeed: number;
   dashDuration: number;
   dashCooldown: number;
+  /** Air time needed before touching down counts as a landing (ignores tiny bumps). */
+  minAirTimeForLanding: number;
 }
 
 export interface MotorInput {
@@ -49,6 +51,8 @@ export interface MotorOutput {
   dashStarted: boolean;
   /** True on the frame a jump fires, for effects. */
   jumped: boolean;
+  /** True on the frame the hero touches down after being in the air a little while, for effects. */
+  landed: boolean;
 }
 
 export class HeroMotor {
@@ -58,6 +62,7 @@ export class HeroMotor {
   private dashTime = 0;
   private dashCooldown = 0;
   private facing: 1 | -1 = 1;
+  private airTime = 0;
 
   constructor(private readonly t: MotorTuning) {}
 
@@ -99,6 +104,14 @@ export class HeroMotor {
       this.jumpLock = this.t.jumpLockTime;
     }
 
+    let landed = false;
+    if (sense.onFloor && !jumped) {
+      landed = this.airTime >= this.t.minAirTimeForLanding;
+      this.airTime = 0;
+    } else {
+      this.airTime += dt;
+    }
+
     const dashing = this.dashTime > 0;
     const vx = dashing ? this.facing * this.t.dashSpeed : dir * this.t.runSpeed;
 
@@ -111,6 +124,6 @@ export class HeroMotor {
     else if (airborne) state = vy < 0 ? 'jump' : 'fall';
     else state = dir !== 0 ? 'run' : 'idle';
 
-    return { vx, jumpVy, extraGravity, state, facing: this.facing, dashing, dashStarted, jumped };
+    return { vx, jumpVy, extraGravity, state, facing: this.facing, dashing, dashStarted, jumped, landed };
   }
 }

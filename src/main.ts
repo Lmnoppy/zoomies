@@ -2,6 +2,12 @@ import Phaser from 'phaser';
 import { VIEW, WORLD } from './config/tuning';
 import { BootScene } from './scenes/BootScene';
 import { LevelScene } from './scenes/LevelScene';
+import { PickScene } from './scenes/PickScene';
+import { TitleScene } from './scenes/TitleScene';
+
+// Dev-only: `?timerloop` drives the loop with timers instead of screen refreshes, so automated
+// checks can run the game in a hidden browser tab.
+const timerLoop = import.meta.env.DEV && new URLSearchParams(location.search).has('timerloop');
 
 // One Game owns the renderer, the loop and the scenes (like a Java app's main + an event loop).
 const game = new Phaser.Game({
@@ -15,7 +21,7 @@ const game = new Phaser.Game({
   roundPixels: true,
   // A frame longer than 1/30 s (a hiccup) is replaced by the recent average, so a big jump in
   // time can't push the hero through a floor now that physics follows the real frame time.
-  fps: { min: 30 },
+  fps: { min: 30, forceSetTimeOut: timerLoop, target: 60 },
   physics: {
     default: 'arcade',
     arcade: {
@@ -27,7 +33,7 @@ const game = new Phaser.Game({
       fixedStep: false,
     },
   },
-  scene: [BootScene, LevelScene],
+  scene: [BootScene, TitleScene, PickScene, LevelScene],
 });
 
 // Handy in the browser console while developing (e.g. game.scene.dump()). Not in the build.

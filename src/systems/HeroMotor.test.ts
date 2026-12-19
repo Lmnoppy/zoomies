@@ -126,4 +126,22 @@ describe('HeroMotor', () => {
     m.step(none, air, 1 / 30);
     expect(m.step({ ...none, jumpPressed: true }, air, 1 / 30).jumped).toBe(true); // 0.1 s < coyote
   });
+
+  it('reports a landing once after real air time, not after tiny bumps', () => {
+    const m = new HeroMotor(HERO);
+    m.step(none, ground, DT);
+    m.step(none, air, DT); // one-frame bump
+    expect(m.step(none, ground, DT).landed).toBe(false);
+    frames(m, 20, none, air);
+    expect(m.step(none, ground, DT).landed).toBe(true);
+    expect(m.step(none, ground, DT).landed).toBe(false);
+  });
+
+  it('a jump frame is never a landing', () => {
+    const m = new HeroMotor(HERO);
+    frames(m, 20, none, air);
+    const out = m.step({ ...none, jumpPressed: true }, ground, DT); // buffered press lands and jumps
+    expect(out.jumped).toBe(true);
+    expect(out.landed).toBe(false);
+  });
 });
