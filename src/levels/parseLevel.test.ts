@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DIAMONDS, HERO, LEVEL, WORLD } from '../config/tuning';
 import { L01 } from './L01-meadow';
 import { joinSections, parseLevel } from './parseLevel';
 
@@ -64,5 +65,23 @@ describe('L01 Black Hole Meadow (Toddler Rules checked on the real map)', () => 
       const buried = L01.data.solids.some((s) => d.x > s.x && d.x < s.x + s.w && d.y > s.y && d.y < s.y + s.h);
       expect(buried).toBe(false);
     }
+  });
+
+  it('every diamond can be reached by BOTH heroes: a plain jump (no Star Spin) or a bounce pad', () => {
+    const jump = HERO.jumpVelocity ** 2 / (2 * WORLD.gravity);
+    const bounce = LEVEL.bounceVelocity ** 2 / (2 * WORLD.gravity);
+    const t = L01.data.tile;
+    const surfaces = [...L01.data.solids, ...L01.data.oneWays];
+    const unreachable = L01.data.diamonds.filter((d) => {
+      const gemBottom = d.y + DIAMONDS.size / 2;
+      return !surfaces.some((s) => {
+        // Standing on this surface within a couple of tiles of the diamond, can the hero's head reach it?
+        if (d.x < s.x - 2 * t || d.x > s.x + s.w + 2 * t || s.y < d.y) return false;
+        const nearPad = L01.data.bouncePads.some((p) => p.y === s.y && Math.abs(p.x - d.x) <= 8 * t);
+        const headAtPeak = s.y - HERO.height - (nearPad ? bounce : jump);
+        return headAtPeak <= gemBottom;
+      });
+    });
+    expect(unreachable).toEqual([]);
   });
 });

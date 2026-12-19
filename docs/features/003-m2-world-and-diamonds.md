@@ -64,3 +64,9 @@ walls smashed; Islay (spinning) finished with 41/144, walls left standing. Bounc
 high shelf (feet at y 320). One-way platform: jumped up through and landed on top. Idle arrow shows after
 10 s and hides on any key. Bug found and fixed: the fall-speed cap also capped upward speed, so bounce pads
 couldn't reach the shelf; now only falling is capped.
+
+## Fix (2026-12-19, grown-up playtest)
+Logan couldn't reach the top 3 diamonds of the arc over the first crystal wall (they needed Islay's
+Star Spin). Not intended. The arc is now one row lower, and a new test checks that **every diamond can be
+reached by both heroes** with a plain jump or a bounce pad, so a toddler playing either hero never meets a
+diamond they can't get.

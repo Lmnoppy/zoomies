@@ -109,10 +109,10 @@ Each section is 30 tiles (1200 px) wide; the map is 300 × 18 tiles (12000 × 72
                               
                               
                               
+                              
            * * *              
           *     *             
          *       *            
-                              
                               
                               
    * *      C      * * * * *  
