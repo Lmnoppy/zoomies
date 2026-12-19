@@ -85,6 +85,7 @@ export class LevelScene extends Phaser.Scene {
 
     this.hero = new Hero(this, lv.start.x, lv.start.y - HERO.height / 2, this.startHero);
     this.motor = new HeroMotor(HERO, HEROES[this.startHero].special);
+    this.registry.set('lastHero', this.startHero);
     this.physics.add.collider(this.hero, solids);
     this.buildOneWays();
     this.buildCrystals();
@@ -191,6 +192,7 @@ export class LevelScene extends Phaser.Scene {
     if (!next || next === this.hero.heroId) return;
 
     this.hero.setHero(next);
+    this.registry.set('lastHero', next);
     this.motor.setSpecial(HEROES[next].special);
     this.hudFace.setFillStyle(HEROES[next].body);
     this.sfx.swap();

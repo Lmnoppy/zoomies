@@ -9,7 +9,9 @@ AI generated game for toddlers: Logan and Islay zoom across a planet by a giant 
 
 **Testing shortcut (grown-ups, `npm run dev` only):** add `?level=2` to the address to jump straight into a
 level, and `&hero=islay` to play as Islay, e.g. http://localhost:5173/?level=2&hero=islay. Without it the game
-starts at the title as normal.
+starts at the title as normal. With the shortcut, finishing the level replays that same level.
+
+Normal flow: Meadow → party → Crystal Caves → party → title. The hero picker remembers the hero you played last.
 
 Other commands: `npm test`, `npm run typecheck`, `npm run build` (makes `dist/`; `npm run preview` serves it).
 

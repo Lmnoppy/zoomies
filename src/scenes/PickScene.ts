@@ -22,7 +22,8 @@ export class PickScene extends Phaser.Scene {
   }
 
   init(): void {
-    this.index = 0;
+    // Start on the hero played last time, so coming back round from the title keeps your choice.
+    this.index = Math.max(0, ORDER.indexOf(this.registry.get('lastHero') as HeroId));
     this.cards = [];
     this.ready = false;
     this.picked = false;
@@ -47,7 +48,7 @@ export class PickScene extends Phaser.Scene {
     });
     this.frame = this.add.rectangle(0, 0, 370, 470).setStrokeStyle(12, 0xffd166).setDepth(5);
     this.tweens.add({ targets: this.frame, alpha: 0.6, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    this.highlight(0, false);
+    this.highlight(this.index, false);
 
     const K = Phaser.Input.Keyboard.KeyCodes;
     this.keys = this.input.keyboard!.addKeys({

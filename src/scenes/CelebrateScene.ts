@@ -110,18 +110,25 @@ export class CelebrateScene extends Phaser.Scene {
     if (e.code !== 'Escape') this.goNext();
   }
 
-  /** Straight on to the next level, or back to the title after the last one. */
+  /**
+   * Straight on to the next level, or back to the title after the last one (the Pick screen then
+   * remembers your hero). With the grown-up `?level=` shortcut, replay the same level instead, so
+   * testing one level stays on that level.
+   */
   private goNext(): void {
-    this.go(this.result.level + 1 < LEVELS.length ? 'level' : 'title');
+    const devLevel = this.registry.get('devLevel') as number | undefined;
+    if (devLevel !== undefined) this.go('level', devLevel);
+    else if (this.result.level + 1 < LEVELS.length) this.go('level', this.result.level + 1);
+    else this.go('title');
   }
 
-  private go(scene: 'level' | 'title'): void {
+  private go(scene: 'level' | 'title', level = 0): void {
     if (this.leaving) return;
     this.leaving = true;
     Sfx.for(this).jingle();
     this.cameras.main.fadeOut(350, 205, 239, 253);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () =>
-      this.scene.start(scene, { hero: this.result.hero, level: this.result.level + 1 }),
+      this.scene.start(scene, { hero: this.result.hero, level }),
     );
   }
 }

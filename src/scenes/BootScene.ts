@@ -51,7 +51,11 @@ export class BootScene extends Phaser.Scene {
 
     // Grown-up testing shortcut (dev server only): ?level=2&hero=islay skips the title and pick screens.
     const dev = import.meta.env.DEV ? parseDevStart(window.location.search, LEVELS.length) : undefined;
-    if (dev) this.scene.start('level', dev);
+    if (dev) {
+      this.registry.set('devLevel', dev.level);
+      this.registry.set('lastHero', dev.hero);
+      this.scene.start('level', dev);
+    }
     else this.scene.start('title');
   }
 }
