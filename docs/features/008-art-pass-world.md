@@ -1,0 +1,27 @@
+# 008: Art pass 1, the planet and the worlds
+
+**Status:** Built, waiting for playtest. All art is drawn in code (no image files, nothing to credit, A1).
+
+## What changed
+- **The black hole (B12):** An Cuairteag Mhòr now looks like the Interstellar one, kept soft and calm:
+  a halo of light, the glowing disk bent into a ring round the hole, a thin bright photon ring, and the
+  flat disk crossing in front. The hole is deep indigo, never pitch black (G3). It only shimmers slowly
+  (G7). Settings in `BLACK_HOLE` (tuning.ts); code in `src/systems/BlackHole.ts`. A shader can replace it later.
+- **Clouds:** a new slow parallax layer of soft clouds (B13), behind the black hole.
+- **Ground per world:** a rounded top layer with a wavy edge and speckled soil, plus little details:
+  grass (Meadow), flowers (Dougie's Hill), crystal sprouts (Caves), pebbles (Workshop, Volcano).
+- **Crystal walls:** a cluster of shiny faceted crystals instead of a plain box (same size to bump into).
+- **Platforms:** rounded wooden planks with nails (crystal slabs in the caves). Bridges stay rope planks.
+- **Bounce pads:** big pink spotty mushrooms.
+- **Wisp:** a soft glow that breathes slowly.
+
+## Not in yet
+A real shader black hole; texture atlases; animation polish; music (next phase).
+
+## Skills used
+`phaser-core` (Graphics, containers, scroll factors for parallax), `game-feel` (slow, calm shimmer).
+
+## Toddler Check
+- G3: bright and soft everywhere; the black hole is indigo with a warm glow, not dark or scary.
+- G7: nothing flashes; the shimmer is a 3 s fade and the glow breathes over 4 s.
+- Collision boxes are unchanged, so every test and jump stays the same.

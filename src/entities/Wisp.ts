@@ -30,7 +30,10 @@ export class Wisp extends Phaser.GameObjects.Container {
       scene.add.rectangle(8, 0, 5, 14, 0x2f6fde, 0.9),
       scene.add.circle(0, -10, 6, 0xd62828).setStrokeStyle(2, ink),
     ]);
-    this.core = scene.add.container(0, 0, [g, ...eyes, bonnet]);
+    // A soft glow around Wisp (Wisp is a glowing ghost), breathing slowly.
+    const glow = scene.add.circle(0, 0, 54, 0xc9f2ff, 0.3);
+    scene.tweens.add({ targets: glow, scale: 1.15, alpha: 0.18, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    this.core = scene.add.container(0, 0, [glow, g, ...eyes, bonnet]);
     this.add(this.core);
     scene.add.existing(this);
     scene.tweens.add({ targets: this.core, y: -8, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });

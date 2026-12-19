@@ -598,10 +598,14 @@ export class LevelScene extends Phaser.Scene {
   /** Bounce pads: touch one and BOING, up you go. Only while not already flying upwards (no double boing). */
   private buildBouncePads(): void {
     const pads = this.level.bouncePads.map((p) => {
-      const pad = this.add.container(p.x, p.y, [
-        this.add.rectangle(0, -6, 64, 12, 0x6d597a),
-        this.add.ellipse(0, -16, 72, 22, 0xff70a6).setStrokeStyle(4, 0xffffff),
-      ]);
+      // A big bouncy spotty mushroom.
+      const g = this.add.graphics();
+      g.fillStyle(0xfff3e0, 1).fillRoundedRect(-12, -16, 24, 16, 6);
+      g.lineStyle(3, 0x6d597a, 1).strokeRoundedRect(-12, -16, 24, 16, 6);
+      g.fillStyle(0xff70a6, 1).fillEllipse(0, -18, 76, 26);
+      g.lineStyle(3, 0x6d597a, 1).strokeEllipse(0, -18, 76, 26);
+      g.fillStyle(0xffffff, 1).fillCircle(-20, -21, 5).fillCircle(4, -25, 6).fillCircle(22, -18, 4);
+      const pad = this.add.container(p.x, p.y, [g]);
       pad.setSize(64, 24);
       this.physics.add.existing(pad, true);
       (pad.body as Phaser.Physics.Arcade.StaticBody).setSize(64, 24).setOffset(-32, -24);
