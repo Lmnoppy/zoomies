@@ -46,3 +46,15 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] Touching Wisp's door too early: Wisp shows the bubble with the missing lanterns and the arrow points to one.
 - [ ] With all 5, the door swings open; touching it starts the party with Wisp dancing. Then back to the title.
 - [ ] Did the child understand the bubble? Did they go back for a missed lantern when the arrow showed them?
+
+## Settings, players, map, score and treats (cards 012–018)
+- [ ] Title: tap S starts like any key; hold S opens Settings. Music and Sound switch off and on.
+- [ ] Who's playing: + makes a new player (grown-up types the name, Enter). Each kid picks their own card.
+- [ ] Hero pick shows the kid's name and each hero's abilities. The choice is remembered next time.
+- [ ] Map: ←/→ or 1–5. Finished levels show a tick, best diamonds and a %. Every diamond turns it gold.
+- [ ] The clock counts up in a level and never ends it. The party counts up the score, then goes back to the map.
+- [ ] After a first finish, the level's secret tunnel is open next time (badge on the map). Drop in, collect, bounce out both ends.
+- [ ] Every 100 diamonds: a new trail colour at the party; it shows when dashing.
+- [ ] 🏆 shows everyone's best. Settings › Players › Delete asks Y / N, and only Y deletes.
+- [ ] Mash every key on every screen: nothing breaks, no player is deleted, Settings never opens.
+- [ ] Did the kids recognise their own card? Did they go back for tunnels or diamonds to fill the %?

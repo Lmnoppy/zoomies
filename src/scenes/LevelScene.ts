@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, THEMES, VIEW, WORLD, type HeroId } from '../config/tuning';
+import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, THEMES, TREATS, VIEW, WORLD, type HeroId } from '../config/tuning';
 import { STORYBOARD_EXTRAS } from '../config/palette';
 import { Hero } from '../entities/Hero';
 import { HeroPicture } from '../entities/HeroPicture';
@@ -358,11 +358,27 @@ export class LevelScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * The dash-trail colour: the hero's own, or the player's treat (one every 100 diamonds). The rainbow
+   * treat drifts slowly round the treat colours (a smooth blend, never a flash: G7).
+   */
+  private trailColour(): number {
+    const id = currentPlayer()?.trail;
+    if (!id) return this.hero.colours.trail;
+    if (id !== 'rainbow') return TREATS.trails.find((t) => t.id === id)?.colour ?? this.hero.colours.trail;
+    const list = TREATS.trails.filter((t) => t.id !== 'rainbow').map((t) => t.colour);
+    const f = ((this.time.now / 1000 / TREATS.rainbowTime) % 1) * list.length;
+    const a = Phaser.Display.Color.IntegerToColor(list[Math.floor(f)]);
+    const b = Phaser.Display.Color.IntegerToColor(list[(Math.floor(f) + 1) % list.length]);
+    const mix = Phaser.Display.Color.Interpolate.ColorWithColor(a, b, 100, Math.round((f % 1) * 100));
+    return Phaser.Display.Color.GetColor(mix.r, mix.g, mix.b);
+  }
+
   /** A pink-gold sparkle drifting out from (x, y) in direction `angle` (radians). Uses the dust pool. */
   private sparkle(x: number, y: number, angle: number): void {
     const p = this.dust.find((d) => !d.visible);
     if (!p) return;
-    p.setPosition(x, y).setTint(this.hero.colours.trail).setScale(0.6).setAlpha(0.9).setVisible(true);
+    p.setPosition(x, y).setTint(this.trailColour()).setScale(0.6).setAlpha(0.9).setVisible(true);
     this.tweens.add({
       targets: p,
       x: x + Math.cos(angle) * 40,
@@ -524,7 +540,7 @@ export class LevelScene extends Phaser.Scene {
     if (!ghost) return;
     ghost
       .setPosition(this.hero.x, this.hero.y)
-      .setFillStyle(this.hero.colours.trail, FX.trailAlpha)
+      .setFillStyle(this.trailColour(), FX.trailAlpha)
       .setVisible(true)
       .setAlpha(1);
     this.tweens.add({

@@ -52,7 +52,7 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 
 ## Core rules
 - Baddies and power-ups greybox: feature card 006. Beat a baddie by dashing, landing on its head, or getting close with a sword (auto-swipe). A new game starts with no sword.
-- Diamonds: 100 = extra treat (a new trail colour or hat). Getting hit drops up to 10 diamonds that can be regrabbed.
+- Diamonds: every 100 (added up per player) = a treat: a new dash-trail colour, ending in rainbow (card 018). Hats later. Getting hit drops up to 10 diamonds that can be regrabbed.
 - No lives, no game over. Falling bounces you back on a trampoline cloud.
 - Level = 2–4 min, ends with the friend's celebration dance.
 

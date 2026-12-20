@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addPlayer, highScores, levelPercent, loadPlayers, MAX_PLAYERS, recordLevel, removePlayer, savePlayers, type PlayersData } from './Players';
+import { addGems, toNextTreat, treatsFor, addPlayer, highScores, levelPercent, loadPlayers, MAX_PLAYERS, recordLevel, removePlayer, savePlayers, type PlayersData } from './Players';
 
 const mem = () => {
   const m = new Map<string, string>();
@@ -60,5 +60,16 @@ describe('Players', () => {
     a.best = 5000;
     b.best = 12000;
     expect(highScores(d).map((h) => h.name)).toEqual(['Bea', 'Ann', 'Cal']);
+  });
+  it('a treat every 100 diamonds: the newest trail switches on by itself', () => {
+    const p = addPlayer({ players: [] }, 'Finn')!;
+    expect(addGems(p, 60)).toEqual([]);
+    expect(p.trail).toBeUndefined();
+    expect(toNextTreat(p.gemsEver)).toBe(40);
+    expect(addGems(p, 150)).toEqual(['mint', 'pink']);
+    expect(p.trail).toBe('pink');
+    expect(treatsFor(10000).at(-1)).toBe('rainbow');
+    expect(toNextTreat(10000)).toBe(0);
+    expect(addGems(p, -5)).toEqual([]);
   });
 });

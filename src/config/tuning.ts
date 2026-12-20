@@ -27,8 +27,25 @@ export const DIAMONDS = {
   /** Gaps shorter than this keep the ding scale climbing; a longer gap starts it again. */
   streakGap: 0.8,
   popTime: 0.3,
-  /** Diamonds for a treat later (GAME_DESIGN core rules). */
+  /** Every this many diamonds (added up over all play) a player earns a treat (GAME_DESIGN core rules). */
   treatAt: 100,
+} as const;
+
+/**
+ * Treats: new dash-trail colours, one every DIAMONDS.treatAt diamonds, in this order. Colours are from the
+ * storyboard palette (A4). 'rainbow' slowly drifts through all of them (calm, no flashing, G7).
+ */
+export const TREATS = {
+  trails: [
+    { id: 'mint', colour: 0x8fe388 },
+    { id: 'pink', colour: 0xff8ac0 },
+    { id: 'gold', colour: 0xffd34d },
+    { id: 'purple', colour: 0xc58cff },
+    { id: 'ice', colour: 0x7ef0ff },
+    { id: 'rainbow', colour: 0xffffff },
+  ],
+  /** Seconds for the rainbow trail to drift once through every colour. */
+  rainbowTime: 6,
 } as const;
 
 /** Hero movement. Forgiving end of every range (playbook 2b, platformer overrides). */

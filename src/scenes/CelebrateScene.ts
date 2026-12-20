@@ -8,7 +8,8 @@ import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 import { clock, tally } from '../systems/Score';
-import { currentPlayer, recordLevel, updatePlayers } from '../systems/Players';
+import { addGems, currentPlayer, recordLevel, toNextTreat, updatePlayers } from '../systems/Players';
+import { DIAMONDS, TREATS } from '../config/tuning';
 import { storyImage } from '../entities/storyArt';
 
 interface CelebrateData {
@@ -130,10 +131,12 @@ export class CelebrateScene extends Phaser.Scene {
     this.registry.set('score', score);
     // Save this player's bests (and open the level's secret tunnel the first time it's finished).
     const player = currentPlayer();
+    let fresh: string[] = [];
     if (player) {
       updatePlayers(() => {
         recordLevel(player, LEVELS[r.level].id, { gems: r.diamonds, score: t.total, seconds: r.seconds });
         player.best = Math.max(player.best, score);
+        fresh = addGems(player, r.diamonds);
       });
     }
 
@@ -165,6 +168,45 @@ export class CelebrateScene extends Phaser.Scene {
     const total = this.add.text(x + 360, ty + 8, String(before), { ...style, fontSize: '44px', color: '#ffd34d' }).setOrigin(1, 0.5);
     this.add.text(x - 6, ty + 8, '★', { ...style, fontSize: '40px', color: '#ffd34d' }).setOrigin(0, 0.5);
     this.time.delayedCall(1200 + rows.length * 500, () => this.countUp(total, score, 0, sfx, before));
+    if (player) this.showTreat(fresh, player.gemsEver, 1200 + rows.length * 500 + 1000);
+  }
+
+  /**
+   * Under the score: a little bar filling towards the next treat (a new trail colour every 100 diamonds).
+   * If one was just earned, a big star in the new colour pops up with a "woo" and a swirl of its trail.
+   */
+  private showTreat(fresh: string[], gemsEver: number, delay: number): void {
+    const x = 70;
+    const y = 640;
+    const left = toNextTreat(gemsEver);
+    const g = this.add.graphics();
+    g.fillStyle(0x0a0828, 0.72).fillRoundedRect(x - 30, y - 30, 420, 60, 30).lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(x - 30, y - 30, 420, 60, 30);
+    this.add.image(x + 10, y, 'diamond').setScale(1.1);
+    g.fillStyle(0xffffff, 0.15).fillRoundedRect(x + 40, y - 8, 230, 16, 8);
+    const done = left === 0 ? 1 : 1 - left / DIAMONDS.treatAt;
+    g.fillStyle(0xffd34d, 1).fillRoundedRect(x + 40, y - 8, Math.max(16, 230 * done), 16, 8);
+    this.add.text(x + 360, y, left === 0 ? '★' : `${left}`, { fontFamily: FONT, fontSize: '26px', color: '#ffffff' }).setOrigin(1, 0.5);
+    const star = this.add.star(x + 296, y - 2, 5, 9, 20, 0xffd34d).setStrokeStyle(2, 0xffffff);
+    if (left === 0) star.setVisible(false);
+    if (!fresh.length) return;
+
+    const id = fresh[fresh.length - 1];
+    const colour = TREATS.trails.find((t) => t.id === id)!.colour;
+    const cx = VIEW.width - 170;
+    this.time.delayedCall(delay, () => {
+      Sfx.for(this).woo();
+      const big = this.add.star(cx, 230, 5, 40, 90, id === 'rainbow' ? 0xffd34d : colour).setStrokeStyle(6, 0xffffff).setScale(0).setDepth(20);
+      this.tweens.add({ targets: big, scale: 1, angle: 360, duration: 700, ease: 'Back.Out' });
+      this.tweens.add({ targets: big, angle: 380, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.InOut', delay: 700 });
+      // A trail of puffs swirling round it in the new colour (all of them for rainbow).
+      const colours = id === 'rainbow' ? TREATS.trails.filter((t) => t.id !== 'rainbow').map((t) => t.colour) : [colour];
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const puff = this.add.image(cx + Math.cos(a) * 120, 230 + Math.sin(a) * 120, 'puff').setTint(colours[i % colours.length]).setScale(0).setDepth(19);
+        this.tweens.add({ targets: puff, scale: 1.6, duration: 400, delay: i * 60, ease: 'Back.Out' });
+      }
+      this.add.text(cx, 380, 'New trail!', { fontFamily: FONT, fontSize: '36px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 8 }).setOrigin(0.5).setDepth(20);
+    });
   }
 
   private clockIcon(): Phaser.GameObjects.Graphics {

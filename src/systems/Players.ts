@@ -1,4 +1,4 @@
-import { HEROES, type HeroId } from '../config/tuning';
+import { DIAMONDS, HEROES, TREATS, type HeroId } from '../config/tuning';
 import { NAME_MAX, cleanName } from './Settings';
 
 /**
@@ -27,6 +27,10 @@ export interface Player {
   levels: Record<string, LevelProgress>;
   /** Best whole-game score (levels in a row since picking a hero). */
   best: number;
+  /** Every diamond this player has ever picked up: a treat every DIAMONDS.treatAt. */
+  gemsEver: number;
+  /** The dash-trail treat in use (an id from TREATS.trails), or none for the hero's own colour. */
+  trail?: string;
   extras: Record<string, unknown>;
 }
 
@@ -57,6 +61,8 @@ function cleanPlayer(raw: Partial<Player>, i: number): Player | undefined {
     created: num(raw.created),
     levels,
     best: num(raw.best),
+    gemsEver: num(raw.gemsEver),
+    trail: TREATS.trails.some((t) => t.id === raw.trail) ? raw.trail : undefined,
     extras: raw.extras && typeof raw.extras === 'object' ? raw.extras : {},
   };
 }
@@ -93,6 +99,7 @@ export function addPlayer(data: PlayersData, rawName: string, now = Date.now()):
     created: now,
     levels: {},
     best: 0,
+    gemsEver: 0,
     extras: {},
   };
   data.players.push(p);
@@ -116,6 +123,29 @@ export function recordLevel(p: Player, levelId: string, r: { gems: number; score
     bestTime: Math.min(old?.bestTime ?? Infinity, Math.round(r.seconds)),
   };
   return first;
+}
+
+/** Treats (trail ids) earned with this many diamonds, oldest first. */
+export function treatsFor(gemsEver: number): string[] {
+  return TREATS.trails.slice(0, Math.floor(gemsEver / DIAMONDS.treatAt)).map((t) => t.id);
+}
+
+/**
+ * Adds a level's diamonds to the player's lifetime count. Any treat just earned is switched on straight
+ * away (the newest one wins) and returned, so the party can show it.
+ */
+export function addGems(p: Player, n: number): string[] {
+  const before = treatsFor(p.gemsEver);
+  p.gemsEver += Math.max(0, Math.floor(n));
+  const fresh = treatsFor(p.gemsEver).slice(before.length);
+  if (fresh.length) p.trail = fresh[fresh.length - 1];
+  return fresh;
+}
+
+/** Diamonds still to find for the next treat (0 when every treat is earned). */
+export function toNextTreat(gemsEver: number): number {
+  if (treatsFor(gemsEver).length >= TREATS.trails.length) return 0;
+  return DIAMONDS.treatAt - (gemsEver % DIAMONDS.treatAt);
 }
 
 /**
