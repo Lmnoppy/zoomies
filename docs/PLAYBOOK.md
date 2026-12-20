@@ -201,6 +201,9 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
   5. Clear saved data when testing a fresh start: `localStorage.removeItem('zoomies.settings.v1')` and
      `localStorage.removeItem('zoomies.players.v1')`. Keep music and sound off when checking in a browser panel.
   6. Update `docs/playtest-checklist.md`.
+  7. **Clean up:** when testing is finished, stop every dev server, browser panel or tab and test process you
+     started (an open game tab keeps playing music), and say so in the report. Leave the developer's own
+     server alone.
 - **Output:** pass/fail report with file, line and fix. **Serves:** B1, B3.
 
 ### Play 9: Toddler Check (has veto)

@@ -19,5 +19,8 @@ the playbook and its Toddler Rules win on any conflict.
 - All tuning numbers live in `src/config/tuning.ts`.
 - Testing shortcut (dev only): `http://localhost:5173/?level=2&hero=islay` jumps straight into a level.
 - Commands: `npm run dev`, `npm run typecheck`, `npm test`, `npm run build`.
+- **When testing is done, always stop everything you started:** dev servers, browser panels or tabs
+  running the game (they keep playing music), and any test processes. Then say that you stopped them.
+  Test in a browser with music and sound off, and never stop a server the developer started themselves.
 - The developer knows Java well and some Node/React but is new to game dev: explain game ideas briefly,
   with Java analogies when helpful.
