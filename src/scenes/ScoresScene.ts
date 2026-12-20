@@ -10,7 +10,7 @@ import { Sfx } from '../systems/Sfx';
 
 /**
  * Everyone's high scores on this Mac, best first: a medal for the top three, the player's hero and name,
- * their best whole-game score, the most diamonds they've found, and levels finished.
+ * their best whole-game score ★ (levels in a row since picking a hero), every point they've ever scored 💰, the most diamonds they've found, and levels finished.
  * Space/Enter or hold Esc goes back to the player picker.
  */
 export class ScoresScene extends Phaser.Scene {
@@ -46,7 +46,8 @@ export class ScoresScene extends Phaser.Scene {
       const pic = new HeroPicture(this, cx - 360, y + 26, r.hero).setScale(0.7);
       this.add.existing(pic);
       this.add.text(cx - 320, y, r.name, { ...style, color: i === 0 ? '#ffd34d' : '#ffffff' }).setOrigin(0, 0.5);
-      this.add.text(cx + 90, y, `★ ${r.best}`, { ...style, color: '#ffd34d' }).setOrigin(0, 0.5);
+      this.add.text(cx - 90, y, `★ ${r.best}`, { ...style, color: '#ffd34d' }).setOrigin(0, 0.5);
+      this.add.text(cx + 90, y, `💰 ${r.total}`, { ...style, fontSize: '26px' }).setOrigin(0, 0.5);
       this.add.image(cx + 290, y, 'diamond').setScale(1.1);
       this.add.text(cx + 312, y, String(r.gems), style).setOrigin(0, 0.5);
       this.add.text(cx + 450, y, `✓ ${r.finished}/${LEVELS.length}`, { ...style, fontSize: '26px', color: '#8fe388' }).setOrigin(1, 0.5);

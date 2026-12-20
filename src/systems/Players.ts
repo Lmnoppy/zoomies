@@ -27,6 +27,8 @@ export interface Player {
   levels: Record<string, LevelProgress>;
   /** Best whole-game score (levels in a row since picking a hero). */
   best: number;
+  /** Every point this player has ever scored, all games added up (only ever goes up). */
+  scoreEver: number;
   /** Every diamond this player has ever picked up: a treat every DIAMONDS.treatAt. */
   gemsEver: number;
   /** The dash-trail treat in use (an id from TREATS.trails), or none for the hero's own colour. */
@@ -62,6 +64,7 @@ function cleanPlayer(raw: Partial<Player>, i: number): Player | undefined {
     levels,
     best: num(raw.best),
     gemsEver: num(raw.gemsEver),
+    scoreEver: num(raw.scoreEver),
     trail: TREATS.trails.some((t) => t.id === raw.trail) ? raw.trail : undefined,
     extras: raw.extras && typeof raw.extras === 'object' ? raw.extras : {},
   };
@@ -100,6 +103,7 @@ export function addPlayer(data: PlayersData, rawName: string, now = Date.now()):
     levels: {},
     best: 0,
     gemsEver: 0,
+    scoreEver: 0,
     extras: {},
   };
   data.players.push(p);
@@ -116,6 +120,7 @@ export function removePlayer(data: PlayersData, id: string): void {
 export function recordLevel(p: Player, levelId: string, r: { gems: number; score: number; seconds: number }): boolean {
   const old = p.levels[levelId];
   const first = !old?.done;
+  p.scoreEver = (p.scoreEver ?? 0) + Math.max(0, Math.floor(r.score));
   p.levels[levelId] = {
     done: true,
     bestGems: Math.max(old?.bestGems ?? 0, r.gems),
@@ -162,6 +167,8 @@ export interface HighScore {
   name: string;
   hero: HeroId;
   best: number;
+  /** All points ever, every game added up. */
+  total: number;
   gems: number;
   finished: number;
 }
@@ -173,10 +180,21 @@ export function highScores(data: PlayersData): HighScore[] {
       name: p.name,
       hero: p.hero,
       best: p.best,
+      total: p.scoreEver ?? 0,
       gems: Object.values(p.levels).reduce((n, l) => n + l.bestGems, 0),
       finished: Object.values(p.levels).filter((l) => l.done).length,
     }))
     .sort((a, b) => b.best - a.best || b.gems - a.gems || a.name.localeCompare(b.name));
+}
+
+/** The highest score anyone on this Mac has got on one level (one go), or undefined if nobody has. */
+export function levelBest(data: PlayersData, levelId: string): { name: string; score: number } | undefined {
+  let top: { name: string; score: number } | undefined;
+  for (const p of data.players) {
+    const s = p.levels[levelId]?.bestScore ?? 0;
+    if (s > 0 && (!top || s > top.score)) top = { name: p.name, score: s };
+  }
+  return top;
 }
 
 /** The one copy the game uses, loaded once from the browser. */

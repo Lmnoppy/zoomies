@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addGems, toNextTreat, treatsFor, addPlayer, highScores, levelPercent, loadPlayers, MAX_PLAYERS, recordLevel, removePlayer, savePlayers, type PlayersData } from './Players';
+import { levelBest, addGems, toNextTreat, treatsFor, addPlayer, highScores, levelPercent, loadPlayers, MAX_PLAYERS, recordLevel, removePlayer, savePlayers, type PlayersData } from './Players';
 
 const mem = () => {
   const m = new Map<string, string>();
@@ -71,5 +71,17 @@ describe('Players', () => {
     expect(treatsFor(10000).at(-1)).toBe('rainbow');
     expect(toNextTreat(10000)).toBe(0);
     expect(addGems(p, -5)).toEqual([]);
+  });
+  it('level best is the top single go on that level across everyone; total adds every game up', () => {
+    const d: PlayersData = { players: [] };
+    const a = addPlayer(d, 'Ann')!;
+    const b = addPlayer(d, 'Bea')!;
+    expect(levelBest(d, 'L01')).toBeUndefined();
+    recordLevel(a, 'L01', { gems: 10, score: 9000, seconds: 60 });
+    recordLevel(a, 'L01', { gems: 10, score: 8000, seconds: 60 });
+    recordLevel(b, 'L01', { gems: 10, score: 12000, seconds: 60 });
+    expect(levelBest(d, 'L01')).toEqual({ name: 'Bea', score: 12000 });
+    expect(a.scoreEver).toBe(17000);
+    expect(highScores(d).find((h) => h.name === 'Ann')!.total).toBe(17000);
   });
 });

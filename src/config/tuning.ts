@@ -196,6 +196,27 @@ export const THEMES = {
  * Grabbers (Captain Grumbleguts' gang): they tiptoe to nearby diamonds and pop them in a sack.
  * Touching one in any way makes them slip on a banana and spill everything (never hurts the hero, G1).
  */
+/**
+ * Captain Grumbleguts, the Grabbers' boss (level 3): a big grumpy Grabber in a captain's hat pacing
+ * in front of his sack of nicked diamonds. Three bops (jump on him, dash, or a sword) and he gives up.
+ * He never hurts or knocks back the hero (G1): touching him from the side does nothing at all.
+ */
+export const BOSS = {
+  hits: 3,
+  /** Pacing speed (px/s), a little quicker after each bop, but always far slower than the heroes (320). */
+  speed: [60, 80, 100] as readonly number[],
+  /** Seconds he's dizzy after a bop (can't be bopped again, stands still with stars). */
+  dizzyTime: 1.4,
+  /** Diamonds that fly out of his sack per bop, and all at once when he gives up. */
+  spillPerHit: 10,
+  spillAtEnd: 30,
+  patrolTiles: 9,
+  /** Touch box (px) and art size: about 1.7 × a Grabber, still low enough to jump right over. */
+  width: 80,
+  height: 120,
+  artBox: 170,
+} as const;
+
 export const GRABBERS = {
   /** Wandering and fetching speed (px/s): slow enough that a toddler always catches up. */
   speed: 70,

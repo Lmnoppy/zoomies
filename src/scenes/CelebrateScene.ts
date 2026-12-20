@@ -8,7 +8,7 @@ import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 import { clock, tally } from '../systems/Score';
-import { addGems, currentPlayer, recordLevel, toNextTreat, updatePlayers } from '../systems/Players';
+import { addGems, currentPlayer, levelBest, players, recordLevel, toNextTreat, updatePlayers } from '../systems/Players';
 import { DIAMONDS, TREATS } from '../config/tuning';
 import { storyImage } from '../entities/storyArt';
 
@@ -130,15 +130,21 @@ export class CelebrateScene extends Phaser.Scene {
     const score = before + t.total;
     this.registry.set('score', score);
     // Save this player's bests (and open the level's secret tunnel the first time it's finished).
+    const levelId = LEVELS[r.level].id;
     const player = currentPlayer();
+    const topBefore = levelBest(players(), levelId);
+    const ownBefore = player?.levels[levelId]?.bestScore ?? 0;
     let fresh: string[] = [];
     if (player) {
       updatePlayers(() => {
-        recordLevel(player, LEVELS[r.level].id, { gems: r.diamonds, score: t.total, seconds: r.seconds });
+        recordLevel(player, levelId, { gems: r.diamonds, score: t.total, seconds: r.seconds });
         player.best = Math.max(player.best, score);
         fresh = addGems(player, r.diamonds);
       });
     }
+    const topAfter = levelBest(players(), levelId);
+    const newTop = !!player && t.total > (topBefore?.score ?? 0);
+    const newOwn = !!player && !newTop && ownBefore > 0 && t.total > ownBefore;
 
     const x = 70;
     const rows: { icon: () => Phaser.GameObjects.GameObject; label: string; points: number }[] = [
@@ -151,24 +157,49 @@ export class CelebrateScene extends Phaser.Scene {
     }
     if (t.perfect) rows.push({ icon: () => this.add.star(0, 0, 5, 10, 22, 0xffd166), label: 'all!', points: t.perfect });
 
-    const h = 70 + rows.length * 62 + 80;
-    this.add.graphics().fillStyle(0x0a0828, 0.72).fillRoundedRect(x - 30, 190, 420, h, 30).lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(x - 30, 190, 420, h, 30);
-    const style = { fontFamily: FONT, fontSize: '32px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 6 };
-    if (player) this.add.text(x + 175, 190, player.name, { ...style, fontSize: '36px', color: '#ffd34d' }).setOrigin(0.5, 1.1);
+    // Layout: bonus rows, a line, this level's score (+ "best!"), the level's high score, the game total.
+    const top = 150;
+    const step = 54;
+    const h = 40 + rows.length * step + 20 + 3 * step + 10;
+    this.add.graphics().fillStyle(0x0a0828, 0.72).fillRoundedRect(x - 30, top, 420, h, 30).lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(x - 30, top, 420, h, 30);
+    const style = { fontFamily: FONT, fontSize: '30px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 6 };
+    if (player) this.add.text(x + 175, top, player.name, { ...style, fontSize: '36px', color: '#ffd34d' }).setOrigin(0.5, 1.1);
     rows.forEach((row, i) => {
-      const y = 240 + i * 62;
+      const y = top + 40 + i * step;
       const icon = row.icon() as Phaser.GameObjects.Components.Transform & Phaser.GameObjects.GameObject;
       icon.setPosition(x + 10, y);
       this.add.text(x + 50, y, row.label, style).setOrigin(0, 0.5);
       const pts = this.add.text(x + 360, y, '0', style).setOrigin(1, 0.5);
       this.countUp(pts, row.points, 1200 + i * 500, sfx);
     });
-    const ty = 240 + rows.length * 62 + 30;
-    this.add.rectangle(x + 175, ty - 28, 360, 3, 0xffffff, 0.35);
-    const total = this.add.text(x + 360, ty + 8, String(before), { ...style, fontSize: '44px', color: '#ffd34d' }).setOrigin(1, 0.5);
-    this.add.text(x - 6, ty + 8, '★', { ...style, fontSize: '40px', color: '#ffd34d' }).setOrigin(0, 0.5);
-    this.time.delayedCall(1200 + rows.length * 500, () => this.countUp(total, score, 0, sfx, before));
-    if (player) this.showTreat(fresh, player.gemsEver, 1200 + rows.length * 500 + 1000);
+    const done = 1200 + rows.length * 500;
+    let y = top + 40 + rows.length * step;
+    this.add.rectangle(x + 175, y - step / 2 + 4, 360, 3, 0xffffff, 0.35);
+    y += 6;
+    // This level, this go.
+    this.add.text(x - 6, y, '▶', { ...style, fontSize: '26px', color: '#8fe388' }).setOrigin(0, 0.5);
+    const lvl = this.add.text(x + 360, y, '0', { ...style, color: '#8fe388' }).setOrigin(1, 0.5);
+    this.time.delayedCall(done, () => this.countUp(lvl, t.total, 0, sfx));
+    if (newTop || newOwn) {
+      const badge = this.add.text(x + 30, y, newTop ? 'Top score!' : 'Your best!', { ...style, fontSize: '24px', color: '#ffd34d' }).setOrigin(0, 0.5).setScale(0);
+      this.time.delayedCall(done + 900, () => {
+        sfx.woo();
+        this.tweens.add({ targets: badge, scale: 1, duration: 400, ease: 'Back.Out' });
+      });
+    }
+    // The level's high score (everyone on this Mac).
+    y += step;
+    this.add.text(x - 6, y, '🏆', { fontFamily: FONT, fontSize: '26px' }).setOrigin(0, 0.5);
+    if (topAfter) {
+      this.add.text(x + 30, y, topAfter.name, { ...style, fontSize: '26px' }).setOrigin(0, 0.5);
+      this.add.text(x + 360, y, String(topAfter.score), { ...style, fontSize: '26px' }).setOrigin(1, 0.5);
+    }
+    // The whole game so far (levels in a row since picking a hero).
+    y += step;
+    this.add.text(x - 6, y, '★', { ...style, fontSize: '40px', color: '#ffd34d' }).setOrigin(0, 0.5);
+    const total = this.add.text(x + 360, y, String(before), { ...style, fontSize: '40px', color: '#ffd34d' }).setOrigin(1, 0.5);
+    this.time.delayedCall(done + 1000, () => this.countUp(total, score, 0, sfx, before));
+    if (player) this.showTreat(fresh, player.gemsEver, done + 2000);
   }
 
   /**
