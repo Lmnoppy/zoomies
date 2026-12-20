@@ -97,7 +97,7 @@ const SECTIONS: string[][] = [
     '##############################',
     '##############################',
   ],
-  // Shield before Ember's sneezes
+  // Shield and the fire bubble before Ember's sneezes (with the fire bubble her sneezes just fizzle, card 020)
   [
     '                              ',
     '                              ',
@@ -108,7 +108,7 @@ const SECTIONS: string[][] = [
     '                              ',
     '    O                         ',
     '                              ',
-    '* * * * * * * * * * * * * * * ',
+    '* * * * * * R * * * * * * * * ',
     '##############################',
     '##############################',
   ],

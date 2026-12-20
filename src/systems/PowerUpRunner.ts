@@ -15,6 +15,9 @@ const INK = 0x1d3557;
 export class PowerUpRunner {
   readonly powers: Powers;
   private readonly bubble: Phaser.GameObjects.Ellipse;
+  /** The water and fire bubbles: bigger, coloured, round the hero (card 020). */
+  private readonly waterBubble: Phaser.GameObjects.Ellipse;
+  private readonly fireBubble: Phaser.GameObjects.Ellipse;
   private readonly hud: Record<PowerKind, Phaser.GameObjects.Container>;
   private readonly timerRing: Phaser.GameObjects.Graphics;
   private shownTier = -1;
@@ -42,7 +45,10 @@ export class PowerUpRunner {
     // The shield: a see-through bubble round the hero with a shine.
     this.bubble = scene.add.ellipse(0, 0, 92, 104, 0x9bf6ff, 0.25).setStrokeStyle(4, 0xffffff, 0.9).setDepth(11).setVisible(false);
 
-    // Corner icons, right to left: sword, shield, magnet, magic. Hidden until you have them.
+    this.waterBubble = scene.add.ellipse(0, 0, 104, 116, 0x4cc9f0, 0.18).setStrokeStyle(4, 0x4cc9f0, 0.9).setDepth(11).setVisible(false);
+    this.fireBubble = scene.add.ellipse(0, 0, 112, 124, 0xff8a5c, 0.14).setStrokeStyle(4, 0xffb347, 0.9).setDepth(11).setVisible(false);
+
+    // Corner icons, right to left: sword, shield, magnet, magic, water, fire. Hidden until you have them.
     const x0 = scene.scale.width - 48;
     const at = (i: number) => x0 - i * 64;
     this.hud = {
@@ -50,6 +56,8 @@ export class PowerUpRunner {
       shield: drawPowerUp(scene, at(1), 48, 'shield'),
       magnet: drawPowerUp(scene, at(2), 48, 'magnet'),
       magic: drawPowerUp(scene, at(3), 48, 'magic'),
+      water: drawPowerUp(scene, at(4), 48, 'water'),
+      fire: drawPowerUp(scene, at(5), 48, 'fire'),
     };
     for (const c of Object.values(this.hud)) c.setScrollFactor(0).setDepth(100).setVisible(false);
     this.timerRing = scene.add.graphics().setScrollFactor(0).setDepth(101);
@@ -65,6 +73,11 @@ export class PowerUpRunner {
       const t = this.scene.time.now / 1000;
       this.bubble.setPosition(this.hero.x, this.hero.y).setScale(1 + Math.sin(t * 3) * 0.03, 1 - Math.sin(t * 3) * 0.03);
     }
+    const t2 = this.scene.time.now / 1000;
+    this.waterBubble.setVisible(p.water).setPosition(this.hero.x, this.hero.y).setScale(1 + Math.sin(t2 * 2) * 0.03, 1 - Math.sin(t2 * 2) * 0.03);
+    this.fireBubble.setVisible(p.fire).setPosition(this.hero.x, this.hero.y).setScale(1 - Math.sin(t2 * 2) * 0.03, 1 + Math.sin(t2 * 2) * 0.03);
+    this.hud.water.setVisible(p.water);
+    this.hud.fire.setVisible(p.fire);
     if (wasMagic !== p.magic) this.refresh();
     this.hud.magnet.setVisible(p.magnet);
     this.hud.magic.setVisible(p.magic);
@@ -117,7 +130,7 @@ export class PowerUpRunner {
 
 /** A pickup: a soft glow disc with a picture on it. Also used as the corner icon. */
 export function drawPowerUp(scene: Phaser.Scene, x: number, y: number, kind: PowerKind): Phaser.GameObjects.Container {
-  const glow = kind === 'magic' ? 0xffd166 : kind === 'magnet' ? 0xffadad : 0xcaf0f8;
+  const glow = kind === 'magic' ? 0xffd166 : kind === 'magnet' ? 0xffadad : kind === 'water' ? 0x4cc9f0 : kind === 'fire' ? 0xffb347 : 0xcaf0f8;
   const c = scene.add.container(x, y, [scene.add.circle(0, 0, 24, glow, 0.85).setStrokeStyle(3, 0xffffff)]);
   if (kind === 'shield') {
     c.add([scene.add.circle(0, 0, 16, 0x9bf6ff, 0.6).setStrokeStyle(3, INK), scene.add.circle(-6, -6, 4, 0xffffff)]);
@@ -125,6 +138,25 @@ export function drawPowerUp(scene: Phaser.Scene, x: number, y: number, kind: Pow
     c.add(drawSword(scene, 0, 0, 0xadb5bd, 2));
   } else if (kind === 'magic') {
     c.add(drawSword(scene, 0, 0, 0xffd166, 3, true));
+  } else if (kind === 'water') {
+    // A bubble with a little wave in it.
+    const g = scene.add.graphics();
+    g.fillStyle(0xffffff, 0.5).fillCircle(0, 0, 16);
+    g.lineStyle(3, INK, 1).strokeCircle(0, 0, 16);
+    g.lineStyle(3, 0x1d6fde, 1).beginPath().moveTo(-11, 4);
+    for (let x = -11; x <= 11; x += 2) g.lineTo(x, 4 + Math.sin(x / 2.5) * 3);
+    g.strokePath();
+    g.fillStyle(0xffffff, 1).fillCircle(-6, -7, 3.5);
+    c.add(g);
+  } else if (kind === 'fire') {
+    // A bubble with a friendly little flame in it.
+    const g = scene.add.graphics();
+    g.fillStyle(0xffffff, 0.5).fillCircle(0, 0, 16);
+    g.lineStyle(3, INK, 1).strokeCircle(0, 0, 16);
+    g.fillStyle(0xff595e, 1).fillTriangle(-7, 6, 7, 6, 0, -12).fillCircle(0, 5, 7);
+    g.fillStyle(0xffd166, 1).fillTriangle(-3, 7, 3, 7, 0, -4).fillCircle(0, 7, 3.5);
+    g.fillStyle(0xffffff, 1).fillCircle(-7, -8, 3);
+    c.add(g);
   } else {
     // A red horseshoe magnet with silver tips.
     const g = scene.add.graphics();

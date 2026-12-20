@@ -139,6 +139,12 @@ export class Sfx {
     this.tone({ type: 'sine', from: 520, to: 300, dur: 0.25, peak: 0.5 });
   }
 
+  /** Splash into water: a soft whoosh and a bloop. */
+  splash(): void {
+    this.whoosh(0.3, 1800, 400, 0.35);
+    this.tone({ type: 'sine', from: 300, to: 700, dur: 0.15, peak: 0.35, delay: 0.05 });
+  }
+
   /** Shield bubble pops instead of a bump. */
   pop(): void {
     this.tone({ type: 'sine', from: 1400, to: 300, dur: 0.1, peak: 0.6 });

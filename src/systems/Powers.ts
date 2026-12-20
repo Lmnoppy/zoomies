@@ -17,6 +17,9 @@ export class Powers {
   swordTier: number;
   magicLeft = 0;
   magnetLeft = 0;
+  /** Water and fire bubbles last the whole level (card 020; kinder than losing one mid-swim). */
+  water = false;
+  fire = false;
 
   constructor(
     private readonly t: PowerTuning,
@@ -42,6 +45,8 @@ export class Powers {
     if (kind === 'shield') this.shield = true;
     else if (kind === 'sword') this.swordTier = Math.min(this.swordTier + 1, this.maxTier);
     else if (kind === 'magic') this.magicLeft = this.t.magicTime;
+    else if (kind === 'water') this.water = true;
+    else if (kind === 'fire') this.fire = true;
     else this.magnetLeft = this.t.magnetTime;
   }
 

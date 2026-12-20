@@ -66,6 +66,8 @@ export class FriendQuestRunner {
     private readonly level: LevelData,
     private readonly hero: Phaser.GameObjects.Container & { body: Phaser.Physics.Arcade.Body },
     private readonly sfx: Sfx,
+    /** True while the hero has the fire bubble: Ember's sneezes just fizzle away on it (card 020). */
+    private readonly fireProof: () => boolean = () => false,
   ) {
     this.friendId = friendId;
     this.style = STYLES[friendId];
@@ -291,6 +293,12 @@ export class FriendQuestRunner {
       }
       const hit = Math.abs(p.x - this.hero.x) < EMBER.puffSize / 2 + 20 && Math.abs(p.y - this.hero.y) < EMBER.puffSize / 2 + 30;
       if (!hit) continue;
+      if (this.fireProof()) {
+        // Fizzle: the bubble just melts away on the fire bubble, no boing at all.
+        this.sfx.pop();
+        this.popPuff(p);
+        continue;
+      }
       // Pop! A happy little boing upwards, nothing lost (G1).
       this.sfx.pop();
       this.hero.body.setVelocityY(Math.min(this.hero.body.velocity.y, -380));

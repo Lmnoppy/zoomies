@@ -266,7 +266,7 @@ export const HIT = {
 } as const;
 
 /** Power-ups (M4). Swords are permanent for the whole game; magic and magnet run on a timer. */
-export type PowerKind = 'shield' | 'sword' | 'magic' | 'magnet';
+export type PowerKind = 'shield' | 'sword' | 'magic' | 'magnet' | 'water' | 'fire';
 export const POWERS = {
   /** Sword swipe reach in front of the hero's body (px) for none, wooden, iron, crystal. */
   swordReach: [0, 36, 64, 96] as readonly number[],
@@ -278,6 +278,22 @@ export const POWERS = {
   magnetTime: 10,
   magnetRadius: 230,
   size: 44,
+} as const;
+
+/**
+ * Water (card 020): the loch in level 4. Without the water bubble the water is springy: you splash
+ * and pop straight back out (nothing lost, G1). With it you swim: sink slowly, hold jump to swim up,
+ * and at the top a jump leaps you out.
+ */
+export const WATER = {
+  /** Upward pop when you splash in without a water bubble (px/s). */
+  splashVy: -820,
+  /** Fraction of normal gravity under water with the bubble. */
+  gravityScale: 0.15,
+  sinkSpeed: 90,
+  swimUp: 240,
+  /** Sideways speed under water, as a fraction of the normal one. */
+  swimSlow: 0.7,
 } as const;
 
 /** Dougie's eggs roll away when you come close (slower than you run, so you always catch them). */

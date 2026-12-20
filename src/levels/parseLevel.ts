@@ -56,6 +56,8 @@ export interface LevelData {
   grabbers: PatrolSpawn[];
   /** Captain Grumbleguts, if this level has him (legend G). */
   boss?: PatrolSpawn;
+  /** Water to swim in (legend v, and + for a diamond under water). */
+  water: Rect[];
   /** Lids over the tunnel holes (legend h): solid until the level's tunnels are unlocked. */
   lids: Rect[];
 }
@@ -76,7 +78,7 @@ export interface PowerUpSpawn extends Point {
 }
 
 const BADDIE_CHARS: Record<string, BaddieKind> = { w: 'wolf', k: 'skeleton', z: 'zombie', b: 'orc' };
-const POWER_CHARS: Record<string, PowerKind> = { O: 'shield', s: 'sword', X: 'magic', m: 'magnet' };
+const POWER_CHARS: Record<string, PowerKind> = { O: 'shield', s: 'sword', X: 'magic', m: 'magnet', B: 'water', R: 'fire' };
 const BLOCKS_WALKING = new Set(['#', 'C', '^']);
 
 /**
@@ -175,7 +177,7 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
     [...row].forEach((ch, c) => {
       const cx = c * tile + tile / 2;
       const bottom = (r + 1) * tile;
-      if (ch === '*') diamonds.push({ x: cx, y: r * tile + tile / 2 });
+      if (ch === '*' || ch === '+') diamonds.push({ x: cx, y: r * tile + tile / 2 });
       else if (ch === 'C') crystals.push({ x: cx, y: bottom });
       else if (ch === '^') bouncePads.push({ x: cx, y: bottom });
       else if (ch === 'S') start = { x: cx, y: bottom };
@@ -223,6 +225,7 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
     powerUps,
     grabbers,
     boss,
+    water: mergeRuns(map.map((row) => row.replace(/\+/g, 'v')), 'v', tile),
     lids: mergeRuns(map, 'h', tile),
   };
 }
@@ -234,7 +237,12 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
 export function lockTunnels(data: LevelData): LevelData {
   if (data.lids.length === 0) return data;
   const below = Math.max(...data.lids.map((l) => l.y + l.h));
-  const above = <T extends Point>(list: T[]) => list.filter((p) => p.y <= below);
+  // Holes come in pairs (one near each end of a tunnel section): only things inside a tunnel are hidden.
+  const sorted = [...data.lids].sort((a, b) => a.x - b.x);
+  const spans: [number, number][] = [];
+  for (let i = 0; i + 1 < sorted.length; i += 2) spans.push([sorted[i].x - 2 * data.tile, sorted[i + 1].x + sorted[i + 1].w + 2 * data.tile]);
+  const inTunnel = (p: Point) => p.y > below && spans.some(([a, b]) => p.x >= a && p.x <= b);
+  const above = <T extends Point>(list: T[]) => list.filter((p) => !inTunnel(p));
   return {
     ...data,
     solids: [...data.solids, ...data.lids],

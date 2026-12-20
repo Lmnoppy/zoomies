@@ -133,7 +133,8 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
     const cols = Math.round(data.width / t);
     const top = Array.from({ length: cols }, (_, c) => {
       const x = c * t + t / 2;
-      return Math.min(...data.solids.filter((s) => x > s.x && x < s.x + s.w).map((s) => s.y));
+      // Water counts as a surface: you pop out of it (or swim up), never stuck down there.
+      return Math.min(...[...data.solids, ...data.water].filter((s) => x > s.x && x < s.x + s.w).map((s) => s.y));
     });
     const jump = HERO.jumpVelocity ** 2 / (2 * WORLD.gravity);
     const tooHigh: string[] = [];
@@ -159,7 +160,8 @@ describe('lower routes', () => {
   it.each(LEVELS.map((l) => l.id))('%s has a secret tunnel full of diamonds, with a bounce pad out at BOTH ends', (id) => {
     const { data } = LEVELS.find((l) => l.id === id)!;
     const surface = (LEVEL.rows - 2) * data.tile;
-    const below = data.diamonds.filter((d) => d.y > surface);
+    const wet = (d: { x: number; y: number }) => data.water.some((w) => d.x >= w.x && d.x <= w.x + w.w && d.y >= w.y && d.y <= w.y + w.h);
+    const below = data.diamonds.filter((d) => d.y > surface && !wet(d));
     expect(below.length).toBeGreaterThanOrEqual(15);
     const pads = data.bouncePads.filter((p) => p.y > surface);
     const left = Math.min(...below.map((d) => d.x));
@@ -173,16 +175,18 @@ describe('lower routes', () => {
     const surface = (LEVEL.rows - 2) * data.tile;
     expect(data.lids.length).toBeGreaterThan(0);
     expect(locked.lids).toEqual([]);
-    expect([...locked.diamonds, ...locked.powerUps, ...locked.bouncePads].every((p) => p.y <= surface)).toBe(true);
+    const wet = (d: { x: number; y: number }) => data.water.some((w) => d.x >= w.x && d.x <= w.x + w.w && d.y >= w.y && d.y <= w.y + w.h);
+    expect([...locked.diamonds, ...locked.powerUps, ...locked.bouncePads].every((p) => p.y <= surface || wet(p))).toBe(true);
     // The walking surface is flat over the holes: every column has ground at the surface.
     const cols = Math.round(data.width / data.tile);
     for (let c = 0; c < cols; c++) {
       const x = c * data.tile + data.tile / 2;
-      const top = Math.min(...locked.solids.filter((r) => x > r.x && x < r.x + r.w).map((r) => r.y));
+      const bridges = locked.oneWays.filter((o) => o.y === surface); // a bridge at ground level is ground too
+      const top = Math.min(...[...locked.solids, ...locked.water, ...bridges].filter((r) => x > r.x && x < r.x + r.w).map((r) => r.y));
       expect(top).toBeLessThanOrEqual(surface);
     }
     // Every diamond left is still there to find, so "all of them" is possible the first time.
-    expect(locked.diamonds.length).toBe(data.diamonds.filter((d) => d.y <= surface).length);
+    expect(locked.diamonds.length).toBe(data.diamonds.filter((d) => d.y <= surface || wet(d)).length);
   });
 
   it('withTunnel refuses to put a hole under a baddie', () => {
@@ -192,5 +196,22 @@ describe('lower routes', () => {
   });
   it('Captain Grumbleguts is in exactly one level (the Workshop)', () => {
     expect(LEVELS.filter((l) => l.data.boss).map((l) => l.id)).toEqual(['L03']);
+  });
+  it('L04 has a loch with a water bubble before it, and diamonds on the bottom to swim for', () => {
+    const { data } = LEVELS.find((l) => l.id === 'L04')!;
+    expect(data.water.length).toBeGreaterThan(0);
+    const loch = data.water.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a));
+    const bubble = data.powerUps.find((p) => p.kind === 'water')!;
+    expect(bubble.x).toBeLessThan(loch.x);
+    const wet = data.diamonds.filter((d) => d.x > loch.x && d.x < loch.x + loch.w && d.y > loch.y);
+    expect(wet.length).toBeGreaterThanOrEqual(8);
+    // Still there before the tunnels open.
+    expect(lockTunnels(data).diamonds.filter((d) => wet.includes(d)).length).toBe(wet.length);
+  });
+
+  it('L05 has a fire bubble before Ember', () => {
+    const { data } = LEVELS.find((l) => l.id === 'L05')!;
+    const fire = data.powerUps.find((p) => p.kind === 'fire')!;
+    expect(fire.x).toBeLessThan(data.finish.x);
   });
 });

@@ -46,4 +46,13 @@ describe('Powers', () => {
     p.update(POWERS.magnetTime + 0.01);
     expect(p.magnet).toBe(false);
   });
+
+  it('water and fire bubbles stay for the level, even after a bump', () => {
+    const p = new Powers(POWERS);
+    p.pick('water');
+    p.pick('fire');
+    expect(p.takeHit()).toBe('hurt');
+    p.update(100);
+    expect(p.water && p.fire).toBe(true);
+  });
 });

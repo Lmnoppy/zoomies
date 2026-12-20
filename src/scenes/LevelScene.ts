@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, THEMES, TREATS, VIEW, WORLD, type HeroId } from '../config/tuning';
+import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, THEMES, TREATS, VIEW, WATER, WORLD, type HeroId } from '../config/tuning';
 import { STORYBOARD_EXTRAS } from '../config/palette';
 import { Hero } from '../entities/Hero';
 import { HeroPicture } from '../entities/HeroPicture';
@@ -48,6 +48,8 @@ export class LevelScene extends Phaser.Scene {
   private baddies!: BaddieRunner;
   private grabbers!: GrabberRunner;
   private boss?: BossRunner;
+  private wasWet = false;
+  private bubbleIn = 0;
   /** Seconds since the level started (counts UP; only ever adds bonus points). */
   private elapsed = 0;
   private tunnelsOpen = false;
@@ -128,6 +130,7 @@ export class LevelScene extends Phaser.Scene {
     this.solidBodies = solids;
 
     this.floors = [...lv.solids, ...lv.oneWays];
+    this.buildWater();
     // Soft shadow on the floor under the hero (2.5D, B13); placed each frame in placeShadow().
     this.shadow = this.add.ellipse(0, 0, HERO.width * 1.1, 12, 0x000000, THEMES[this.def.theme].shadowAlpha);
     this.hero = new Hero(this, lv.start.x, lv.start.y - HERO.height / 2, this.startHero);
@@ -162,7 +165,7 @@ export class LevelScene extends Phaser.Scene {
     // Swords are kept for the whole game, so the next level starts with the one you have.
     this.events.on('powerup', () => this.registry.set('swordTier', this.power.powers.swordTier));
     if (this.def.quest) {
-      this.quest = new FriendQuestRunner(this, this.def.quest, lv, this.hero, this.sfx);
+      this.quest = new FriendQuestRunner(this, this.def.quest, lv, this.hero, this.sfx, () => this.power.powers.fire);
     }
     this.buildFinish();
     this.arrow = this.buildArrow();
@@ -228,6 +231,7 @@ export class LevelScene extends Phaser.Scene {
     // Cap falling speed only. (Arcade's maxVelocity caps both directions, which would also
     // clip bounce-pad launches, so we clamp downward speed ourselves.)
     if (body.velocity.y > out.maxFallSpeed) body.setVelocityY(out.maxFallSpeed);
+    this.updateWater(k.space.isDown || k.up.isDown || k.w.isDown, out.vx, dt);
     this.hero.face(out.facing);
     this.hero.picture.setPose(out.state);
     this.placeShadow();
@@ -626,6 +630,65 @@ export class LevelScene extends Phaser.Scene {
    * One-way platforms: the hero jumps up through them from below and lands on top. In Arcade
    * Physics that is just "only collide on the body's top face" (checkCollision).
    */
+  /**
+   * Water (card 020): see-through loch water drawn in front of the hero, with a pale surface line
+   * that ripples slowly (calm motion, G7).
+   */
+  private buildWater(): void {
+    for (const w of this.level.water) {
+      this.add.rectangle(w.x, w.y, w.w, w.h, 0x2f6fde, 0.42).setOrigin(0).setDepth(12);
+      const top = this.add.graphics().setDepth(12);
+      const draw = (t: number) => {
+        top.clear().fillStyle(0x9bf6ff, 0.8);
+        for (let x = w.x; x < w.x + w.w; x += 8) top.fillRect(x, w.y - 3 + Math.sin(x / 40 + t) * 2, 8, 4);
+      };
+      draw(0);
+      this.tweens.addCounter({ from: 0, to: Math.PI * 2, duration: 4000, repeat: -1, onUpdate: (tw) => draw(tw.getValue() ?? 0) });
+    }
+  }
+
+  private inWater(): Phaser.Geom.Rectangle | undefined {
+    const h = this.hero;
+    for (const w of this.level.water) {
+      if (h.x > w.x && h.x < w.x + w.w && h.y > w.y && h.y < w.y + w.h) return new Phaser.Geom.Rectangle(w.x, w.y, w.w, w.h);
+    }
+    return undefined;
+  }
+
+  /**
+   * In the loch: without the water bubble, a splash pops you straight back out (nothing lost, G1).
+   * With it you swim: slow sinking, hold jump to swim up, and a jump near the top leaps out.
+   * Java analogy: an override applied after the motor's normal step, like a decorator.
+   */
+  private updateWater(jumpHeld: boolean, vx: number, dt: number): void {
+    const w = this.inWater();
+    const body = this.hero.body;
+    const wet = !!w;
+    if (wet && !this.wasWet) {
+      this.sfx.splash();
+      for (let i = 0; i < 6; i++) this.sparkle(this.hero.x + Phaser.Math.Between(-24, 24), w.y, -Math.PI / 2 + Phaser.Math.FloatBetween(-0.6, 0.6));
+    }
+    this.wasWet = wet;
+    if (!w) return;
+    if (!this.power.powers.water) {
+      body.setVelocityY(WATER.splashVy);
+      return;
+    }
+    body.setGravityY(-WORLD.gravity * (1 - WATER.gravityScale));
+    body.setVelocityX(vx * WATER.swimSlow);
+    const nearTop = this.hero.y - HERO.height / 2 < w.y + 12;
+    if (jumpHeld && nearTop) body.setVelocityY(HERO.jumpVelocity);
+    else if (jumpHeld) body.setVelocityY(-WATER.swimUp);
+    else if (body.velocity.y > WATER.sinkSpeed) body.setVelocityY(WATER.sinkSpeed);
+    // Little air bubbles rise from the hero now and then.
+    this.bubbleIn -= dt;
+    if (this.bubbleIn <= 0) {
+      this.bubbleIn = 0.5;
+      const b = this.add.circle(this.hero.x + 10 * this.hero.picture.facing, this.hero.y - 30, 5).setStrokeStyle(2, 0xffffff, 0.9).setDepth(13);
+      this.tweens.add({ targets: b, y: w.y, alpha: 0.2, duration: Math.max(200, (b.y - w.y) * 8), onComplete: () => b.destroy() });
+    }
+  }
+
   private buildOneWays(): void {
     const bodies: Phaser.GameObjects.Rectangle[] = [];
     for (const r of this.level.oneWays) {
