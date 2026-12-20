@@ -15,6 +15,7 @@ import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
 import { Music } from '../systems/Music';
 import { GrabberRunner } from '../systems/GrabberRunner';
+import { BossRunner } from '../systems/BossRunner';
 import { clock, parTime } from '../systems/Score';
 import { Sfx } from '../systems/Sfx';
 import { BaddieRunner } from '../systems/BaddieRunner';
@@ -46,6 +47,7 @@ export class LevelScene extends Phaser.Scene {
   private power!: PowerUpRunner;
   private baddies!: BaddieRunner;
   private grabbers!: GrabberRunner;
+  private boss?: BossRunner;
   /** Seconds since the level started (counts UP; only ever adds bonus points). */
   private elapsed = 0;
   private tunnelsOpen = false;
@@ -129,6 +131,7 @@ export class LevelScene extends Phaser.Scene {
     // Soft shadow on the floor under the hero (2.5D, B13); placed each frame in placeShadow().
     this.shadow = this.add.ellipse(0, 0, HERO.width * 1.1, 12, 0x000000, THEMES[this.def.theme].shadowAlpha);
     this.hero = new Hero(this, lv.start.x, lv.start.y - HERO.height / 2, this.startHero);
+    this.hero.picture.setHat(currentPlayer()?.hat);
     this.motor = new HeroMotor(HERO, HEROES[this.startHero].special);
     this.registry.set('lastHero', this.startHero);
     this.registry.set('lastLevel', this.levelIndex);
@@ -147,6 +150,14 @@ export class LevelScene extends Phaser.Scene {
       gems: this.gems,
       spill: (x, y, n) => this.scatter(x, y, n),
     });
+    this.boss = lv.boss
+      ? new BossRunner(this, lv.boss, this.hero, this.sfx, {
+          spill: (x, y, n) => this.scatter(x, y, n),
+          isDashing: () => this.motor.isDashing,
+          reach: () => this.power.powers.reach,
+          facing: () => this.hero.picture.facing,
+        })
+      : undefined;
     this.events.on('shieldpop', () => this.power.popShield());
     // Swords are kept for the whole game, so the next level starts with the one you have.
     this.events.on('powerup', () => this.registry.set('swordTier', this.power.powers.swordTier));
@@ -253,6 +264,7 @@ export class LevelScene extends Phaser.Scene {
     this.power.update(dt);
     this.baddies.update(dt, out.facing);
     this.grabbers.update(dt);
+    this.boss?.update(dt);
     if (this.power.powers.magnet) this.pullDiamonds();
   }
 
@@ -829,7 +841,7 @@ export class LevelScene extends Phaser.Scene {
   private buildHud(): void {
     // Icons first (G5): a big face badge showing who is playing, and a diamond with the count.
     this.add.circle(48, 48, 34, 0xffffff, 0.9).setStrokeStyle(5, 0x1d3557).setScrollFactor(0).setDepth(100);
-    this.hudFace = new HeroPicture(this, 48, 74, this.hero.heroId).setScale(0.7).setScrollFactor(0).setDepth(101);
+    this.hudFace = new HeroPicture(this, 48, 74, this.hero.heroId).setHat(currentPlayer()?.hat).setScale(0.7).setScrollFactor(0).setDepth(101);
     this.add.existing(this.hudFace);
     this.hudGem = this.add.image(112, 48, 'diamond').setScale(1.6).setScrollFactor(0).setDepth(100);
     this.hudCount = this.add

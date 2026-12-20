@@ -52,7 +52,7 @@ export class PickScene extends Phaser.Scene {
         this.add.rectangle(0, 50, 360, 64, HEROES[id].trail, 0.6),
       ]);
       card.add(this.add.text(0, 50, HEROES[id].name, { fontFamily: FONT, fontSize: '42px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 8 }).setOrigin(0.5));
-      const pic = new HeroPicture(this, 0, 10, id).setScale(2.4);
+      const pic = new HeroPicture(this, 0, 10, id).setHat(currentPlayer()?.hat).setScale(2.4);
       pic.face(i === 0 ? 1 : -1);
       card.add(pic);
       // What this hero can do: a big icon each, then the name and key for grown-ups.

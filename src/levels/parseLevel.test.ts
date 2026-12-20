@@ -113,6 +113,14 @@ describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data
     }
   });
 
+  it('Captain Grumbleguts (if here) stands on the ground, away from the start, with room to pace', () => {
+    const b = data.boss;
+    if (!b) return;
+    expect(data.solids.some((s) => s.y === b.y && b.x >= s.x && b.x <= s.x + s.w)).toBe(true);
+    expect(Math.abs(b.x - data.start.x)).toBeGreaterThan(10 * data.tile);
+    expect(b.maxX - b.minX).toBeGreaterThanOrEqual(6 * data.tile);
+  });
+
   it('power-ups: at most one magic sword, and only after the first level (M4)', () => {
     const magic = data.powerUps.filter((p) => p.kind === 'magic').length;
     expect(magic).toBeLessThanOrEqual(1);
@@ -181,5 +189,8 @@ describe('lower routes', () => {
     const sec = [...Array(10).fill(' '.repeat(30)), '#'.repeat(30), '#'.repeat(30)];
     sec[9] = '   w' + ' '.repeat(26);
     expect(() => withTunnel(sec)).toThrow();
+  });
+  it('Captain Grumbleguts is in exactly one level (the Workshop)', () => {
+    expect(LEVELS.filter((l) => l.data.boss).map((l) => l.id)).toEqual(['L03']);
   });
 });

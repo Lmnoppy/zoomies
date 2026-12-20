@@ -111,6 +111,21 @@ const SECTIONS: string[][] = [
     '##############################',
     '##############################',
   ],
+  // Captain Grumbleguts guards his sack of nicked diamonds: bop him three times (card 019).
+  [
+    '                              ',
+    '                              ',
+    '                              ',
+    '                              ',
+    '                              ',
+    '                              ',
+    '                              ',
+    '      * * *       * * *       ',
+    '                              ',
+    '  * *         G               ',
+    '##############################',
+    '##############################',
+  ],
   // Morag's workshop
   [
     '                              ',

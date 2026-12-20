@@ -73,7 +73,7 @@ export class MapScene extends Phaser.Scene {
     });
     this.ring = this.add.circle(xs[this.index], ys[this.index], 92).setStrokeStyle(10, 0xffd34d).setFillStyle();
     this.tweens.add({ targets: this.ring, scale: 1.08, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    this.walker = new HeroPicture(this, xs[this.index], ys[this.index] + WALK_Y, this.hero).setScale(1.2);
+    this.walker = new HeroPicture(this, xs[this.index], ys[this.index] + WALK_Y, this.hero).setHat(currentPlayer()?.hat).setScale(1.2);
     this.add.existing(this.walker);
     this.highlight(this.index, false);
 

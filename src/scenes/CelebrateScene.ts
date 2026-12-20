@@ -73,7 +73,7 @@ export class CelebrateScene extends Phaser.Scene {
     });
 
     // The hero dances: a slow hop with squash and stretch.
-    const pic = new HeroPicture(this, cx, 470, this.result.hero).setScale(2.4);
+    const pic = new HeroPicture(this, cx, 470, this.result.hero).setHat(currentPlayer()?.hat).setScale(2.4);
     this.add.existing(pic);
     this.tweens.add({ targets: pic, y: 430, scaleY: 2.7, scaleX: 2.2, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.tweens.add({ targets: pic, angle: { from: -6, to: 6 }, duration: 760, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -221,22 +221,31 @@ export class CelebrateScene extends Phaser.Scene {
     if (left === 0) star.setVisible(false);
     if (!fresh.length) return;
 
+    // Show the newest treat earned: a hat on a big picture of the hero, or a star in the new trail colour.
     const id = fresh[fresh.length - 1];
-    const colour = TREATS.trails.find((t) => t.id === id)!.colour;
+    const isHat = TREATS.hats.includes(id);
+    const trailColours = TREATS.trails.filter((t) => t.id !== 'rainbow').map((t) => t.colour);
+    const colour = isHat ? 0xffd34d : (TREATS.trails.find((t) => t.id === id)?.colour ?? 0xffd34d);
     const cx = VIEW.width - 170;
     this.time.delayedCall(delay, () => {
       Sfx.for(this).woo();
-      const big = this.add.star(cx, 230, 5, 40, 90, id === 'rainbow' ? 0xffd34d : colour).setStrokeStyle(6, 0xffffff).setScale(0).setDepth(20);
-      this.tweens.add({ targets: big, scale: 1, angle: 360, duration: 700, ease: 'Back.Out' });
-      this.tweens.add({ targets: big, angle: 380, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.InOut', delay: 700 });
-      // A trail of puffs swirling round it in the new colour (all of them for rainbow).
-      const colours = id === 'rainbow' ? TREATS.trails.filter((t) => t.id !== 'rainbow').map((t) => t.colour) : [colour];
+      if (isHat) {
+        const pic = new HeroPicture(this, cx, 300, this.result.hero).setHat(id).setDepth(20).setScale(0);
+        this.add.existing(pic);
+        this.tweens.add({ targets: pic, scale: 2.2, duration: 700, ease: 'Back.Out' });
+      } else {
+        const st = this.add.star(cx, 230, 5, 40, 90, id === 'rainbow' ? 0xffd34d : colour).setStrokeStyle(6, 0xffffff).setScale(0).setDepth(20);
+        this.tweens.add({ targets: st, scale: 1, angle: 360, duration: 700, ease: 'Back.Out' });
+        this.tweens.add({ targets: st, angle: 380, duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.InOut', delay: 700 });
+      }
+      // A ring of puffs swirling round it (in the new colour; all the colours for rainbow or a hat).
+      const colours = id === 'rainbow' || isHat ? trailColours : [colour];
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
         const puff = this.add.image(cx + Math.cos(a) * 120, 230 + Math.sin(a) * 120, 'puff').setTint(colours[i % colours.length]).setScale(0).setDepth(19);
         this.tweens.add({ targets: puff, scale: 1.6, duration: 400, delay: i * 60, ease: 'Back.Out' });
       }
-      this.add.text(cx, 380, 'New trail!', { fontFamily: FONT, fontSize: '36px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 8 }).setOrigin(0.5).setDepth(20);
+      this.add.text(cx, 380, isHat ? 'New hat!' : 'New trail!', { fontFamily: FONT, fontSize: '36px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 8 }).setOrigin(0.5).setDepth(20);
     });
   }
 

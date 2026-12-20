@@ -43,7 +43,7 @@ export class ScoresScene extends Phaser.Scene {
     rows.forEach((r, i) => {
       const y = top + 120 + i * rowH;
       this.add.text(cx - 430, y, medals[i] ?? String(i + 1), { ...style, fontSize: medals[i] ? '48px' : '32px' }).setOrigin(0.5);
-      const pic = new HeroPicture(this, cx - 360, y + 26, r.hero).setScale(0.7);
+      const pic = new HeroPicture(this, cx - 360, y + 26, r.hero).setHat(r.hat).setScale(0.7);
       this.add.existing(pic);
       this.add.text(cx - 320, y, r.name, { ...style, color: i === 0 ? '#ffd34d' : '#ffffff' }).setOrigin(0, 0.5);
       this.add.text(cx - 90, y, `★ ${r.best}`, { ...style, color: '#ffd34d' }).setOrigin(0, 0.5);

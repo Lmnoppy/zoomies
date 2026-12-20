@@ -33,6 +33,8 @@ export interface Player {
   gemsEver: number;
   /** The dash-trail treat in use (an id from TREATS.trails), or none for the hero's own colour. */
   trail?: string;
+  /** The hat treat being worn (an id from TREATS.hats), or none. */
+  hat?: string;
   extras: Record<string, unknown>;
 }
 
@@ -66,6 +68,7 @@ function cleanPlayer(raw: Partial<Player>, i: number): Player | undefined {
     gemsEver: num(raw.gemsEver),
     scoreEver: num(raw.scoreEver),
     trail: TREATS.trails.some((t) => t.id === raw.trail) ? raw.trail : undefined,
+    hat: TREATS.hats.includes(raw.hat as string) ? raw.hat : undefined,
     extras: raw.extras && typeof raw.extras === 'object' ? raw.extras : {},
   };
 }
@@ -130,9 +133,9 @@ export function recordLevel(p: Player, levelId: string, r: { gems: number; score
   return first;
 }
 
-/** Treats (trail ids) earned with this many diamonds, oldest first. */
+/** Treats (trail and hat ids) earned with this many diamonds, oldest first. */
 export function treatsFor(gemsEver: number): string[] {
-  return TREATS.trails.slice(0, Math.floor(gemsEver / DIAMONDS.treatAt)).map((t) => t.id);
+  return TREATS.order.slice(0, Math.floor(gemsEver / DIAMONDS.treatAt));
 }
 
 /**
@@ -143,13 +146,17 @@ export function addGems(p: Player, n: number): string[] {
   const before = treatsFor(p.gemsEver);
   p.gemsEver += Math.max(0, Math.floor(n));
   const fresh = treatsFor(p.gemsEver).slice(before.length);
-  if (fresh.length) p.trail = fresh[fresh.length - 1];
+  // The newest of each kind goes on straight away.
+  for (const id of fresh) {
+    if (TREATS.hats.includes(id)) p.hat = id;
+    else p.trail = id;
+  }
   return fresh;
 }
 
 /** Diamonds still to find for the next treat (0 when every treat is earned). */
 export function toNextTreat(gemsEver: number): number {
-  if (treatsFor(gemsEver).length >= TREATS.trails.length) return 0;
+  if (treatsFor(gemsEver).length >= TREATS.order.length) return 0;
   return DIAMONDS.treatAt - (gemsEver % DIAMONDS.treatAt);
 }
 
@@ -166,6 +173,7 @@ export function levelPercent(progress: LevelProgress | undefined, totalGems: num
 export interface HighScore {
   name: string;
   hero: HeroId;
+  hat?: string;
   best: number;
   /** All points ever, every game added up. */
   total: number;
@@ -179,6 +187,7 @@ export function highScores(data: PlayersData): HighScore[] {
     .map((p) => ({
       name: p.name,
       hero: p.hero,
+      hat: p.hat,
       best: p.best,
       total: p.scoreEver ?? 0,
       gems: Object.values(p.levels).reduce((n, l) => n + l.bestGems, 0),

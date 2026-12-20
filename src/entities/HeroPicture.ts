@@ -63,6 +63,8 @@ export class HeroPicture extends Phaser.GameObjects.Container {
   private readonly backHair = new Phaser.GameObjects.Graphics(this.scene);
   private readonly head = new Phaser.GameObjects.Graphics(this.scene);
   private readonly eyes = new Phaser.GameObjects.Graphics(this.scene);
+  /** A treat hat on top of the head (card 018/019), or nothing. */
+  private readonly hat = new Phaser.GameObjects.Graphics(this.scene);
 
   private heroId: HeroId;
   private phase = 0;
@@ -75,7 +77,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     this.heroId = heroId;
     // Draw order, back to front.
     this.art = scene.add.container(0, 36, [
-      this.flap, this.backArm, this.backLeg, this.frontLeg, this.torso, this.backHair, this.head, this.eyes, this.sword, this.frontArm,
+      this.flap, this.backArm, this.backLeg, this.frontLeg, this.torso, this.backHair, this.head, this.eyes, this.hat, this.sword, this.frontArm,
     ]);
     this.core = scene.add.container(0, -36, [this.art]);
     this.add(this.core);
@@ -92,6 +94,43 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     // Pictures animate themselves (idle blink and breathing on menus; LevelScene sets the pose).
     scene.events.on(Phaser.Scenes.Events.UPDATE, this.tick, this);
     this.once(Phaser.GameObjects.Events.DESTROY, () => scene.events.off(Phaser.Scenes.Events.UPDATE, this.tick, this));
+  }
+
+  /**
+   * Wear a treat hat (or none). Drawn in code like the rest of the hero; sits on top of the head and
+   * stays on through runs, jumps and hero swaps.
+   */
+  setHat(id: string | undefined): this {
+    const g = this.hat.clear();
+    const top = HEAD_Y - HEAD_R + 4; // just above the hairline
+    const V = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
+    if (id === 'tammy') {
+      // A Scottish tam o' shanter: a floppy bonnet, tartan band and a red pompom.
+      g.fillStyle(0x2a9d8f, 1).fillEllipse(2, top - 6, 46, 16);
+      g.lineStyle(2, INK, 1).strokeEllipse(2, top - 6, 46, 16);
+      g.fillStyle(0xe63946, 1).fillRect(-16, top - 2, 36, 5);
+      g.fillStyle(0xffd34d, 1).fillRect(-16, top - 1, 36, 1.5);
+      g.fillStyle(0xe63946, 1).fillCircle(2, top - 16, 6);
+      g.lineStyle(2, INK, 1).strokeCircle(2, top - 16, 6);
+    } else if (id === 'crown') {
+      const p = [V(-15, top + 2), V(-17, top - 18), V(-8, top - 8), V(0, top - 22), V(8, top - 8), V(17, top - 18), V(15, top + 2)];
+      g.fillStyle(0xffd34d, 1).fillPoints(p, true);
+      g.lineStyle(2, INK, 1).strokePoints(p, true);
+      g.fillStyle(0xff8ac0, 1).fillCircle(0, top - 5, 3).fillCircle(-9, top - 3, 2.5).fillCircle(9, top - 3, 2.5);
+    } else if (id === 'party') {
+      const p = [V(-12, top + 2), V(4, top - 30), V(14, top + 2)];
+      g.fillStyle(0xc58cff, 1).fillPoints(p, true);
+      g.fillStyle(0x7ef0ff, 1).fillPoints([V(-6, top - 8), V(9, top - 8), V(7, top - 14), V(-3, top - 14)], true);
+      g.lineStyle(2, INK, 1).strokePoints(p, true);
+      g.fillStyle(0xffd34d, 1).fillCircle(4, top - 31, 5);
+    } else if (id === 'wizard') {
+      g.fillStyle(0x6b4aa0, 1).fillEllipse(2, top + 1, 50, 10);
+      const p = [V(-14, top), V(10, top - 40), V(16, top - 34), V(18, top)];
+      g.fillStyle(0x6b4aa0, 1).fillPoints(p, true);
+      g.lineStyle(2, INK, 1).strokePoints(p, true).strokeEllipse(2, top + 1, 50, 10);
+      g.fillStyle(0xffd34d, 1).fillPoints(star(4, top - 16, 5, 2.2), true).fillCircle(-4, top - 6, 2).fillCircle(12, top - 26, 1.8);
+    }
+    return this;
   }
 
   setHero(id: HeroId): void {

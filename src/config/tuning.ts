@@ -32,8 +32,9 @@ export const DIAMONDS = {
 } as const;
 
 /**
- * Treats: new dash-trail colours, one every DIAMONDS.treatAt diamonds, in this order. Colours are from the
- * storyboard palette (A4). 'rainbow' slowly drifts through all of them (calm, no flashing, G7).
+ * Treats, one every DIAMONDS.treatAt diamonds in the `order` below: new dash-trail colours and hats
+ * (drawn on the hero; both heroes wear the player's hat). Colours are from the storyboard palette (A4).
+ * 'rainbow' slowly drifts through all the trail colours (calm, no flashing, G7).
  */
 export const TREATS = {
   trails: [
@@ -44,6 +45,9 @@ export const TREATS = {
     { id: 'ice', colour: 0x7ef0ff },
     { id: 'rainbow', colour: 0xffffff },
   ],
+  hats: ['tammy', 'crown', 'party', 'wizard'] as readonly string[],
+  /** The order treats are earned in: a trail, then a hat, and so on. */
+  order: ['mint', 'tammy', 'pink', 'crown', 'gold', 'party', 'purple', 'wizard', 'ice', 'rainbow'] as readonly string[],
   /** Seconds for the rainbow trail to drift once through every colour. */
   rainbowTime: 6,
 } as const;

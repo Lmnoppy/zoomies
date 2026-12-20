@@ -61,13 +61,14 @@ describe('Players', () => {
     b.best = 12000;
     expect(highScores(d).map((h) => h.name)).toEqual(['Bea', 'Ann', 'Cal']);
   });
-  it('a treat every 100 diamonds: the newest trail switches on by itself', () => {
+  it('a treat every 100 diamonds (trails and hats): the newest of each switches on by itself', () => {
     const p = addPlayer({ players: [] }, 'Finn')!;
     expect(addGems(p, 60)).toEqual([]);
     expect(p.trail).toBeUndefined();
     expect(toNextTreat(p.gemsEver)).toBe(40);
-    expect(addGems(p, 150)).toEqual(['mint', 'pink']);
+    expect(addGems(p, 250)).toEqual(['mint', 'tammy', 'pink']);
     expect(p.trail).toBe('pink');
+    expect(p.hat).toBe('tammy');
     expect(treatsFor(10000).at(-1)).toBe('rainbow');
     expect(toNextTreat(10000)).toBe(0);
     expect(addGems(p, -5)).toEqual([]);

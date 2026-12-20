@@ -85,7 +85,7 @@ export class SettingsScene extends Phaser.Scene {
     this.pic = undefined;
     const p = list[this.who];
     if (p && !this.confirming) {
-      this.pic = new HeroPicture(this, VIEW.width / 2 - 100, 430 + 30, p.hero).setScale(0.8);
+      this.pic = new HeroPicture(this, VIEW.width / 2 - 100, 430 + 30, p.hero).setHat(p.hat).setScale(0.8);
       this.add.existing(this.pic);
       this.values[2].setX(-20).setColor('#' + HEROES[p.hero].trail.toString(16).padStart(6, '0'));
     } else this.values[2].setX(-60);

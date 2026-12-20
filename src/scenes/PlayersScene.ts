@@ -79,7 +79,7 @@ export class PlayersScene extends Phaser.Scene {
     if (card.kind === 'player') {
       const p = players().players.find((q) => q.id === card.id)!;
       c.add(this.add.rectangle(0, 0, w, h, 0xffffff, 0.92).setStrokeStyle(6, HEROES[p.hero].trim));
-      const pic = new HeroPicture(this, 0, 40, p.hero).setScale(1.6);
+      const pic = new HeroPicture(this, 0, 40, p.hero).setHat(p.hat).setScale(1.6);
       this.add.existing(pic);
       c.add([pic, this.add.rectangle(0, 85, w - 20, 56, HEROES[p.hero].trail, 0.7), this.add.text(0, 85, p.name, style).setOrigin(0.5)]);
     } else if (card.kind === 'new') {
