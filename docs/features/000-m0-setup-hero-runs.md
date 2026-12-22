@@ -3,11 +3,11 @@
 **Status:** Built (greybox), waiting for first playtest.
 
 ## Goal (from the toddler's view)
-"I press a key and my hero zooms! I press space and they jump! I can be Logan or Isa."
+"I press a key and my hero zooms! I press space and they jump! I can be Logan or Islay."
 
 ## How it feels
 Bright greybox meadow with a big friendly swirl (the black hole placeholder) far away. The hero is a
-coloured block: blue for Logan, pink for Isa. Running is instant and quick. Space always gives the
+coloured block: blue for Logan, pink for Islay. Running is instant and quick. Space always gives the
 same big jump (no short hops, so timing never matters). Shift is a whoosh of super speed with a trail.
 There are no pits and nothing to lose.
 
@@ -17,7 +17,7 @@ There are no pits and nothing to lose.
 | ← → or A D | Run |
 | Space (also ↑ or W) | Jump |
 | Shift | Super-speed dash |
-| Tab, 1, 2 | Swap hero (1 = Logan, 2 = Isa) |
+| Tab, 1, 2 | Swap hero (1 = Logan, 2 = Islay) |
 
 ## Brief items
 B1, B2, B3 (stack), B4 (toddler rules), B5 (two heroes), B6 (speed), B13 (parallax depth hint).

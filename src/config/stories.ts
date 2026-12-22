@@ -29,7 +29,7 @@ export const STORIES: Record<string, Story> = {
   L01: {
     speaker: 'narrator',
     pages: [
-      { text: 'Far, far away, on a wee planet by a giant black hole, live Logan and Isa.', picture: { kind: 'heroes' } },
+      { text: 'Far, far away, on a wee planet by a giant black hole, live Logan and Islay.', picture: { kind: 'heroes' } },
       { text: 'They are super fast! Zoom, zoom, zoom!', picture: { kind: 'heroes' } },
       { text: 'Oh no! The sneaky Grabbers are pinching the magic diamonds.', picture: { kind: 'grabber' } },
       { text: 'Can you zoom across the meadow and grab the diamonds, {name}? Let’s go!', picture: { kind: 'diamonds' } },
@@ -77,7 +77,7 @@ export const STORIES: Record<string, Story> = {
 
 /** How the speech voices should say our Scottish names (shown spelled properly on screen). */
 const SAY_AS: [RegExp, string][] = [
-  [/\bIsa\b/g, 'Eye-za'],
+  [/\bIslay\b/g, 'Eye-la'],
   [/Grumbleguts/g, 'Grumble-guts'],
 ];
 

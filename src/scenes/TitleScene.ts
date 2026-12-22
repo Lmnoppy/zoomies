@@ -45,7 +45,7 @@ export class TitleScene extends Phaser.Scene {
 
     // The heroes zip in from both sides with their trail colours, then bob gently.
     this.zipIn('logan', -200, VIEW.width / 2 - 140, 1);
-    this.zipIn('isa', VIEW.width + 200, VIEW.width / 2 + 140, -1);
+    this.zipIn('islay', VIEW.width + 200, VIEW.width / 2 + 140, -1);
 
     // "Press a key" shown as a big key icon, no words needed (G5).
     const key = this.add.container(VIEW.width / 2, 600, [

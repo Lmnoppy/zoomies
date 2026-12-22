@@ -61,7 +61,7 @@ need to walk right to the lantern; fine, but a slight forward push might feel ni
 ## QA (2026-12-19)
 Typecheck, 48 Vitest tests and build pass (map rules now run on every level). Browser runs: Wisp's
 bubble shows on meeting; touching the shut door shows the bubble and a backwards arrow; all 5 lanterns
-found as Logan (pad shelf, steps, walls smashed), door opened, party with Wisp; Isa spun over the
+found as Logan (pad shelf, steps, walls smashed), door opened, party with Wisp; Islay spun over the
 wall to the last lantern. Meadow party → Caves; Caves party → title.
 
 ## Fix (2026-12-19, grown-up playtest)

@@ -3,11 +3,11 @@ import type { HeroId } from '../config/tuning';
 import type { HeroState } from '../systems/HeroMotor';
 
 /**
- * Logan and Isa, drawn in code (no image files, nothing to download or credit, A1). Chibi
+ * Logan and Islay, drawn in code (no image files, nothing to download or credit, A1). Chibi
  * proportions for toddlers: big head, big eyes, small body, about 72 px tall so they still fit the
  * 48 × 72 physics box. Looks follow docs/GAME_DESIGN.md:
  *  - Logan: red hair, blue-green tartan scarf, trainers with lightning bolts.
- *  - Isa: dark curls, purple-pink tartan cape, star hair clip.
+ *  - Islay: dark curls, purple-pink tartan cape, star hair clip.
  *
  * The origin is at the FEET, so squash and stretch keep the feet on the ground. Parts are separate
  * pieces on pivots (legs at the hips, arms at the shoulders, scarf/cape at the neck) so `animate()`
@@ -21,7 +21,7 @@ interface Look {
   legs: number;
   shoe: number;
   shoeMark: number;
-  /** Tartan for the scarf (Logan) or cape (Isa): base and two stripe colours. */
+  /** Tartan for the scarf (Logan) or cape (Islay): base and two stripe colours. */
   tartan: [number, number, number];
   hasCape: boolean;
 }
@@ -31,7 +31,7 @@ const LOOKS: Record<HeroId, Look> = {
     skin: 0xffd7b5, hair: 0xe8590c, shirt: 0x2f6fde, legs: 0x1d3557, shoe: 0xffffff, shoeMark: 0x2f6fde,
     tartan: [0x2a9d8f, 0x2f6fde, 0xb7e4c7], hasCape: false,
   },
-  isa: {
+  islay: {
     skin: 0xf1c27d, hair: 0x4a2c2a, shirt: 0xe0559b, legs: 0x7b2cbf, shoe: 0xff70a6, shoeMark: 0xffd166,
     tartan: [0x9d4edd, 0xff70a6, 0xffd6ff], hasCape: true,
   },
@@ -157,7 +157,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
   }
 
   /**
-   * Isa's Star Spin float: a flying pose (leaning into it, front arm reaching ahead, legs trailing,
+   * Islay's Star Spin float: a flying pose (leaning into it, front arm reaching ahead, legs trailing,
    * cape billowing) with a gentle bob, so she reads as flying rather than sliding along.
    */
   setFloat(on: boolean): void {
@@ -183,7 +183,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     this.art.scaleX = dir;
   }
 
-  /** One full twirl in the facing direction (Isa's Star Spin). */
+  /** One full twirl in the facing direction (Islay's Star Spin). */
   spin(dir: 1 | -1, seconds: number): void {
     this.scene.tweens.killTweensOf(this.core);
     this.core.angle = 0;
@@ -276,7 +276,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
       g.clear(),
     );
 
-    // Scarf tail (Logan) or cape (Isa): hangs from the neck, swings back as they run.
+    // Scarf tail (Logan) or cape (Islay): hangs from the neck, swings back as they run.
     if (L.hasCape) {
       tartan(this.flap, L.tartan, -12, 0, 20, 31);
       // Flared hem so it reads as a cape when it streams out behind her.
@@ -291,7 +291,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     }
     this.flap.angle = 8;
 
-    // Legs with shoes. Logan's trainers have a lightning bolt; Isa's a little star dot.
+    // Legs with shoes. Logan's trainers have a lightning bolt; Islay's a little star dot.
     for (const leg of [this.backLeg, this.frontLeg]) {
       leg.fillStyle(L.legs, 1).fillRoundedRect(-4, 0, 9, 14, 3);
       leg.fillStyle(L.shoe, 1).fillEllipse(3, 15, 15, 8);
@@ -320,7 +320,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     }
     this.backArm.setAlpha(0.92);
 
-    // Hair behind the head (Isa's curls fall to her shoulders).
+    // Hair behind the head (Islay's curls fall to her shoulders).
     if (L.hasCape) {
       this.backHair.fillStyle(L.hair, 1);
       for (const [x, y, r] of [[-17, -50, 9], [-15, -40, 8], [-6, -38, 7], [15, -46, 7], [13, -38, 6]] as const) {

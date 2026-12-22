@@ -3,9 +3,9 @@ import { parseDevStart } from './devStart';
 
 describe('parseDevStart', () => {
   it('reads a 1-based level and the hero', () => {
-    expect(parseDevStart('?level=2&hero=isa', 2)).toEqual({ level: 1, hero: 'isa' });
+    expect(parseDevStart('?level=2&hero=islay', 2)).toEqual({ level: 1, hero: 'islay' });
     expect(parseDevStart('?level=1', 2)).toEqual({ level: 0, hero: 'logan' });
-    expect(parseDevStart('?timerloop&level=2&hero=Isa', 2)).toEqual({ level: 1, hero: 'isa' });
+    expect(parseDevStart('?timerloop&level=2&hero=Islay', 2)).toEqual({ level: 1, hero: 'islay' });
   });
 
   it('ignores missing or out-of-range levels (normal title screen)', () => {

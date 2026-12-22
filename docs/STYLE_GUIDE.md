@@ -1,6 +1,6 @@
 # Style guide (from the storyboard)
 
-The storyboard is the visual source of truth: the Design canvas "Logan & Isa Zoom storyboard"
+The storyboard is the visual source of truth: the Design canvas "Logan & Islay Zoom storyboard"
 (https://claude.ai/artifact/QnvBEJVyRiHHyq2HmP8Wyv) and `docs/STORYBOARD.md`. The colours and sizes below
 are copied from its **Sky** and **Meadow** frames (1280 × 720, the same size as the game). In code they live
 in `src/config/palette.ts`; never retype a hex value in a scene, import it from there.

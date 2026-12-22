@@ -65,7 +65,7 @@ export interface MotorOutput {
   landed: boolean;
   /** True on the frame an air jump (Star Spin) fires. */
   airJumped: boolean;
-  /** Floating gently down (Isa, Space held). */
+  /** Floating gently down (Islay, Space held). */
   floating: boolean;
   /** Clamp vertical speed to this (px/s, downwards) this frame. */
   maxFallSpeed: number;

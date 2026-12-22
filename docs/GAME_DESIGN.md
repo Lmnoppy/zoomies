@@ -1,12 +1,12 @@
 # Game Design (starter, updated by the Design play)
 
 ## Pitch
-Logan and Isa, two Scottish kids with super speed, zoom across the planet **Tìr nan Reul** ("Land of the Stars"),
+Logan and Islay, two Scottish kids with super speed, zoom across the planet **Tìr nan Reul** ("Land of the Stars"),
 which orbits a giant black hole called **An Cuairteag Mhòr** ("The Big Whirlpool"). Its pull has scattered the planet's
 magic diamonds, and grumpy baddies are grabbing them. Our heroes zoom, jump and help their friends get everything back.
 
 ## Heroes
-| | Logan | Isa |
+| | Logan | Islay |
 |---|---|---|
 | Look | Red hair, blue-green tartan scarf, trainers with lightning bolts | Dark curls, purple-pink tartan cape, star hair clip |
 | Trail | Blue lightning | Pink-gold sparkles |

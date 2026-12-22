@@ -343,8 +343,8 @@ export class LevelScene extends Phaser.Scene {
   private handleSwap(tab: boolean, one: boolean, two: boolean): void {
     let next: HeroId | undefined;
     if (one) next = 'logan';
-    else if (two) next = 'isa';
-    else if (tab) next = this.hero.heroId === 'logan' ? 'isa' : 'logan';
+    else if (two) next = 'islay';
+    else if (tab) next = this.hero.heroId === 'logan' ? 'islay' : 'logan';
     if (!next || next === this.hero.heroId) return;
 
     this.hero.setHero(next);
@@ -468,7 +468,7 @@ export class LevelScene extends Phaser.Scene {
 
   /**
    * Stuck at a crystal wall for a while? Show the key that helps, as a picture (G4, G5):
-   * a Shift key with a lightning zigzag for Logan, a wide Space bar with an up arrow for Isa.
+   * a Shift key with a lightning zigzag for Logan, a wide Space bar with an up arrow for Islay.
    */
   private updateHint(dt: number): void {
     const pushing = this.time.now - this.lastCrystalPush < 150;

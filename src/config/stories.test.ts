@@ -19,9 +19,9 @@ describe('stories', () => {
     for (const lv of LEVELS) expect(STORIES[lv.id].speaker).toBe(lv.quest ?? 'narrator');
   });
   it('fills in the name, and says Scottish names the way they sound', () => {
-    const p = { text: 'Logan and Isa help {name}', picture: { kind: 'none' as const } };
-    expect(storyText(p, 'Isla')).toBe('Logan and Isa help Isla');
-    expect(spokenText(p, 'Isla')).toBe('Logan and Eye-za help Isla');
+    const p = { text: 'Logan and Islay help {name}', picture: { kind: 'none' as const } };
+    expect(storyText(p, 'Isla')).toBe('Logan and Islay help Isla');
+    expect(spokenText(p, 'Isla')).toBe('Logan and Eye-la help Isla');
   });
   it('replays only show the ask', () => {
     expect(pagesFor(STORIES.L02, false).length).toBe(4);

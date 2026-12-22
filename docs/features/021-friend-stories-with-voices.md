@@ -6,7 +6,7 @@ the friends tell a story and what they need help with ... Wisp will be a Scottis
 ## How it plays
 - Before each level the game pauses and the level's friend appears, big, and tells a short story in 4 or 5
   pages: hello, what happened, what was lost, and then they **ask for help by the player's name**.
-  Level 1 has no friend, so a storyteller introduces Logan, Isa and the sneaky Grabbers.
+  Level 1 has no friend, so a storyteller introduces Logan, Islay and the sneaky Grabbers.
 - Each page is **read aloud** in the friend's own voice, using the Mac's built-in voices through the browser
   (Web Speech API: nothing to download, E1):
   - Wisp: the Scottish voice "Fiona", high and slow and floaty (a wee ghost).
@@ -16,7 +16,7 @@ the friends tell a story and what they need help with ... Wisp will be a Scottis
   - Storyteller: Fiona, warm and calm.
   - If Fiona isn't installed, Moira (Irish) is used. **To add Fiona:** System Settings › Accessibility ›
     Spoken Content › System voice › Manage Voices › English (Scotland) › Fiona.
-  - Names are spoken as they sound ("Eye-za" for Isa, "Grumble-guts") but spelled properly on screen.
+  - Names are spoken as they sound ("Eye-la" for Islay, "Grumble-guts") but spelled properly on screen.
 - Pages turn by themselves when the friend finishes speaking. Space (or →) turns now, ← goes back, and the
   last page waits for Space to start. Esc skips the story.
 - The first time each player plays a level they hear the whole story; after that, only the ask, so replays

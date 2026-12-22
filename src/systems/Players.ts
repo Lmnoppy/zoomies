@@ -9,8 +9,8 @@ import { NAME_MAX, cleanName } from './Settings';
  * Built to grow: new heroes only need a HeroId; new per-level facts go in LevelProgress; anything else
  * per player can go in `extras` without changing the save format.
  */
-/** The heroes were renamed on 2026-12-22 (Logan → Logan, Islay → Isa): old saves keep their hero. */
-const OLD_HERO_IDS: Record<string, HeroId> = { logan: 'logan', islay: 'isa' };
+/** The heroes were renamed on 2026-12-22 (Logan → Logan, Islay → Isa → Islay): old saves keep their hero. */
+const OLD_HERO_IDS: Record<string, HeroId> = { logan: 'logan', islay: 'islay', isa: 'islay' };
 
 export interface LevelProgress {
   /** Finished at least once (also opens the level's secret tunnel). */

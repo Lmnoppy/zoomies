@@ -6,7 +6,7 @@ These panels are the target look and flow for the first playable version. Art is
 
 ## 1. Title screen
 
-Title screen. The black hole swirls slowly behind the logo while Logan and Isa zip in leaving blue and pink trails. Any key starts the game, so toddlers can't get it wrong. Gentle Celtic tune plays.
+Title screen. The black hole swirls slowly behind the logo while Logan and Islay zip in leaving blue and pink trails. Any key starts the game, so toddlers can't get it wrong. Gentle Celtic tune plays.
 
 ## 2. Choose your hero
 
@@ -18,7 +18,7 @@ Level 1. Hold right to run, Shift to dash at super speed. Diamond trails show th
 
 ## 4. Bounce on a wolf
 
-Bounce! Jump on a wolf: BOING, it turns into a puppy and wags away. Isa's shield bubble pops instead of dropping diamonds. A Grabber sneaks off with a diamond. Getting hit never ends the game.
+Bounce! Jump on a wolf: BOING, it turns into a puppy and wags away. Islay's shield bubble pops instead of dropping diamonds. A Grabber sneaks off with a diamond. Getting hit never ends the game.
 
 ## 5. Wisp's lantern quest
 

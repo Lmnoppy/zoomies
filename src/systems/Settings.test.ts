@@ -20,11 +20,11 @@ describe('Settings', () => {
     const s = mem();
     s.setItem('zoomies.settings.v1', '{not json');
     expect(loadSettings(s)).toEqual(DEFAULT_SETTINGS);
-    s.setItem('zoomies.settings.v1', JSON.stringify({ music: 'yes', names: { isa: '<b>' }, best: -5 }));
+    s.setItem('zoomies.settings.v1', JSON.stringify({ music: 'yes', names: { islay: '<b>' }, best: -5 }));
     expect(loadSettings(s)).toEqual(DEFAULT_SETTINGS);
   });
   it('keeps names short and friendly', () => {
-    expect(cleanName('Isa-Rose O’Neil 123', 'x').length).toBeLessThanOrEqual(NAME_MAX);
+    expect(cleanName('Islay-Rose O’Neil 123', 'x').length).toBeLessThanOrEqual(NAME_MAX);
     expect(cleanName('  Eilidh  ', 'x')).toBe('Eilidh ');
     expect(cleanName('!!!', 'Fallback')).toBe('Fallback');
     expect(cleanName('Ò Sean', 'x')).toBe('Ò Sean');

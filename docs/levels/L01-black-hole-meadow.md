@@ -12,7 +12,7 @@ dashing and the hero specials, and is full of diamonds.
 | 2 | Teach jump | Little blocks with diamond arcs over them | Diamonds in the air |
 | 3 | Practise | One-way platforms going up (jump up through them), first bounce pad | Bounce pad boing |
 | 4 | Speedway | Long flat with a solid line of diamonds: dash! | 30 diamonds in a row |
-| 5 | Twist | First crystal wall, diamond arc shows Isa's spin path | Smash or spin |
+| 5 | Twist | First crystal wall, diamond arc shows Islay's spin path | Smash or spin |
 | 6 | Bounce | Bounce pad up to a high diamond shelf | Big boing, shelf of diamonds |
 | 7 | Hills | Raised ground steps, diamonds over the tops | Hop hop hop |
 | 8 | Twist again | Two crystal walls | Smash, smash |

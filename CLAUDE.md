@@ -1,6 +1,6 @@
 # Zoomies
 
-Starring Logan and Isa.
+Starring Logan and Islay.
 
 A 2.5D side-scrolling super-speed platformer for toddlers, played on a MacBook with the keyboard only.
 
@@ -17,7 +17,7 @@ the playbook and its Toddler Rules win on any conflict.
   Flow: Title → Who's playing? (players, + new, 🏆 scores) → hero pick → level map → level → party → map.
   Title: hold S for Settings (music, sound, delete players). Map: ←/→ or 1–5 pick a level.
 - All tuning numbers live in `src/config/tuning.ts`.
-- Testing shortcut (dev only): `http://localhost:5173/?level=2&hero=isa` jumps straight into a level.
+- Testing shortcut (dev only): `http://localhost:5173/?level=2&hero=islay` jumps straight into a level.
 - Commands: `npm run dev`, `npm run typecheck`, `npm test`, `npm run build`.
 - **When testing is done, always stop everything you started:** dev servers, browser panels or tabs
   running the game (they keep playing music), and any test processes. Then say that you stopped them.

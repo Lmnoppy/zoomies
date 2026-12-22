@@ -1,16 +1,16 @@
-# 005: Early art for Logan and Isa
+# 005: Early art for Logan and Islay
 
 **Status:** Built, waiting for playtest.
 
 ## Goal (from the toddler's view)
-"That's ME zooming! Logan has red spiky hair and a tartan scarf. Isa has big curls, a star clip
+"That's ME zooming! Logan has red spiky hair and a tartan scarf. Islay has big curls, a star clip
 and a tartan cape that flaps when she runs."
 
 ## What changed
 - Both heroes are drawn in code (`src/entities/HeroPicture.ts`): big round heads, big eyes, rosy
   cheeks, a smile. Same size and shape for both, so neither is "better" (G6).
   - **Logan:** red spiky hair, blue jumper, blue-green tartan scarf, white trainers with a lightning mark.
-  - **Isa:** dark brown curls with a gold star clip, pink jumper, purple-pink tartan cape, pink trainers.
+  - **Islay:** dark brown curls with a gold star clip, pink jumper, purple-pink tartan cape, pink trainers.
 - **Poses:** idle (breathing, blinking), run (legs and arms swing), jump (arms up), fall (arms out),
   dash (leans forward, scarf or cape streams back). Star spin and squash still work on top.
 - **Used everywhere:** the level, title screen, hero picker, party screen, and a new round corner badge
@@ -44,6 +44,6 @@ No files: all art is drawn with Phaser Graphics in code, so there is nothing to 
 - The shadow stays on the floor under the hero and shrinks and fades as they jump higher
   (`src/systems/groundBelow.ts`, tested). It is kept in the caves, a little softer, because it shows
   toddlers where they will land.
-- Isa's Star Spin float now has a flying pose: she leans forward into it, front arm reaching ahead,
+- Islay's Star Spin float now has a flying pose: she leans forward into it, front arm reaching ahead,
   legs trailing with a little kick, a gentle bob, and her cape (now with a flared hem) stretches out
   and ripples behind her. Before, she tilted back and looked like she was skidding.
