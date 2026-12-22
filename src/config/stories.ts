@@ -1,4 +1,7 @@
-import type { Speaker } from '../systems/voicePick';
+import type { HeroId } from './tuning';
+
+/** Who tells a story: the level's friend, or the storyteller in level 1. */
+export type Speaker = 'narrator' | 'wisp' | 'morag' | 'dougie' | 'ember';
 
 /**
  * The story before each level (card 021): the friend says hello, tells what happened, and asks for
@@ -89,6 +92,34 @@ export function storyText(page: StoryPage, name: string): string {
 /** The text to speak: same words, names spelled the way they sound. */
 export function spokenText(page: StoryPage, name: string): string {
   return SAY_AS.reduce((t, [re, say]) => t.replace(re, say), storyText(page, name));
+}
+
+/**
+ * Recorded voices (card 023): every page is a small audio clip in public/voices, made once with
+ * scripts/make-voices.ts. A recording can't know the player's name, so on the ask pages the friend
+ * says "wee lad" to Logan and "wee lass" to Islay instead (the name still shows on screen).
+ */
+export const CALL: Record<HeroId, { id: string; words: string }> = {
+  logan: { id: 'lad', words: 'wee lad' },
+  islay: { id: 'lass', words: 'wee lass' },
+};
+
+/** The clip for one page: "L02-1", or "L02-3-lass" for a page that says the name. */
+export function clipKey(levelId: string, index: number, hero: HeroId): string {
+  const page = STORIES[levelId].pages[index];
+  return page.text.includes('{name}') ? `${levelId}-${index}-${CALL[hero].id}` : `${levelId}-${index}`;
+}
+
+/** Every line to record: its clip key, who says it, and the words to say. */
+export function voiceLines(): { key: string; speaker: Speaker; text: string }[] {
+  const out: { key: string; speaker: Speaker; text: string }[] = [];
+  for (const [levelId, story] of Object.entries(STORIES)) {
+    story.pages.forEach((page, i) => {
+      const heroes: HeroId[] = page.text.includes('{name}') ? ['logan', 'islay'] : ['logan'];
+      for (const hero of heroes) out.push({ key: clipKey(levelId, i, hero), speaker: story.speaker, text: spokenText(page, CALL[hero].words) });
+    });
+  }
+  return out;
 }
 
 /** Which pages to show: the whole story the first time, then just the ask. */

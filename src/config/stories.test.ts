@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../levels';
-import { pagesFor, spokenText, STORIES, storyText } from './stories';
+import { clipKey, pagesFor, spokenText, STORIES, storyText, voiceLines } from './stories';
 
 describe('stories', () => {
   it('every level has a short story that ends by asking for help with the player’s name', () => {
@@ -27,4 +27,15 @@ describe('stories', () => {
     expect(pagesFor(STORIES.L02, false).length).toBe(4);
     expect(pagesFor(STORIES.L02, true)).toEqual([STORIES.L02.pages[3]]);
   });
+  it('every page has a clip to record; ask pages have a wee lad and a wee lass version', () => {
+    const lines = voiceLines();
+    const pages = Object.values(STORIES).reduce((n, s) => n + s.pages.length, 0);
+    expect(lines.length).toBe(pages + Object.keys(STORIES).length);
+    expect(new Set(lines.map((l) => l.key)).size).toBe(lines.length);
+    expect(clipKey('L02', 3, 'islay')).toBe('L02-3-lass');
+    expect(clipKey('L02', 0, 'islay')).toBe('L02-0');
+    expect(lines.find((l) => l.key === 'L02-3-lad')!.text).toContain('wee lad');
+    expect(lines.every((l) => !l.text.includes('{name}'))).toBe(true);
+  });
 });
+

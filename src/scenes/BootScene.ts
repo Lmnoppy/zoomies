@@ -3,7 +3,6 @@ import { DIAMONDS } from '../config/tuning';
 import { LEVELS } from '../levels';
 import { parseDevStart } from '../systems/devStart';
 import { loadStoryArt } from '../entities/storyArt';
-import { Voice } from '../systems/Voice';
 
 /** Outline of a diamond gem in a d × d box. */
 const V = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
@@ -29,7 +28,6 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     loadStoryArt(this);
-    Voice.warmUp();
   }
 
   create(): void {

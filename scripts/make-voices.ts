@@ -1,0 +1,45 @@
+/**
+ * Records every story line as a small audio clip in public/voices (card 023). Run once after
+ * changing a story; the game itself never needs any of the tools below, only the clips.
+ *
+ *   node scripts/make-voices.ts            (all lines)
+ *   node scripts/make-voices.ts L02        (just the lines whose clip key starts with L02)
+ *
+ * Needs, outside this repo (set the paths with env vars if they live elsewhere):
+ *  - Piper, the offline speech tool (GPL; used only here, never shipped): VOICE_TOOLS/venv
+ *  - the voices, from huggingface.co/rhasspy/piper-voices, in VOICE_TOOLS/voices:
+ *      en_GB-alba-medium (Scottish, CC BY 4.0), en_GB-northern_english_male-medium (CC BY-SA 4.0)
+ *  - macOS's built-in afconvert, to squeeze each clip into a small .m4a
+ * Credits for the voices are in assets/CREDITS.md (A1).
+ */
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { voiceLines, type Speaker } from '../src/config/stories.ts';
+
+const TOOLS = resolve(process.env.VOICE_TOOLS ?? join(import.meta.dirname, '../../zoomies-voice-tools'));
+const PYTHON = join(TOOLS, 'venv/bin/python');
+const VOICES = join(TOOLS, 'voices');
+const OUT = resolve(import.meta.dirname, '../public/voices');
+
+/** Which recorded voice each friend uses, and how slowly it speaks (the game adds pitch on top). */
+const RECORD: Record<Speaker, { model: string; lengthScale: number }> = {
+  narrator: { model: 'en_GB-alba-medium', lengthScale: 1.1 },
+  wisp: { model: 'en_GB-alba-medium', lengthScale: 1.25 },
+  morag: { model: 'en_GB-alba-medium', lengthScale: 0.95 },
+  dougie: { model: 'en_GB-northern_english_male-medium', lengthScale: 1.15 },
+  ember: { model: 'en_GB-alba-medium', lengthScale: 1.2 },
+};
+
+const only = process.argv[2];
+mkdirSync(OUT, { recursive: true });
+for (const line of voiceLines()) {
+  if (only && !line.key.startsWith(only)) continue;
+  const r = RECORD[line.speaker];
+  const wav = join(OUT, `${line.key}.wav`);
+  const m4a = join(OUT, `${line.key}.m4a`);
+  execFileSync(PYTHON, ['-m', 'piper', '--data-dir', VOICES, '-m', r.model, '--length-scale', String(r.lengthScale), '-f', wav, '--', line.text], { stdio: 'inherit' });
+  execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', '32000', '-c', '1', wav, m4a], { stdio: 'inherit' });
+  rmSync(wav);
+  console.log(`${line.key}  (${line.speaker})  ${line.text}`);
+}

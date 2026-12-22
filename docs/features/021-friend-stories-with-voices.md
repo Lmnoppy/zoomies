@@ -7,16 +7,8 @@ the friends tell a story and what they need help with ... Wisp will be a Scottis
 - Before each level the game pauses and the level's friend appears, big, and tells a short story in 4 or 5
   pages: hello, what happened, what was lost, and then they **ask for help by the player's name**.
   Level 1 has no friend, so a storyteller introduces Logan, Islay and the sneaky Grabbers.
-- Each page is **read aloud** in the friend's own voice, using the Mac's built-in voices through the browser
-  (Web Speech API: nothing to download, E1):
-  - Wisp: the Scottish voice "Fiona", high and slow and floaty (a wee ghost).
-  - Big Morag: Fiona again, deep and cosy.
-  - Dougie: a low, slow, sleepy voice (Rocko or Eddy, UK English).
-  - Ember: a bright young voice (Flo, UK English), with an "achoo".
-  - Storyteller: Fiona, warm and calm.
-  - If Fiona isn't installed, Moira (Irish) is used. **To add Fiona:** System Settings › Accessibility ›
-    Spoken Content › System voice › Manage Voices › English (Scotland) › Fiona.
-  - Names are spoken as they sound ("Eye-la" for Islay, "Grumble-guts") but spelled properly on screen.
+- Each page is **read aloud** in the friend's own voice. These were first the Mac's built-in voices;
+  since card 023 they are recorded clips that ship with the game (no Mac voices needed).
 - Pages turn by themselves when the friend finishes speaking. Space (or →) turns now, ← goes back, and the
   last page waits for Space to start. Esc skips the story.
 - The first time each player plays a level they hear the whole story; after that, only the ask, so replays
@@ -25,7 +17,7 @@ the friends tell a story and what they need help with ... Wisp will be a Scottis
 
 ## Code
 Stories: `src/config/stories.ts` (tested: every level has one, short sentences, ends with a question using the
-name). Voices: `voicePick.ts` (tested) and `Voice.ts`. Screen: `src/scenes/StoryScene.ts`, launched over the
+name). Voices: `Voice.ts` and the clips in `public/voices` (card 023). Screen: `src/scenes/StoryScene.ts`, launched over the
 paused `LevelScene`. Seen stories are saved per player in `extras.storiesSeen`.
 
 ## Toddler Check

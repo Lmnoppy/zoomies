@@ -194,8 +194,9 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
 ### Play 7: Audio
 - **When:** sounds and music.
 - **Steps:** a sound for every action (diamond ding scale, dash whoosh, jump boing, bubble pop, silly baddie noises); Celtic title tune and bagpipe level-end sting; normalise everything, defaults per G7; credit sources (A1).
-  Story voices use the browser's speech (`Voice.ts`, `voicePick.ts`): pick each friend's voice by name with
-  fallbacks, tune pitch and rate there, and keep the "Story voices" switch in Settings working (card 021).
+  Story voices are recorded clips in `public/voices` (card 023), never the Mac's voices: after changing a
+  story, re-record with `node scripts/make-voices.ts`, tune each friend's speed and pitch in `VOICE_STYLE`
+  (`Voice.ts`), credit the voices in `assets/CREDITS.md`, and keep the "Story voices" switch working.
 - **Output:** audio files and wiring. **Serves:** B4, B5 (Scottish flavour).
 
 ### Play 8: QA

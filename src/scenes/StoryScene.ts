@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { MENUS, VIEW } from '../config/tuning';
-import { pagesFor, spokenText, STORIES, storyText, type StoryPage, type StoryPicture } from '../config/stories';
+import { clipKey, pagesFor, STORIES, storyText, type StoryPage, type StoryPicture } from '../config/stories';
+import type { HeroId } from '../config/tuning';
 import { drawItem } from '../entities/Friends';
 import { HeroPicture } from '../entities/HeroPicture';
 import { storyImage, type StoryArtKey } from '../entities/storyArt';
@@ -15,7 +16,8 @@ const SEEN = 'storiesSeen';
 
 /**
  * The story before a level (card 021), shown over the paused level: the friend, big, tells what
- * happened in a few short pages and asks for help; each page is read aloud in the friend's own voice.
+ * happened in a few short pages and asks for help; each page is read aloud in the friend's own
+ * recorded voice (card 023).
  * Pages turn by themselves when the voice finishes; Space (or →) turns now, ← goes back. The last
  * page waits for Space and then the level starts. Esc skips the story. The first time each player
  * plays a level they hear it all; after that, just the ask.
@@ -34,6 +36,7 @@ export class StoryScene extends Phaser.Scene {
   private dots: Phaser.GameObjects.Arc[] = [];
   private go!: Phaser.GameObjects.Container;
   private teller!: Phaser.GameObjects.Container;
+  private hero: HeroId = 'logan';
 
   constructor() {
     super('story');
@@ -44,8 +47,9 @@ export class StoryScene extends Phaser.Scene {
     return !!STORIES[levelId];
   }
 
-  init(data: { levelId: string; hero: 'logan' | 'islay' }): void {
+  init(data: { levelId: string; hero: HeroId }): void {
     this.levelId = data.levelId;
+    this.hero = data.hero;
     const p = currentPlayer();
     const seen = (p?.extras[SEEN] as string[] | undefined) ?? [];
     this.pages = pagesFor(STORIES[data.levelId], seen.includes(data.levelId));
@@ -53,6 +57,14 @@ export class StoryScene extends Phaser.Scene {
     this.page = 0;
     this.ready = false;
     this.dots = [];
+  }
+
+  /** The friend's recorded voice for the pages we'll show (a missing clip just stays quiet). */
+  preload(): void {
+    if (!Voice.on) return;
+    const all = STORIES[this.levelId].pages;
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => undefined);
+    Voice.load(this, this.pages.map((p) => clipKey(this.levelId, all.indexOf(p), this.hero)));
   }
 
   create(): void {
@@ -116,7 +128,8 @@ export class StoryScene extends Phaser.Scene {
       if (last) return;
       this.turnTimer = this.time.delayedCall(1100, () => this.show(this.page + 1));
     };
-    if (Voice.on) Voice.say(spokenText(p, this.name), STORIES[this.levelId].speaker, next);
+    const key = clipKey(this.levelId, STORIES[this.levelId].pages.indexOf(p), this.hero);
+    if (Voice.on && this.cache.audio.exists(`voice-${key}`)) Voice.say(this, key, STORIES[this.levelId].speaker, next);
     else this.turnTimer = last ? undefined : this.time.delayedCall(2200 + p.text.length * 55, () => this.show(this.page + 1));
   }
 
