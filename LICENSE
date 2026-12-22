@@ -1,0 +1,40 @@
+Zoomies, starring Logan and Islay
+Copyright (c) 2026 Lmnoppy. All rights reserved.
+
+The game's own code, levels, stories, art (drawn in code and public/art/*.svg), music and sound effects
+are the copyright of Lmnoppy. No permission is given to copy, change or share them. This is a private
+family game; the licence may be opened up later.
+
+-------------------------------------------------------------------------------------------------------
+Third-party pieces the game ships with
+-------------------------------------------------------------------------------------------------------
+These keep their own licences, which are not changed by the notice above. Full credits are also in
+assets/CREDITS.md.
+
+1. Phaser 4.3.0 (the game engine, bundled into the built game)
+   https://phaser.io, https://github.com/phaserjs/phaser
+   MIT License. Copyright (c) 2026 Richard Davey, Phaser Studio Inc.
+   The full licence text is in THIRD_PARTY_LICENSES/phaser-MIT.md.
+
+2. Story voice "Alba" (public/voices/*.m4a, except Dougie's L04 clips)
+   Piper voice en_GB-alba-medium, https://huggingface.co/rhasspy/piper-voices
+   Trained on a Scottish English dataset from the University of Edinburgh,
+   https://datashare.ed.ac.uk/handle/10283/3270
+   Licence: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+   The clips were made with Piper and then sped up or slowed down, pitched and (for Wisp) given an echo
+   in the game.
+
+3. Story voice "Northern English male" (public/voices/L04-*.m4a, Dougie)
+   Piper voice en_GB-northern_english_male-medium, https://huggingface.co/rhasspy/piper-voices
+   Trained on https://www.openslr.org/83/
+   Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0),
+   https://creativecommons.org/licenses/by-sa/4.0/
+   These clips are changed versions (speed and pitch) and are shared under the same CC BY-SA 4.0 licence.
+
+-------------------------------------------------------------------------------------------------------
+Tools used to make the game, but not shipped with it
+-------------------------------------------------------------------------------------------------------
+- Piper text-to-speech (GPL-3.0-or-later), https://github.com/OHF-Voice/piper1-gpl, used only by
+  scripts/make-voices.ts to record the voice clips. Recorded audio is not covered by Piper's licence.
+- Vite, Vitest and TypeScript (development tools; see package-lock.json).
+- .claude/skills/: reference notes for development, with their own LICENSE and NOTICE files there.

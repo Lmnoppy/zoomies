@@ -1,6 +1,11 @@
 # Credits (playbook A1)
 
-Everything in Zoomies is drawn or synthesised in code (heroes, music, sound effects), except:
+Everything in Zoomies is drawn or synthesised in code (heroes, music, sound effects), except the pieces below. The game's
+licence and these pieces' licences are in `LICENSE` at the top of the project.
+
+## Game engine
+Phaser 4.3.0 (https://phaser.io), MIT License, Copyright (c) 2026 Richard Davey, Phaser Studio Inc.
+Full text: `THIRD_PARTY_LICENSES/phaser-MIT.md`.
 
 ## Friend pictures
 `public/art/*.svg`: made for this game from the storyboard (no outside sources).

@@ -1,7 +1,7 @@
 # 023: Recorded story voices
 
-**Status:** Code built; the clips are recorded once Piper and the two voices are downloaded (the developer
-OK'd it). Asked for by the developer: "can you generate your own voice sounds? i dont want to rely on mac
+**Status:** Built 2026-12-22, 27 clips (688 kB) recorded, waiting for the developer to listen to the samples.
+Asked for by the developer: "can you generate your own voice sounds? i dont want to rely on mac
 local voice". Serves B5, B8.
 
 ## How it plays
@@ -23,7 +23,8 @@ local voice". Serves B5, B8.
 
 ## Licences
 Piper is GPL but is only used to make the clips, never shipped. Alba is CC BY 4.0; the male voice is
-CC BY-SA 4.0. Both are credited in `assets/CREDITS.md` (A1).
+CC BY-SA 4.0. Both are credited in `assets/CREDITS.md` (A1) and listed in `LICENSE`, which also covers the
+game itself (all rights reserved, Lmnoppy) and Phaser (MIT).
 
 ## Toddler Check
 G5: voices carry the story for kids who can't read. G7: calm voices, no sudden loud sounds; the echo is soft.
