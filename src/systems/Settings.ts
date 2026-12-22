@@ -6,11 +6,14 @@
 export interface SettingsData {
   music: boolean;
   sound: boolean;
+  /** The friends read their stories aloud (card 021). */
+  voices: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsData = {
   music: true,
   sound: true,
+  voices: true,
 };
 
 export const NAME_MAX = 10;
@@ -31,6 +34,7 @@ export function loadSettings(storage: Pick<Storage, 'getItem'> | undefined): Set
     return {
       music: typeof raw.music === 'boolean' ? raw.music : d.music,
       sound: typeof raw.sound === 'boolean' ? raw.sound : d.sound,
+      voices: typeof raw.voices === 'boolean' ? raw.voices : d.voices,
     };
   } catch {
     return structuredClone(d); // broken data: just start fresh, never crash (G8)

@@ -16,6 +16,7 @@ import { HeroMotor } from '../systems/HeroMotor';
 import { Music } from '../systems/Music';
 import { GrabberRunner } from '../systems/GrabberRunner';
 import { BossRunner } from '../systems/BossRunner';
+import { StoryScene } from './StoryScene';
 import { clock, parTime } from '../systems/Score';
 import { Sfx } from '../systems/Sfx';
 import { BaddieRunner } from '../systems/BaddieRunner';
@@ -193,7 +194,15 @@ export class LevelScene extends Phaser.Scene {
     this.game.events.on(Phaser.Core.Events.BLUR, this.releaseKeys, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off(Phaser.Core.Events.BLUR, this.releaseKeys, this);
+      this.scene.stop('story');
     });
+
+    // The friend's story first (card 021): the level waits, paused, until it's told.
+    if (StoryScene.has(this.def.id)) {
+      this.scene.launch('story', { levelId: this.def.id, hero: this.startHero });
+      this.scene.pause();
+      this.events.once(Phaser.Scenes.Events.RESUME, () => this.releaseKeys());
+    }
   }
 
   update(_time: number, deltaMs: number): void {

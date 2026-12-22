@@ -32,6 +32,8 @@ interface CelebrateData {
  */
 export class CelebrateScene extends Phaser.Scene {
   private result!: CelebrateData;
+  /** The hero dancing in the middle (puts on a new hat the moment it's won). */
+  private dancer?: HeroPicture;
   private leaving = false;
   private escHold!: EscHold;
 
@@ -74,6 +76,7 @@ export class CelebrateScene extends Phaser.Scene {
 
     // The hero dances: a slow hop with squash and stretch.
     const pic = new HeroPicture(this, cx, 470, this.result.hero).setHat(currentPlayer()?.hat).setScale(2.4);
+    this.dancer = pic;
     this.add.existing(pic);
     this.tweens.add({ targets: pic, y: 430, scaleY: 2.7, scaleX: 2.2, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.tweens.add({ targets: pic, angle: { from: -6, to: 6 }, duration: 760, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -245,6 +248,7 @@ export class CelebrateScene extends Phaser.Scene {
         const puff = this.add.image(cx + Math.cos(a) * 120, 230 + Math.sin(a) * 120, 'puff').setTint(colours[i % colours.length]).setScale(0).setDepth(19);
         this.tweens.add({ targets: puff, scale: 1.6, duration: 400, delay: i * 60, ease: 'Back.Out' });
       }
+      if (isHat) this.dancer?.setHat(id);
       this.add.text(cx, 380, isHat ? 'New hat!' : 'New trail!', { fontFamily: FONT, fontSize: '36px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 8 }).setOrigin(0.5).setDepth(20);
     });
   }

@@ -17,7 +17,7 @@
 `CelebrateScene.showTreat()`.
 
 ## Not yet
-Choosing an older trail again (the newest is always on), and hats as treats (they need art).
+Choosing an older trail or hat again (the newest is always on). Hats were added in card 019.
 
 ## Toddler Check
 G1: treats are only ever earned, never lost. G5: a star and a colour, no reading needed. G7: no flashing.

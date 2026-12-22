@@ -13,8 +13,8 @@ describe('Settings', () => {
   });
   it('saves and loads back', () => {
     const s = mem();
-    saveSettings(s, { music: false, sound: true });
-    expect(loadSettings(s)).toEqual({ music: false, sound: true });
+    saveSettings(s, { music: false, sound: true, voices: false });
+    expect(loadSettings(s)).toEqual({ music: false, sound: true, voices: false });
   });
   it('survives broken or odd saved data', () => {
     const s = mem();

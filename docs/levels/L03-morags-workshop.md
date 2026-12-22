@@ -7,3 +7,5 @@
 
 **Lower route:** the speedway past Big Bruno has a secret tunnel underneath (feature card 015), open after the level has been
 finished once. The code in `src/levels/` is the source for the layout.
+
+**Boss:** Captain Grumbleguts guards his sack of nicked diamonds just before Morag's workshop: three bops and he gives up (feature card 019).

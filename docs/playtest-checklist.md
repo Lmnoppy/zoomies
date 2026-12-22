@@ -58,3 +58,13 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] 🏆 shows everyone's best. Settings › Players › Delete asks Y / N, and only Y deletes.
 - [ ] Mash every key on every screen: nothing breaks, no player is deleted, Settings never opens.
 - [ ] Did the kids recognise their own card? Did they go back for tunnels or diamonds to fill the %?
+
+## Boss, hats, bubbles and stories (cards 019–021)
+- [ ] Level 3: Captain Grumbleguts paces by his sack. Three bops (jump, dash or sword) and he slips and waddles off. Walking into him does nothing.
+- [ ] Hats: every other 100-diamond treat is a hat. "New hat!" at the party, then the hero wears it everywhere.
+- [ ] Level 4: falling in the loch without the water bubble splashes you back out. With it you sink, swim up with jump, and leap out at the top.
+- [ ] Level 5: with the fire bubble, Ember's sneezes just fizzle.
+- [ ] Each level opens with the friend's story, read aloud. Wisp sounds like a wee Scottish ghost. Space turns pages, Esc skips. Second time: only the ask.
+- [ ] Settings › Story voices off: no speaking, pages still turn.
+- [ ] Did the kids listen to the stories? Did they say the friend's name? Was the Captain fun, or too much?
+

@@ -33,7 +33,7 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 ## Baddies (silly, never scary)
 | Baddie | Behaviour | Defeat |
 |---|---|---|
-| Captain Grumbleguts & the Grabbers (bad guys and girls) | Run off with diamonds | Drop diamonds, slip on a banana, run away |
+| Captain Grumbleguts & the Grabbers (bad guys and girls) | Run off with diamonds; the Captain guards his sack in level 3 | Grabbers: any touch. The Captain: three bops (card 019). Drop diamonds, slip on a banana, run away |
 | Wolves (the Howlers) | Trot back and forth, howl off-key | Bounce on head → turns into a puppy and wags away |
 | Skeletons (Rattlebones) | Wobble along | Fall apart giggling, reassemble backwards |
 | Zombies (Snoozombies) | Very slow, yawn a lot | Tap → fall asleep snoring with a Zzz bubble |
@@ -44,7 +44,7 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 | Power-up | Effect | Duration |
 |---|---|---|
 | Shield bubble | Absorbs one hit with a pop | Until hit |
-| Fire / water bubbles (later) | Immune to Ember's puffs / swim in the loch | Until hit |
+| Fire / water bubbles | Ember's sneezes fizzle / swim in the loch (card 020) | The whole level |
 | Speed boots (later: needs a calm version, motion comfort) | Even faster, rainbow trail | 10 s |
 | Diamond magnet | Pulls nearby diamonds | 10 s |
 | Swords | Wooden → Iron → Crystal: bigger swipe and sparkle | Permanent upgrade |

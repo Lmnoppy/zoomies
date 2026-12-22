@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { VIEW, WORLD } from './config/tuning';
 import { BootScene } from './scenes/BootScene';
 import { CelebrateScene } from './scenes/CelebrateScene';
+import { StoryScene } from './scenes/StoryScene';
 import { LevelScene } from './scenes/LevelScene';
 import { PickScene } from './scenes/PickScene';
 import { TitleScene } from './scenes/TitleScene';
@@ -39,7 +40,7 @@ const game = new Phaser.Game({
       fixedStep: false,
     },
   },
-  scene: [BootScene, TitleScene, SettingsScene, PlayersScene, NewPlayerScene, ScoresScene, PickScene, MapScene, LevelScene, CelebrateScene],
+  scene: [BootScene, TitleScene, SettingsScene, PlayersScene, NewPlayerScene, ScoresScene, PickScene, MapScene, LevelScene, StoryScene, CelebrateScene],
 });
 
 // Handy in the browser console while developing (e.g. game.scene.dump()). Not in the build.

@@ -6,9 +6,11 @@ import { Music } from '../systems/Music';
 import { players, removePlayer, updatePlayers } from '../systems/Players';
 import { settings, updateSettings } from '../systems/Settings';
 import { Sfx } from '../systems/Sfx';
+import { Voice } from '../systems/Voice';
 
-type Row = 'music' | 'sound' | 'players' | 'back';
-const ROWS: Row[] = ['music', 'sound', 'players', 'back'];
+type Row = 'music' | 'sound' | 'voices' | 'players' | 'back';
+const ROWS: Row[] = ['music', 'sound', 'voices', 'players', 'back'];
+const TOGGLES = new Set<Row>(['music', 'sound', 'voices']);
 
 /**
  * Settings (hold S on the title screen, a grown-up place): music on/off, sound on/off, and deleting
@@ -47,9 +49,9 @@ export class SettingsScene extends Phaser.Scene {
     this.add.rectangle(VIEW.width / 2, VIEW.height / 2, 960, 560, 0x0a0828, 0.75).setStrokeStyle(3, 0xffffff, 0.35);
     this.add.text(VIEW.width / 2, 120, '⚙', { fontFamily: FONT, fontSize: '56px', color: '#ffd34d' }).setOrigin(0.5);
 
-    const labels: Record<Row, string> = { music: '♪  Music', sound: '🔊  Sound', players: '👤  Players', back: '⌂  Back' };
+    const labels: Record<Row, string> = { music: '♪  Music', sound: '🔊  Sound', voices: '💬  Story voices', players: '👤  Players', back: '⌂  Back' };
     ROWS.forEach((row, i) => {
-      const y = 210 + i * 110;
+      const y = 200 + i * 98;
       const c = this.add.container(VIEW.width / 2, y);
       const label = this.add.text(-420, 0, labels[row], { fontFamily: FONT, fontSize: '40px', color: '#ffd34d' }).setOrigin(0, 0.5);
       const value = this.add.text(-60, 0, '', { fontFamily: FONT, fontSize: '38px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 6 }).setOrigin(0, 0.5);
@@ -72,7 +74,7 @@ export class SettingsScene extends Phaser.Scene {
     this.who = Phaser.Math.Clamp(this.who, 0, Math.max(0, list.length - 1));
     ROWS.forEach((row, i) => {
       const v = this.values[i];
-      if (row === 'music' || row === 'sound') {
+      if (row === 'music' || row === 'sound' || row === 'voices') {
         v.setText(s[row] ? 'ON' : 'OFF').setColor(s[row] ? '#8fe388' : '#ff8ac0');
       } else if (row === 'players') {
         const p = list[this.who];
@@ -85,10 +87,10 @@ export class SettingsScene extends Phaser.Scene {
     this.pic = undefined;
     const p = list[this.who];
     if (p && !this.confirming) {
-      this.pic = new HeroPicture(this, VIEW.width / 2 - 100, 430 + 30, p.hero).setHat(p.hat).setScale(0.8);
+      this.pic = new HeroPicture(this, VIEW.width / 2 - 100, this.rows[3].y + 30, p.hero).setHat(p.hat).setScale(0.8);
       this.add.existing(this.pic);
-      this.values[2].setX(-20).setColor('#' + HEROES[p.hero].trail.toString(16).padStart(6, '0'));
-    } else this.values[2].setX(-60);
+      this.values[3].setX(-20).setColor('#' + HEROES[p.hero].trail.toString(16).padStart(6, '0'));
+    } else this.values[3].setX(-60);
     this.frame.setY(this.rows[this.index].y);
   }
 
@@ -110,12 +112,13 @@ export class SettingsScene extends Phaser.Scene {
       Sfx.for(this).select(this.index % 2 === 0);
       return this.refresh();
     }
-    if (row === 'music' || row === 'sound') {
+    if (TOGGLES.has(row)) {
       if (['ArrowLeft', 'ArrowRight', 'Space', 'Enter'].includes(e.code)) {
-        updateSettings((s) => (s[row] = !s[row]));
+        updateSettings((s) => (s[row as 'music'] = !s[row as 'music']));
         Music.for(this).refresh();
         Sfx.for(this).refresh();
-        Sfx.for(this).select(settings()[row]);
+        Sfx.for(this).select(settings()[row as 'music']);
+        if (row === 'voices') Voice.stop();
       }
       return this.refresh();
     }

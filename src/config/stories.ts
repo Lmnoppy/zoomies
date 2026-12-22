@@ -1,0 +1,98 @@
+import type { Speaker } from '../systems/voicePick';
+
+/**
+ * The story before each level (card 021): the friend says hello, tells what happened, and asks for
+ * help. Short sentences a grown-up can read along with; the friend also says them aloud.
+ * `{name}` is the player's name. The first time a player plays a level they hear the whole story;
+ * after that just the last page (the ask), so replays get going quickly.
+ */
+export type StoryPicture =
+  | { kind: 'heroes' }
+  | { kind: 'diamonds' }
+  | { kind: 'grabber' }
+  | { kind: 'boss' }
+  | { kind: 'items'; item: 'lantern' | 'tool' | 'egg' | 'cup'; count: number }
+  | { kind: 'power'; power: 'water' | 'fire' }
+  | { kind: 'none' };
+
+export interface StoryPage {
+  text: string;
+  picture: StoryPicture;
+}
+
+export interface Story {
+  speaker: Speaker;
+  pages: StoryPage[];
+}
+
+export const STORIES: Record<string, Story> = {
+  L01: {
+    speaker: 'narrator',
+    pages: [
+      { text: 'Far, far away, on a wee planet by a giant black hole, live Logan and Islay.', picture: { kind: 'heroes' } },
+      { text: 'They are super fast! Zoom, zoom, zoom!', picture: { kind: 'heroes' } },
+      { text: 'Oh no! The sneaky Grabbers are pinching the magic diamonds.', picture: { kind: 'grabber' } },
+      { text: 'Can you zoom across the meadow and grab the diamonds, {name}? Let’s go!', picture: { kind: 'diamonds' } },
+    ],
+  },
+  L02: {
+    speaker: 'wisp',
+    pages: [
+      { text: 'Hello! I’m Wisp, a wee ghost. Och, don’t be scared. I’m friendly!', picture: { kind: 'none' } },
+      { text: 'I live in an old castle, but I got lost in the Crystal Caves.', picture: { kind: 'none' } },
+      { text: 'And I dropped my five lanterns. Now it’s awfy dark!', picture: { kind: 'items', item: 'lantern', count: 5 } },
+      { text: 'Will you find my lanterns and take me home, {name}? Thank you!', picture: { kind: 'items', item: 'lantern', count: 5 } },
+    ],
+  },
+  L03: {
+    speaker: 'morag',
+    pages: [
+      { text: 'Hello! I’m Big Morag. I make the shiny diamonds in my workshop.', picture: { kind: 'diamonds' } },
+      { text: 'But a teeny mouse ran past, and I got such a fright!', picture: { kind: 'none' } },
+      { text: 'I dropped my four tools: my hammer, my spanner, my brush and my cog.', picture: { kind: 'items', item: 'tool', count: 4 } },
+      { text: 'And grumpy Captain Grumbleguts is sitting on a sack of my diamonds!', picture: { kind: 'boss' } },
+      { text: 'Can you find my tools, and bop the Captain three times, {name}? Off you go!', picture: { kind: 'items', item: 'tool', count: 4 } },
+    ],
+  },
+  L04: {
+    speaker: 'dougie',
+    pages: [
+      { text: 'Hello there. I’m Dougie the dino. I love bagpipe music… and naps.', picture: { kind: 'none' } },
+      { text: 'I had a wee nap on the hill, and my four eggs rolled away!', picture: { kind: 'items', item: 'egg', count: 4 } },
+      { text: 'There’s a loch by my nest. A water bubble lets you swim!', picture: { kind: 'power', power: 'water' } },
+      { text: 'Will you catch my eggs and bring them home to my nest, {name}? Thank you.', picture: { kind: 'items', item: 'egg', count: 4 } },
+    ],
+  },
+  L05: {
+    speaker: 'ember',
+    pages: [
+      { text: 'Hello… I’m Ember, the little fire dragon. Ah… ah… achoo!', picture: { kind: 'none' } },
+      { text: 'I’ve got a terrible cold, and I keep sneezing bubbles!', picture: { kind: 'none' } },
+      { text: 'Three warm honey drinks would make me all better.', picture: { kind: 'items', item: 'cup', count: 3 } },
+      { text: 'Grab the fire bubble, and my sneezes won’t bother you.', picture: { kind: 'power', power: 'fire' } },
+      { text: 'Will you bring me my warm drinks, {name}? Oh, thank you!', picture: { kind: 'items', item: 'cup', count: 3 } },
+    ],
+  },
+};
+
+/** How the speech voices should say our Scottish names (shown spelled properly on screen). */
+const SAY_AS: [RegExp, string][] = [
+  [/Logan/g, 'Logan'],
+  [/Islay/g, 'Eye-la'],
+  [/Grumbleguts/g, 'Grumble-guts'],
+];
+
+/** The text to show, with the player's name filled in. */
+export function storyText(page: StoryPage, name: string): string {
+  return page.text.replace('{name}', name);
+}
+
+/** The text to speak: same words, names spelled the way they sound. */
+export function spokenText(page: StoryPage, name: string): string {
+  return SAY_AS.reduce((t, [re, say]) => t.replace(re, say), storyText(page, name));
+}
+
+/** Which pages to show: the whole story the first time, then just the ask. */
+export function pagesFor(story: Story, seenBefore: boolean): StoryPage[] {
+  return seenBefore ? story.pages.slice(-1) : story.pages;
+}

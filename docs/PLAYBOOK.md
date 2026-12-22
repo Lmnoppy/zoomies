@@ -59,7 +59,7 @@ How the plan meets them (keep this table updated):
 
 ### Engineering guidelines (B1, B3)
 - **E1 Stack:** TypeScript, Phaser 4 (Arcade Physics), Vite, Vitest. Ask before adding any other npm package.
-- **E2 Structure:** `src/scenes/` (Boot, Title, Settings, Players, NewPlayer, Scores, Pick, Map, Level, Celebrate), `src/entities/`, `src/systems/`, `src/levels/`, `src/config/tuning.ts`.
+- **E2 Structure:** `src/scenes/` (Boot, Title, Settings, Players, NewPlayer, Scores, Pick, Map, Level, Story, Celebrate), `src/entities/`, `src/systems/`, `src/levels/`, `src/config/tuning.ts`.
 - **E3 Tuning:** every number someone might tweak lives in `tuning.ts`.
 - **E4 Testable logic:** timers, scoring, health, state machines in plain TS classes with Vitest tests.
 - **E5 Frame-rate safe:** movement uses `delta`; target 60 fps on the MacBook; pool diamonds, particles, puffs.
@@ -152,8 +152,14 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
   4. Few, slow, clearly signposted baddies; frequent automatic checkpoints; no deadly pits (G1).
   5. Lower routes (secret tunnels) are welcome for extra diamonds, but every way down needs a way back
      up at BOTH ends (a bounce pad), and the bottom 2 rows stay solid. See feature card 015 and `deepen()`.
-  6. Run `npm test`: the level tests check no pits, every diamond reachable, climbable both ways
-     (tunnels included), and each tunnel's way out. Add a test when you add a new kind of route.
+  6. Water (legend `v`, `+` = a diamond under water) is fine instead of ground: without a water bubble it
+     pops you out, with one you swim (card 020). Put the water bubble (`B`) on the path before the water.
+  7. A boss (`G`, Captain Grumbleguts) needs a flat patch of 9 tiles or so, away from the start (card 019).
+  8. Write the level's story in `src/config/stories.ts`: the friend says hello, what happened, what was lost,
+     and asks for help with `{name}`. 3 to 5 pages, short sentences (card 021).
+  9. Run `npm test`: the level tests check no pits, every diamond reachable, climbable both ways
+     (tunnels and water included), each tunnel's way out, and that every level has a story. Add a test when
+     you add a new kind of route.
 - **Output:** a level doc and level data. **Serves:** B6, B9, B10, B13.
 
 ### Play 4: Movement (the hero feel)
@@ -188,6 +194,8 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
 ### Play 7: Audio
 - **When:** sounds and music.
 - **Steps:** a sound for every action (diamond ding scale, dash whoosh, jump boing, bubble pop, silly baddie noises); Celtic title tune and bagpipe level-end sting; normalise everything, defaults per G7; credit sources (A1).
+  Story voices use the browser's speech (`Voice.ts`, `voicePick.ts`): pick each friend's voice by name with
+  fallbacks, tune pitch and rate there, and keep the "Story voices" switch in Settings working (card 021).
 - **Output:** audio files and wiring. **Serves:** B4, B5 (Scottish flavour).
 
 ### Play 8: QA

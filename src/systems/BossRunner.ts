@@ -51,7 +51,7 @@ export class BossRunner {
 
     this.hat = scene.add.graphics();
     drawCaptainHat(this.hat);
-    this.hat.setPosition(4, -BOSS.artBox * 0.86);
+    this.hat.setPosition(4, -BOSS.artBox * 0.8);
     this.art = scene.add.container(0, 0, [storyImage(scene, 'grabber', 0, 0, BOSS.artBox), this.hat]);
     this.stars = scene.add.container(0, -BOSS.artBox - 10).setVisible(false);
     for (let i = 0; i < 3; i++) {
@@ -155,7 +155,7 @@ export class BossRunner {
 }
 
 /** A captain's tricorn hat: dark with a gold trim and a gold star badge (storyboard colours). */
-function drawCaptainHat(g: Phaser.GameObjects.Graphics): void {
+export function drawCaptainHat(g: Phaser.GameObjects.Graphics): void {
   const pts = [
     new Phaser.Math.Vector2(-46, 6),
     new Phaser.Math.Vector2(-30, -22),
