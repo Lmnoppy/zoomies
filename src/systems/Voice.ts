@@ -16,6 +16,8 @@ export const VOICE_STYLE: Record<Speaker, { rate: number; echo: boolean; volume:
   ember: { rate: 1.15, echo: false, volume: 1 },
   // Zog: the deeper voice played a bit fast and high, so he sounds like a cheeky wee alien.
   zog: { rate: 1.22, echo: false, volume: 1 },
+  // Clover: a warm, bright Scottish mum bunny.
+  clover: { rate: 1.06, echo: false, volume: 1 },
 };
 
 /** Where a clip lives, relative to the page. */

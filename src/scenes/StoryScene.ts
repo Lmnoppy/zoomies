@@ -1,4 +1,5 @@
 import { Rocket } from '../entities/Rocket';
+import { Unicorn } from '../entities/Unicorn';
 import Phaser from 'phaser';
 import { MENUS, VIEW } from '../config/tuning';
 import { clipKey, pagesFor, STORIES, storyText, type StoryPage, type StoryPicture } from '../config/stories';
@@ -172,6 +173,16 @@ export class StoryScene extends Phaser.Scene {
       this.add.existing(ride);
       add(ride);
       this.tweens.add({ targets: ride, y: cy - 18, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    } else if (pic.kind === 'unicorn') {
+      // The hero on Thistle, galloping on the spot (card 025).
+      const rider = new HeroPicture(this, 0, 0, this.hero);
+      const thistle = new Unicorn(this, rider).setPosition(cx, cy + 80).setScale(2.4);
+      thistle.setPose('run');
+      this.add.existing(thistle);
+      add(thistle);
+      const gallop = (_t: number, ms: number) => thistle.active && thistle.update(ms / 1000);
+      this.events.on(Phaser.Scenes.Events.UPDATE, gallop);
+      thistle.once(Phaser.GameObjects.Events.DESTROY, () => this.events.off(Phaser.Scenes.Events.UPDATE, gallop));
     } else if (pic.kind === 'heroes') {
       for (let i = 0; i < 3; i++) {
         const s = this.add.star(cx - 160 + i * 160, cy, 5, 16, 36, 0xffd34d).setStrokeStyle(3, 0xffffff);

@@ -13,7 +13,7 @@ import { currentPlayer, levelPercent } from '../systems/Players';
 const WALK_Y = 260;
 
 /** Who lives in each world, shown on its stop. */
-const WHO: Record<string, StoryArtKey> = { L01: 'wolf', L02: 'wisp', L03: 'morag', L04: 'dougie', L05: 'dragon-well', L06: 'zog' };
+const WHO: Record<string, StoryArtKey> = { L01: 'wolf', L02: 'wisp', L03: 'morag', L04: 'dougie', L05: 'dragon-well', L06: 'zog', L07: 'clover' };
 
 /**
  * Level select (a little planet map): every level is open, so kids can go straight to a favourite.

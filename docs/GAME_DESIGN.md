@@ -33,6 +33,10 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
   orange spots and a curly tail. He flew his little saucer all the way to see the big black hole, bumped the asteroids
   and lost his 3 star sparks, so his saucer can't fly home. Quest: fly your rocket through the asteroids in front of the
   black hole, find the sparks and bring them to his saucer. Bumping a rock is just a soft boing (G1). Level 6 (card 024).
+- **Clover** (friendly rabbit) and **Thistle** (the unicorn, Scotland's national animal; names approved by the developer):
+  Clover's 4 baby bunnies are playing hide and seek in the bushes of the meadow by the forest and won't come home for
+  tea. Quest: ride Thistle (white, rainbow mane, gold horn, tartan saddle) and find the babies; only their wee ears peek
+  out of the bushes. Level 7, the last of this stage (card 025).
 
 ## Baddies (silly, never scary)
 | Baddie | Behaviour | Defeat |

@@ -232,6 +232,7 @@ export const THEMES = {
   workshop: { ground: 0x4caf6a, block: 0x5a5f8a, stroke: 0x33205e, shadowAlpha: 0.22, top: 0x86d98a, detail: 'pebble' },
   hills: { ground: 0x4cbf62, block: 0x6b4aa0, stroke: 0x2b1a66, shadowAlpha: 0.22, top: 0x8fe388, detail: 'grass' },
   volcano: { ground: 0x6b4a3a, block: 0x8a3b2a, stroke: 0x3a1a22, shadowAlpha: 0.25, top: 0xc0804a, detail: 'pebble' },
+  forest: { ground: 0x4cbf62, block: 0x6b4aa0, stroke: 0x2b1a66, shadowAlpha: 0.22, top: 0x8fe388, detail: 'flower' },
   space: { ground: 0x5a5470, block: 0x6e6888, stroke: 0x2a2440, shadowAlpha: 0, top: 0x9a94b8, detail: 'pebble' },
 } as const;
 

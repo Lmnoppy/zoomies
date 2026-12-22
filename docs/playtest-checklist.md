@@ -75,3 +75,10 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] Bumping a space rock: a soft boing, the rocket glides round it, no diamonds lost. Holding → never gets stuck behind a rock.
 - [ ] Zog's saucer door stays shut until all 3 star sparks are found; then it opens and the party has Zog dancing.
 - [ ] Did the kids find flying easy? Did they try to bump the rocks on purpose (that's fine)? Too fast or too slow?
+
+## Clover's Meadow: riding Thistle (card 025)
+- [ ] Level 7 opens with Clover's story; the first two pages show the hero on Thistle, galloping.
+- [ ] Riding: running and jumping are the same as usual, Thistle gallops, tucks her legs in jumps, and swishes her rainbow tail. Tab swaps the rider.
+- [ ] The baby bunnies peek out of bushes (ears showing). Each one found pops into the corner slots and the bush rustles.
+- [ ] Clover's burrow door stays shut until all 4 are found; at the party the babies hop about beside Clover.
+- [ ] Did the kids spot the ears? Did they love the unicorn? Did they want to ride her in other levels?

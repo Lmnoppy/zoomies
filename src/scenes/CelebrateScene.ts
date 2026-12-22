@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { MENUS, VIEW, type HeroId } from '../config/tuning';
 import { HeroPicture } from '../entities/HeroPicture';
-import { makeFriend, type FriendId } from '../entities/Friends';
+import { makeFriend, type FriendId, drawItem } from '../entities/Friends';
 import { LEVELS } from '../levels';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
@@ -86,6 +86,13 @@ export class CelebrateScene extends Phaser.Scene {
       const friend = makeFriend(this, id, cx + 230, 540).setScale(id === 'wisp' ? 1.6 : 1.3);
       if (id === 'wisp') friend.setY(380);
       if (id === 'ember') (friend as unknown as { getWell(): void }).getWell(); // all better at the party
+      // Clover's babies are home too, hopping about her (card 025).
+      if (id === 'clover') {
+        for (let i = 0; i < 4; i++) {
+          const baby = drawItem(this, 'bunny', cx + 370 + i * 58, 565, true, 1.3, i);
+          this.tweens.add({ targets: baby, y: 535, duration: 320, delay: i * 140, yoyo: true, repeat: -1, ease: 'Sine.Out' });
+        }
+      }
       this.tweens.add({ targets: friend, angle: { from: -8, to: 8 }, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       sfx.woo();
     }

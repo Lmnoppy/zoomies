@@ -29,6 +29,7 @@ const RECORD: Record<Speaker, { model: string; lengthScale: number }> = {
   morag: { model: 'en_GB-alba-medium', lengthScale: 0.95 },
   dougie: { model: 'en_GB-northern_english_male-medium', lengthScale: 1.15 },
   ember: { model: 'en_GB-alba-medium', lengthScale: 1.2 },
+  clover: { model: 'en_GB-alba-medium', lengthScale: 1.05 },
   zog: { model: 'en_GB-northern_english_male-medium', lengthScale: 1.3 },
 };
 

@@ -21,6 +21,7 @@ const STYLES: Record<FriendId, QuestStyle> = {
   morag: { item: 'tool', follows: false, dim: 0, home: [0x2ec4b6, 0x7f5539, 0xfff1a8] },
   dougie: { item: 'egg', follows: false, dim: 0, home: [0xddb892, 0x80b918, 0xfff3b0] },
   ember: { item: 'cup', follows: false, dim: 0, home: [0xc8553d, 0x8c3a2b, 0xffd166] },
+  clover: { item: 'bunny', follows: false, dim: 0, home: [0xb08968, 0x7f5539, 0xfff3b0] },
   zog: { item: 'spark', follows: false, dim: 0, home: [0x8d99ae, 0x3ec9b0, 0xfff3a0] },
 };
 
@@ -92,6 +93,14 @@ export class FriendQuestRunner {
       if (this.style.item !== 'egg') {
         scene.tweens.add({ targets: view, angle: { from: -6, to: 6 }, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       }
+      // Clover's babies hide in bushes: only their wee ears and faces peek out (card 025).
+      if (this.style.item === 'bunny') {
+        const bush = scene.add.graphics({ x: p.x, y: p.y + 6 }).setDepth(16);
+        bush.fillStyle(0x2c7a3a, 1).fillCircle(-26, 8, 22).fillCircle(26, 8, 22).fillCircle(0, 0, 26);
+        bush.fillStyle(0x4cbf62, 1).fillCircle(-18, 2, 14).fillCircle(14, -4, 14);
+        bush.fillStyle(0xff8fab, 1).fillCircle(-30, 0, 4).fillCircle(22, 10, 4);
+        view.setData('bush', bush);
+      }
       const item: Item = { view, glow, pos: { ...p } };
       if (this.style.item === 'egg') item.rollTo = this.rollStop(p);
       this.items.push(item);
@@ -120,6 +129,8 @@ export class FriendQuestRunner {
     const door = scene.add.container(f.x, f.y, [top, inside, this.doorPanel]).setDepth(5);
     // Zog's door is a wee hatch in the middle of his saucer.
     if (friendId === 'zog') door.setPosition(f.x, f.y - 92).setScale(0.5);
+    // Clover's is a round wee burrow door, a bit smaller than a house door.
+    if (friendId === 'clover') door.setScale(0.7);
     const n = level.items.length;
     level.items.forEach((_, i) => {
       const hole = scene.add.circle(-((n - 1) * 20) / 2 + i * 20, -170, 7, 0x2b2350);
@@ -231,6 +242,8 @@ export class FriendQuestRunner {
     if (!this.quest.collect(i)) return;
     const { view, glow } = this.items[i];
     this.sfx.lantern();
+    const bush = view.getData('bush') as Phaser.GameObjects.Graphics | undefined;
+    if (bush) this.scene.tweens.add({ targets: bush, scaleX: 1.12, scaleY: 0.92, duration: 110, yoyo: true, repeat: 1 });
     this.friend.cheer();
     this.scene.tweens.killTweensOf(view);
     view.setAngle(0);

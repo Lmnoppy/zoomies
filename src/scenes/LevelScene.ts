@@ -3,6 +3,7 @@ import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS
 import { STORYBOARD_EXTRAS } from '../config/palette';
 import { Hero } from '../entities/Hero';
 import { Rocket } from '../entities/Rocket';
+import { Unicorn } from '../entities/Unicorn';
 import { RocketMotor } from '../systems/RocketMotor';
 import { AsteroidRunner } from '../systems/AsteroidRunner';
 import { HeroPicture } from '../entities/HeroPicture';
@@ -56,6 +57,8 @@ export class LevelScene extends Phaser.Scene {
   private rocket?: Rocket;
   private flight?: RocketMotor;
   private asteroids?: AsteroidRunner;
+  /** Clover's Meadow (card 025): Thistle the unicorn, carrying the hero. */
+  private unicorn?: Unicorn;
   private wasWet = false;
   private bubbleIn = 0;
   /** Seconds since the level started (counts UP; only ever adds bonus points). */
@@ -117,6 +120,7 @@ export class LevelScene extends Phaser.Scene {
     this.rocket = undefined;
     this.flight = undefined;
     this.asteroids = undefined;
+    this.unicorn = undefined;
     this.forceArrowUntil = 0;
     this.elapsed = 0;
     this.bag = new DiamondBag(DIAMONDS.streakGap, Sfx.DING_SCALE.length);
@@ -151,6 +155,7 @@ export class LevelScene extends Phaser.Scene {
     this.registry.set('lastLevel', this.levelIndex);
     this.physics.add.collider(this.hero, solids);
     if (this.def.flying) this.boardRocket();
+    if (this.def.ride === 'unicorn') this.mountUnicorn();
     this.buildOneWays();
     this.buildCrystals();
     this.buildBouncePads();
@@ -260,6 +265,16 @@ export class LevelScene extends Phaser.Scene {
     this.flight = new RocketMotor();
   }
 
+  /** Clover's Meadow: the hero sits on Thistle. Running and jumping are the same; Thistle gallops. */
+  private mountUnicorn(): void {
+    const hero = this.hero;
+    hero.remove(hero.picture);
+    this.unicorn = new Unicorn(this, hero.picture);
+    hero.add(this.unicorn);
+    // A wider shadow under Thistle's hooves.
+    this.shadow.setSize(HERO.width * 2.4, 14);
+  }
+
   /** One frame of flying. Returns true while zooming (for the speed trail). */
   private fly(dt: number): boolean {
     const k = this.keys;
@@ -308,7 +323,13 @@ export class LevelScene extends Phaser.Scene {
     if (body.velocity.y > out.maxFallSpeed) body.setVelocityY(out.maxFallSpeed);
     this.updateWater(k.space.isDown || k.up.isDown || k.w.isDown, out.vx, dt);
     this.hero.face(out.facing);
-    this.hero.picture.setPose(out.state);
+    if (this.unicorn) {
+      // Riding: the hero sits still on the saddle and Thistle does the running.
+      this.hero.picture.setPose('idle');
+      this.unicorn.face(out.facing);
+      this.unicorn.setPose(out.state);
+      this.unicorn.update(dt);
+    } else this.hero.picture.setPose(out.state);
     this.placeShadow();
     this.updateLookAhead(out.facing, dt);
 
@@ -327,8 +348,10 @@ export class LevelScene extends Phaser.Scene {
       for (let i = 0; i < 6; i++) this.sparkle(this.hero.x, this.hero.y, (i / 6) * Math.PI * 2);
     }
     // Flying pose while floating: lean forward into the flight, like a superhero.
-    this.hero.picture.setFloat(out.floating);
-    this.hero.picture.tilt(out.floating ? 16 * out.facing : 0);
+    if (!this.unicorn) {
+      this.hero.picture.setFloat(out.floating);
+      this.hero.picture.tilt(out.floating ? 16 * out.facing : 0);
+    } else this.unicorn.angle = out.floating ? -8 * out.facing : 0;
     if (out.floating) {
       this.sparkleTimer -= dt;
       if (this.sparkleTimer <= 0) {

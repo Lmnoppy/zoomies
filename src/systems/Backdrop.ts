@@ -8,7 +8,7 @@ import { drawBlackHole } from './BlackHole';
  * (docs/STYLE_GUIDE.md). Used by the title, pick and level scenes. `scrollWidth` is how far the
  * camera can travel (0 for still screens).
  */
-export type BackdropTheme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano' | 'space';
+export type BackdropTheme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano' | 'space' | 'forest';
 
 /** Which storyboard scene each world uses. Worlds the storyboard doesn't show borrow the nearest one. */
 export const SKY_FOR: Record<BackdropTheme, SkyLook> = {
@@ -17,6 +17,7 @@ export const SKY_FOR: Record<BackdropTheme, SkyLook> = {
   workshop: STORYBOARD_SKY.castle,
   caves: STORYBOARD_SKY.caves,
   volcano: STORYBOARD_SKY.volcano,
+  forest: STORYBOARD_SKY.meadow,
   // Out in space (card 024): deep night all the way down, warm near the black hole's glow.
   space: { top: 0x05041a, mid: 0x140f3d, hor: 0x2b1a66, far: 0x3a2f6b, hill: 0x2b2450, near: 0x5a5470, edge: 0x9a94b8 },
 };
@@ -86,6 +87,12 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: B
   wave(scene, 0.15, c.far, 390, 45, 180, -80, scrollWidth, 11);
   wave(scene, 0.3, c.hill, 495, 22, 140, -75, scrollWidth, 23);
   wave(scene, 0.45, c.near, 604, 8, 320, -70, scrollWidth, 31);
+
+  // Clover's forest: round friendly trees between the hill bands (card 025).
+  if (theme === 'forest') {
+    trees(scene, 0.22, 470, 0.7, scrollWidth, 3, -78);
+    trees(scene, 0.38, 560, 1, scrollWidth, 7, -73);
+  }
 
   // Dougie's loch, glinting at the far end of the hills.
   if (theme === 'hills') {
@@ -177,5 +184,20 @@ function buildSpace(scene: Phaser.Scene, scrollWidth: number): void {
       g.fillStyle(0x6e6888, alpha).fillEllipse(x, yy, s * 2, s * 1.6);
       g.fillStyle(0x9a94b8, alpha * 0.8).fillEllipse(x + s * 0.3, yy - s * 0.3, s, s * 0.7);
     }
+  }
+}
+
+/** A row of round, friendly trees standing on `baseY` (parallax `factor`, size `scale`). Still, no motion. */
+function trees(scene: Phaser.Scene, factor: number, baseY: number, scale: number, scrollWidth: number, seed: number, depth: number): void {
+  const g = scene.add.graphics().setScrollFactor(factor, 0).setDepth(depth);
+  const rnd = seeded(seed);
+  const greens = [0x2c7a3a, 0x2a9d8f, 0x3e8f4f];
+  for (let x = -40; x < VIEW.width + scrollWidth * factor + 200; x += (90 + rnd() * 120) * scale) {
+    const h = (90 + rnd() * 70) * scale;
+    const r = (34 + rnd() * 22) * scale;
+    g.fillStyle(0x6b4a3a, 1).fillRect(x - 6 * scale, baseY - h, 12 * scale, h);
+    const c = greens[Math.floor(rnd() * greens.length)];
+    g.fillStyle(c, 1).fillCircle(x, baseY - h, r).fillCircle(x - r * 0.7, baseY - h + r * 0.4, r * 0.7).fillCircle(x + r * 0.7, baseY - h + r * 0.4, r * 0.7);
+    g.fillStyle(0xffffff, 0.12).fillCircle(x - r * 0.3, baseY - h - r * 0.3, r * 0.45);
   }
 }

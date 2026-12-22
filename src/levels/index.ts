@@ -4,10 +4,11 @@ import { L03 } from './L03-workshop';
 import { L04 } from './L04-hills';
 import { L05 } from './L05-volcano';
 import { L06 } from './L06-space';
+import { L07 } from './L07-forest';
 import type { FriendId } from '../entities/Friends';
 import type { LevelData } from './parseLevel';
 
-export type Theme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano' | 'space';
+export type Theme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano' | 'space' | 'forest';
 
 export interface LevelDef {
   id: string;
@@ -16,6 +17,8 @@ export interface LevelDef {
   quest?: FriendId;
   /** The space level (card 024): the hero rides a rocket and flies instead of running and jumping. */
   flying?: boolean;
+  /** Clover's Meadow (card 025): the hero rides Thistle the unicorn (same running and jumping). */
+  ride?: 'unicorn';
   map: string[];
   data: LevelData;
 }
@@ -28,4 +31,5 @@ export const LEVELS: LevelDef[] = [
   { id: 'L04', theme: 'hills', quest: 'dougie', ...L04 },
   { id: 'L05', theme: 'volcano', quest: 'ember', ...L05 },
   { id: 'L06', theme: 'space', quest: 'zog', flying: true, ...L06 },
+  { id: 'L07', theme: 'forest', quest: 'clover', ride: 'unicorn', ...L07 },
 ];

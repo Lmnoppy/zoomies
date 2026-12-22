@@ -1,7 +1,7 @@
 import type { HeroId } from './tuning';
 
 /** Who tells a story: the level's friend, or the storyteller in level 1. */
-export type Speaker = 'narrator' | 'wisp' | 'morag' | 'dougie' | 'ember' | 'zog';
+export type Speaker = 'narrator' | 'wisp' | 'morag' | 'dougie' | 'ember' | 'zog' | 'clover';
 
 /**
  * The story before each level (card 021): the friend says hello, tells what happened, and asks for
@@ -14,8 +14,9 @@ export type StoryPicture =
   | { kind: 'diamonds' }
   | { kind: 'grabber' }
   | { kind: 'boss' }
-  | { kind: 'items'; item: 'lantern' | 'tool' | 'egg' | 'cup' | 'spark'; count: number }
+  | { kind: 'items'; item: 'lantern' | 'tool' | 'egg' | 'cup' | 'spark' | 'bunny'; count: number }
   | { kind: 'rocket' }
+  | { kind: 'unicorn' }
   | { kind: 'power'; power: 'water' | 'fire' }
   | { kind: 'none' };
 
@@ -85,6 +86,16 @@ export const STORIES: Record<string, Story> = {
       { text: 'My three star sparks fell out, and my saucer can’t fly without them.', picture: { kind: 'items', item: 'spark', count: 3 } },
       { text: 'Hop in your rocket! Fly up, down and along. Bumping a rock just goes boing.', picture: { kind: 'rocket' } },
       { text: 'Will you find my star sparks, {name}? Thank you!', picture: { kind: 'items', item: 'spark', count: 3 } },
+    ],
+  },
+  L07: {
+    speaker: 'clover',
+    pages: [
+      { text: 'Hello! I’m Clover the rabbit. And this is Thistle, the magic unicorn!', picture: { kind: 'unicorn' } },
+      { text: 'Thistle loves to run. Hop on, and you can gallop like the wind!', picture: { kind: 'unicorn' } },
+      { text: 'My four baby bunnies are playing hide and seek, and they won’t come home for tea.', picture: { kind: 'items', item: 'bunny', count: 4 } },
+      { text: 'They’re hiding in the bushes. Look for their wee ears!', picture: { kind: 'items', item: 'bunny', count: 4 } },
+      { text: 'Will you find my babies and bring them home, {name}? Thank you!', picture: { kind: 'items', item: 'bunny', count: 4 } },
     ],
   },
 };

@@ -8,7 +8,7 @@ import { storyImage } from './storyArt';
  * Each friend is a Container with its feet at y = 0 (Wisp floats, so Wisp's is its middle) and a
  * `cheer()` wiggle. Java analogy: a small factory keyed by an enum.
  */
-export type FriendId = 'wisp' | 'morag' | 'dougie' | 'ember' | 'zog';
+export type FriendId = 'wisp' | 'morag' | 'dougie' | 'ember' | 'zog' | 'clover';
 
 export interface Friend extends Phaser.GameObjects.Container {
   cheer(): void;
@@ -22,7 +22,7 @@ export function makeFriend(scene: Phaser.Scene, id: FriendId, x: number, y: numb
 }
 
 /** How big each storyboard picture is drawn (px square). */
-const FRIEND_BOX = { morag: 175, dougie: 180, ember: 180, zog: 170 } as const;
+const FRIEND_BOX = { morag: 175, dougie: 180, ember: 180, zog: 170, clover: 160 } as const;
 
 /**
  * Morag, Dougie and Ember stand on the ground and bob gently. Pictures come from the storyboard (A4),
@@ -58,7 +58,7 @@ class GroundFriend extends Phaser.GameObjects.Container implements Friend {
 
 /* ---------- The lost things (quest items) ---------- */
 
-export type ItemKind = 'lantern' | 'tool' | 'egg' | 'cup' | 'spark';
+export type ItemKind = 'lantern' | 'tool' | 'egg' | 'cup' | 'spark' | 'bunny';
 
 /** Draw quest item `index` (tools differ by index). `found` items are bright; missing ones pale. */
 export function drawItem(scene: Phaser.Scene, kind: ItemKind, x: number, y: number, found: boolean, scale = 1, index = 0): Phaser.GameObjects.Container {
@@ -81,7 +81,17 @@ function paintItem(g: Phaser.GameObjects.Graphics, kind: ItemKind, found: boolea
   g.clear();
   const pale = 0xb8c0d9;
   g.lineStyle(3, INK, 1);
-  if (kind === 'spark') {
+  if (kind === 'bunny') {
+    // Clover's baby bunnies (card 025): a wee round bunny with long ears, sitting up.
+    const fur = found ? [0xf6ead8, 0xd9c2a5, 0xffffff, 0xc9a27e][index % 4] : pale;
+    g.fillStyle(fur, 1).fillEllipse(-7, -22, 9, 24).fillEllipse(7, -22, 9, 24);
+    g.strokeEllipse(-7, -22, 9, 24).strokeEllipse(7, -22, 9, 24);
+    g.fillStyle(found ? 0xffb3c7 : 0xd0d5e6, 1).fillEllipse(-7, -22, 4, 15).fillEllipse(7, -22, 4, 15);
+    g.fillStyle(fur, 1).fillEllipse(0, 4, 34, 28).strokeEllipse(0, 4, 34, 28);
+    g.fillStyle(fur, 1).fillCircle(0, -6, 13).strokeCircle(0, -6, 13);
+    g.fillStyle(INK, 1).fillCircle(-5, -8, 2.5).fillCircle(5, -8, 2.5);
+    g.fillStyle(0xff8fab, 1).fillCircle(0, -3, 2.5);
+  } else if (kind === 'spark') {
     // Zog's star sparks (card 024): a fat glowing star with a soft halo.
     if (found) g.fillStyle(0xfff3a0, 0.35).fillCircle(0, 0, 24);
     const pts = Array.from({ length: 10 }, (_, i) => {
@@ -166,6 +176,19 @@ export function drawHome(scene: Phaser.Scene, id: FriendId, x: number, y: number
     g.lineStyle(3, 0x8d5524, 1).strokeEllipse(-130, -10, 120, 36).strokeEllipse(130, -10, 120, 36);
     g.fillStyle(0xfff3b0, 1).fillEllipse(-140, -24, 22, 28).fillEllipse(-118, -22, 22, 28).fillEllipse(130, -24, 22, 28);
     g.lineStyle(4, INK, 1);
+  } else if (id === 'clover') {
+    // Clover's burrow: a round grassy hill with a round wooden door, flowers, and a big tree beside it.
+    g.fillStyle(0x7f5539, 1).fillRect(150, -330, 34, 330).strokeRect(150, -330, 34, 330);
+    g.fillStyle(0x2c7a3a, 1).fillCircle(167, -360, 80).fillCircle(110, -320, 55).fillCircle(225, -320, 55);
+    g.fillStyle(0x4cbf62, 1).fillCircle(150, -380, 45).fillCircle(200, -350, 35);
+    // A half-dome hill sitting on the ground.
+    g.fillStyle(0x6cc24a, 1).beginPath().arc(0, 0, 175, Math.PI, 0, false).closePath().fillPath();
+    g.lineStyle(4, INK, 1).beginPath().arc(0, 0, 175, Math.PI, 0, false).strokePath();
+    g.fillStyle(0x8fe388, 0.8).fillEllipse(-50, -120, 140, 46);
+    for (const [fx, fy, c] of [[-120, -40, 0xff8fab], [-90, -80, 0xffd166], [110, -60, 0xc58cff], [130, -20, 0xff8fab], [-140, -10, 0xffffff]] as const) {
+      g.fillStyle(c, 1).fillCircle(fx, fy, 7);
+      g.fillStyle(0xffd166, 1).fillCircle(fx, fy, 2.5);
+    }
   } else if (id === 'zog') {
     // Zog's wee flying saucer, parked on a big flat space rock: a silver dish, a glass dome and a
     // ring of lights. The door sits in the middle of the dish (drawn by the quest runner).
