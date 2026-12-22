@@ -86,7 +86,7 @@ describe('Players', () => {
     expect(highScores(d).find((h) => h.name === 'Ann')!.total).toBe(17000);
   });
   it('players saved before the heroes were renamed keep their hero, scores and hats', () => {
-    const old = { players: [{ id: 'a', name: 'Finn', hero: 'islay', created: 1, levels: { L01: { done: true, bestGems: 9, bestScore: 900 } }, best: 900, hat: 'crown', extras: {} }, { id: 'b', name: 'Amy', hero: 'logan', created: 2, levels: {}, best: 0, extras: {} }, { id: 'c', name: 'Eve', hero: 'isa', created: 3, levels: {}, best: 0, extras: {} }], current: 'a' };
+    const old = { players: [{ id: 'a', name: 'Finn', hero: 'm-old', created: 1, levels: { L01: { done: true, bestGems: 9, bestScore: 900 } }, best: 900, hat: 'crown', extras: {} }, { id: 'b', name: 'Amy', hero: 'r-old', created: 2, levels: {}, best: 0, extras: {} }, { id: 'c', name: 'Eve', hero: 'isa', created: 3, levels: {}, best: 0, extras: {} }], current: 'a' };
     const data = loadPlayers({ getItem: () => JSON.stringify(old) });
     expect(data.players.map((p) => p.hero)).toEqual(['islay', 'logan', 'islay']);
     expect(data.players[0].levels.L01.bestScore).toBe(900);

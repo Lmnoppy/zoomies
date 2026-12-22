@@ -17,7 +17,7 @@ export function parseDevStart(search: string, levelCount: number): DevStart | un
   if (raw === null) return undefined;
   const n = Number.parseInt(raw, 10);
   if (!Number.isFinite(n) || n < 1 || n > levelCount) return undefined;
-  // Islay (and her old names Isa and Islay, so saved bookmarks still work).
+  // Islay (and her older names, so saved bookmarks still work).
   const h = params.get('hero')?.toLowerCase() ?? '';
   const hero: HeroId = h.startsWith('i') || h.startsWith('m') ? 'islay' : 'logan';
   return { level: n - 1, hero };

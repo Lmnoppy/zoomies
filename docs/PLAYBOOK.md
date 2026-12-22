@@ -20,7 +20,7 @@ Every decision must trace back to one of these. If a task doesn't serve one, que
 | B2 | Keyboard only: arrow keys or WASD, Space and a few more keys. **No mouse.** |
 | B3 | Lightweight: no large 3D engine; a small 2D/3D engine is OK. |
 | B4 | For **toddlers**: simple, safe, fun. |
-| B5 | Two heroes: **Logan** (Scottish boy) and **Islay** (Scottish girl). Renamed by the developer on 2026-12-22 (they were Logan and Islay; card 022). |
+| B5 | Two heroes: **Logan** (Scottish boy) and **Islay** (Scottish girl). Renamed by the developer on 2026-12-22 (card 022). |
 | B6 | Super speed like Sonic, the Flash and Superman. |
 | B7 | Baddies: bad guys and girls, a **fire dragon**, an **orc**, **wolves**, **zombies**, **skeletons**. |
 | B8 | Friends: a **friendly ghost**, a **friendly monster** (Monsters Inc style), a **friendly dinosaur**, each with a name and backstory. |
