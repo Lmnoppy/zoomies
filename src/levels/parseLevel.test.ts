@@ -99,6 +99,24 @@ describe.each(GROUND_LEVELS)('$id: Toddler Rules checked on the real map', ({ ma
     expect(unreachable).toEqual([]);
   });
 
+  it('nothing sits in a gap too low for the hero (or a rider on Thistle) to get into', () => {
+    // A block hanging just above the ground makes a slot the hero can't fit in. Everything the hero
+    // must reach (diamonds, lost things, power-ups) and every baddie and Grabber needs headroom.
+    const room = HERO.height + 8;
+    const t = data.tile;
+    const surfaces = [...data.solids, ...data.oneWays];
+    const over = (r: { x: number; w: number }, x: number) => x > r.x && x < r.x + r.w;
+    const headroom = (x: number, y: number) => {
+      const floor = Math.min(...surfaces.filter((s) => over(s, x) && s.y >= y).map((s) => s.y));
+      const ceilings = data.solids.filter((s) => over(s, x) && s.y + s.h <= y).map((s) => s.y + s.h);
+      return ceilings.length ? floor - Math.max(...ceilings) : Infinity;
+    };
+    const things = [...data.diamonds, ...data.items, ...data.powerUps].map((p) => ({ x: p.x, y: p.y, what: 'thing' }));
+    const walkers = [...data.baddies, ...data.grabbers].map((b) => ({ x: b.x, y: b.y - t / 2, what: 'baddie' }));
+    const cramped = [...things, ...walkers].filter((p) => headroom(p.x, p.y) < room);
+    expect(cramped).toEqual([]);
+  });
+
   it('baddies stand on the ground, away from the start, and never walk into a wall or pad (M3)', () => {
     const t = data.tile;
     for (const b of [...data.baddies, ...data.grabbers]) {
