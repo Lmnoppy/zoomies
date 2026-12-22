@@ -24,7 +24,8 @@ local voice". Serves B5, B8.
 ## Licences
 Piper is GPL but is only used to make the clips, never shipped. Alba is CC BY 4.0; the male voice is
 CC BY-SA 4.0. Both are credited in `assets/CREDITS.md` (A1) and listed in `LICENSE`, which also covers the
-game itself (all rights reserved, Lmnoppy) and Phaser (MIT).
+game itself (non-commercial: PolyForm Noncommercial for code, CC BY-NC 4.0 for art, stories and sounds)
+and Phaser (MIT).
 
 ## Toddler Check
 G5: voices carry the story for kids who can't read. G7: calm voices, no sudden loud sounds; the echo is soft.

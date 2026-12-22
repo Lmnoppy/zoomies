@@ -28,3 +28,10 @@ What's here:
 ## Getting started on your Mac
 1. Install Node.js LTS (nodejs.org) and, optionally, Tiled (mapeditor.org).
 2. Run `claude` in this folder and ask for the next play, e.g. "Next play?" or "Run the Movement play for M1."
+
+## Licence
+Free for anything non-commercial. The code is under the PolyForm Noncommercial License 1.0.0, and the
+game's own characters, stories, art, music and sounds are under CC BY-NC 4.0 (credit "Zoomies by
+Lmnoppy"). Phaser (MIT) and the story voices (CC BY 4.0 and CC BY-SA 4.0) keep their own licences.
+Details: [LICENSE](LICENSE) and [assets/CREDITS.md](assets/CREDITS.md).
+
