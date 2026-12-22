@@ -38,7 +38,7 @@ export class NewPlayerScene extends Phaser.Scene {
     const cx = VIEW.width / 2;
     // Both heroes wave hello either side of a big name box with a blinking line: "type here".
     const a = new HeroPicture(this, cx - 420, 470, 'logan').setScale(2.2);
-    const b = new HeroPicture(this, cx + 420, 470, 'islay').setScale(2.2);
+    const b = new HeroPicture(this, cx + 420, 470, 'isa').setScale(2.2);
     b.face(-1);
     this.add.existing(a);
     this.add.existing(b);

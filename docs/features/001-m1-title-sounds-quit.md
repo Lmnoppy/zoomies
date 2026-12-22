@@ -10,7 +10,7 @@
 - **Title:** sky, the black hole swirl, the big ZOOMIES logo, and both heroes zipping in. A big
   pulsing key icon means "press a key". Any key (except Esc) starts.
 - **Pick:** two big hero cards. Left/right moves a glowing frame, each move plays a little chime
-  (Logan's is lower, Islay's higher). Space or Enter picks; 1 and 2 pick directly.
+  (Logan's is lower, Isa's higher). Space or Enter picks; 1 and 2 pick directly.
 - **Sounds:** soft synthesised blips, made in code with Web Audio (no downloads, nothing to credit):
   jump *boing*, landing *thump*, dash *whoosh*, swap *pop-chime*, start jingle. Volume follows G7
   (SFX 0.7, gentle attack, no sudden loud sounds).
@@ -40,7 +40,7 @@ B2, B4 (G2, G5, G7, G8), B5 (pick screen), B6 (dash whoosh), B12/B13 (title swir
 3. QA and Toddler Check.
 
 ## Later (M1b, Movement play)
-Logan's Thunder Dash, Islay's Star Spin, Celtic title tune and recorded catchphrases (Audio play).
+Logan's Thunder Dash, Isa's Star Spin, Celtic title tune and recorded catchphrases (Audio play).
 
 ## Skills used
 `phaser-core` (scene lifecycle: reset state in `init`, remove listeners on shutdown, transitions with
@@ -60,4 +60,4 @@ rest, no shake, no hit-stop, no flashes), `platformer` (landing needs real air t
 **Delights:** the zip-in on the title, the chimes on Pick, landing dust.
 
 ## QA (2026-12-19)
-Typecheck, 19 Vitest tests and build pass. Browser run: Title → Pick (chose Islay) → Level → hold Esc → Title.
+Typecheck, 19 Vitest tests and build pass. Browser run: Title → Pick (chose Isa) → Level → hold Esc → Title.

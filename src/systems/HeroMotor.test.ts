@@ -145,23 +145,23 @@ describe('HeroMotor', () => {
     expect(out.landed).toBe(false);
   });
 
-  describe('Star Spin (Islay)', () => {
-    const islay = () => new HeroMotor(HERO, HEROES.islay.special);
+  describe('Star Spin (Isa)', () => {
+    const isa = () => new HeroMotor(HERO, HEROES.isa.special);
     const press = { ...none, jumpPressed: true, jumpHeld: true };
 
     it('gets exactly one extra jump in the air', () => {
-      const m = islay();
+      const m = isa();
       m.step(none, ground, DT);
       m.step(press, ground, DT);
       frames(m, 20, none, { ...air, vy: -200 });
       const spin = m.step(press, { ...air, vy: -100 }, DT);
-      expect(spin).toMatchObject({ airJumped: true, jumpVy: HEROES.islay.special.airJumpVelocity });
+      expect(spin).toMatchObject({ airJumped: true, jumpVy: HEROES.isa.special.airJumpVelocity });
       frames(m, 5, none, air);
       expect(m.step(press, air, DT).airJumped).toBe(false);
     });
 
     it('gets the spin back after landing', () => {
-      const m = islay();
+      const m = isa();
       m.step(none, ground, DT);
       m.step(press, ground, DT);
       frames(m, 20, none, air);
@@ -173,7 +173,7 @@ describe('HeroMotor', () => {
     });
 
     it('walking off a ledge and pressing late still gives a normal jump first (coyote)', () => {
-      const m = islay();
+      const m = isa();
       m.step(none, ground, DT);
       const out = m.step(press, air, DT);
       expect(out.jumped).toBe(true);
@@ -181,9 +181,9 @@ describe('HeroMotor', () => {
     });
 
     it('floats slowly only while Space is held and falling', () => {
-      const m = islay();
+      const m = isa();
       const held = { ...none, jumpHeld: true };
-      expect(m.step(held, { ...air, vy: 300 }, DT)).toMatchObject({ floating: true, extraGravity: 0, maxFallSpeed: HEROES.islay.special.floatFallSpeed });
+      expect(m.step(held, { ...air, vy: 300 }, DT)).toMatchObject({ floating: true, extraGravity: 0, maxFallSpeed: HEROES.isa.special.floatFallSpeed });
       expect(m.step(held, { ...air, vy: -300 }, DT).floating).toBe(false);
       expect(m.step(none, { ...air, vy: 300 }, DT)).toMatchObject({ floating: false, maxFallSpeed: HERO.maxFallSpeed });
     });
@@ -198,13 +198,13 @@ describe('HeroMotor', () => {
   });
 
   it('swapping hero in mid-air cannot refill spins', () => {
-    const m = new HeroMotor(HERO, HEROES.islay.special);
+    const m = new HeroMotor(HERO, HEROES.isa.special);
     m.step(none, ground, DT);
     m.step({ ...none, jumpPressed: true }, ground, DT);
     frames(m, 20, none, air);
     expect(m.step({ ...none, jumpPressed: true }, air, DT).airJumped).toBe(true);
     m.setSpecial(HEROES.logan.special);
-    m.setSpecial(HEROES.islay.special);
+    m.setSpecial(HEROES.isa.special);
     expect(m.step({ ...none, jumpPressed: true }, air, DT).airJumped).toBe(false);
   });
 });

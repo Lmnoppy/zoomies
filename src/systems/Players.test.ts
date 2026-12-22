@@ -27,7 +27,7 @@ describe('Players', () => {
     const s = mem();
     const d: PlayersData = { players: [] };
     const p = addPlayer(d, 'Isla')!;
-    p.hero = 'islay';
+    p.hero = 'isa';
     recordLevel(p, 'L01', { gems: 40, score: 9000, seconds: 70 });
     savePlayers(s, d);
     expect(loadPlayers(s)).toEqual(d);
@@ -85,4 +85,12 @@ describe('Players', () => {
     expect(a.scoreEver).toBe(17000);
     expect(highScores(d).find((h) => h.name === 'Ann')!.total).toBe(17000);
   });
+  it('players saved before the heroes were renamed keep their hero, scores and hats', () => {
+    const old = { players: [{ id: 'a', name: 'Finn', hero: 'islay', created: 1, levels: { L01: { done: true, bestGems: 9, bestScore: 900 } }, best: 900, hat: 'crown', extras: {} }, { id: 'b', name: 'Amy', hero: 'logan', created: 2, levels: {}, best: 0, extras: {} }], current: 'a' };
+    const data = loadPlayers({ getItem: () => JSON.stringify(old) });
+    expect(data.players.map((p) => p.hero)).toEqual(['isa', 'logan']);
+    expect(data.players[0].levels.L01.bestScore).toBe(900);
+    expect(data.players[0].hat).toBe('crown');
+  });
 });
+

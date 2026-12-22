@@ -5,7 +5,7 @@
 ## How it plays
 - On the title screen, **hold S** for about a second (a ring fills round the little gear in the corner).
   A quick tap of S still starts the game like any other key (G2), and mashing never opens it (G8).
-- Rows: Music on/off, Sound on/off, Logan's name, Islay's name, Back.
+- Rows: Music on/off, Sound on/off, Logan's name, Isa's name, Back.
   ↑/↓ choose a row; ←/→, Space or Enter switch on/off; on a name row just type (Backspace rubs out,
   up to 10 letters). Enter/Esc or Back saves and returns to the title.
 - Names show on the hero cards on the Pick screen. A blank name goes back to the hero's own name and

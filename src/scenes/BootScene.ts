@@ -56,7 +56,7 @@ export class BootScene extends Phaser.Scene {
     // opens anything when they're hammered (G8).
     this.input.keyboard!.addCapture('SPACE,TAB,UP,DOWN,LEFT,RIGHT,ENTER,ESC');
 
-    // Grown-up testing shortcut (dev server only): ?level=2&hero=islay skips the title and pick screens.
+    // Grown-up testing shortcut (dev server only): ?level=2&hero=isa skips the title and pick screens.
     const dev = import.meta.env.DEV ? parseDevStart(window.location.search, LEVELS.length) : undefined;
     if (dev) {
       this.registry.set('devLevel', dev.level);

@@ -9,7 +9,7 @@ import { currentPlayer, updatePlayers } from '../systems/Players';
 import { ABILITIES } from '../config/abilities';
 import { FONT } from '../systems/Backdrop';
 
-const ORDER: HeroId[] = ['logan', 'islay'];
+const ORDER: HeroId[] = ['logan', 'isa'];
 
 /**
  * Storyboard panel 2: the player's name at the top, a card per hero with their name and what they can

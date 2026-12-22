@@ -18,7 +18,7 @@ const SHARED: Ability[] = [
 
 export const ABILITIES: Record<HeroId, Ability[]> = {
   logan: [...SHARED, { id: 'thunder-dash', icon: '⚡', name: 'Thunder Dash: smash crystal walls', keys: 'Shift' }],
-  islay: [
+  isa: [
     ...SHARED,
     { id: 'star-spin', icon: '⭐', name: 'Star Spin: jump again in the air', keys: 'Space ×2' },
     { id: 'float', icon: '🪶', name: 'Float down gently', keys: 'hold Space' },

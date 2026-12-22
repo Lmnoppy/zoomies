@@ -44,12 +44,12 @@ export class StoryScene extends Phaser.Scene {
     return !!STORIES[levelId];
   }
 
-  init(data: { levelId: string; hero: 'logan' | 'islay' }): void {
+  init(data: { levelId: string; hero: 'logan' | 'isa' }): void {
     this.levelId = data.levelId;
     const p = currentPlayer();
     const seen = (p?.extras[SEEN] as string[] | undefined) ?? [];
     this.pages = pagesFor(STORIES[data.levelId], seen.includes(data.levelId));
-    this.name = p?.name ?? (data.hero === 'islay' ? 'Islay' : 'Logan');
+    this.name = p?.name ?? (data.hero === 'isa' ? 'Isa' : 'Logan');
     this.page = 0;
     this.ready = false;
     this.dots = [];
@@ -66,7 +66,7 @@ export class StoryScene extends Phaser.Scene {
     this.teller = this.add.container(270, 470);
     if (story.speaker === 'narrator') {
       const a = new HeroPicture(this, -90, 0, 'logan').setScale(2.6);
-      const b = new HeroPicture(this, 100, 0, 'islay').setScale(2.6);
+      const b = new HeroPicture(this, 100, 0, 'isa').setScale(2.6);
       b.face(-1);
       this.add.existing(a);
       this.add.existing(b);

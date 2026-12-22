@@ -9,6 +9,9 @@ import { NAME_MAX, cleanName } from './Settings';
  * Built to grow: new heroes only need a HeroId; new per-level facts go in LevelProgress; anything else
  * per player can go in `extras` without changing the save format.
  */
+/** The heroes were renamed on 2026-12-22 (Logan → Logan, Islay → Isa): old saves keep their hero. */
+const OLD_HERO_IDS: Record<string, HeroId> = { logan: 'logan', islay: 'isa' };
+
 export interface LevelProgress {
   /** Finished at least once (also opens the level's secret tunnel). */
   done: boolean;
@@ -61,7 +64,7 @@ function cleanPlayer(raw: Partial<Player>, i: number): Player | undefined {
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id : `p${i}-${Date.now()}`,
     name,
-    hero: isHero(raw.hero) ? raw.hero : 'logan',
+    hero: isHero(raw.hero) ? raw.hero : (OLD_HERO_IDS[String(raw.hero)] ?? 'logan'),
     created: num(raw.created),
     levels,
     best: num(raw.best),

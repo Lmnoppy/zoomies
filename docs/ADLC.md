@@ -53,7 +53,7 @@ goes through six phases. Small features can move through all six in one sitting.
 ```
 
 ### Phase 1: Idea (Plan play)
-- Say it in one sentence: *"Islay can do a spin-jump that bounces on wolves."*
+- Say it in one sentence: *"Isa can do a spin-jump that bounces on wolves."*
 - Claude writes a **feature card** in `docs/features/NNN-name.md`
   (goal, how it feels, brief items, done-when list, which plays are needed).
 - **Gate:** you agree the card describes what you want.
@@ -119,7 +119,7 @@ Make it fun with placeholder blocks first, then make it pretty: art is expensive
 mechanic changes.
 1. **Gameplay greybox:** friends' quests, baddies, power-ups and a few levels, all as coloured blocks.
    The storyboard is the guide.
-2. **Character and world art:** Logan, Islay, the friends, the baddies and the black hole planet, once
+2. **Character and world art:** Logan, Isa, the friends, the baddies and the black hole planet, once
    shapes and sizes are settled.
 3. **Animation and polish:** run cycles, effects and music last.
 

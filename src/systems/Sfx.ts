@@ -85,7 +85,7 @@ export class Sfx {
     this.tone({ type: 'sine', from: 640, to: 380, dur: 0.3, peak: 0.4, delay: 0.24 });
   }
 
-  /** Islay's Star Spin: a quick sparkly rising arpeggio. */
+  /** Isa's Star Spin: a quick sparkly rising arpeggio. */
   spin(): void {
     [880, 1175, 1568].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.1, peak: 0.45, delay: i * 0.05 }));
   }
@@ -96,7 +96,7 @@ export class Sfx {
     [2093, 1568, 2637, 1976].forEach((f, i) => this.tone({ type: 'triangle', from: f, dur: 0.18, peak: 0.35, delay: 0.03 + i * 0.06 }));
   }
 
-  /** A short note per hero: Logan low, Islay high. */
+  /** A short note per hero: Logan low, Isa high. */
   select(high: boolean): void {
     this.tone({ type: 'triangle', from: high ? 784 : 523, dur: 0.16, peak: 0.6 });
   }

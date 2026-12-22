@@ -108,14 +108,14 @@ export const FX = {
   swapPopScale: 1.25,
 } as const;
 
-export type HeroId = 'logan' | 'islay';
+export type HeroId = 'logan' | 'isa';
 
-/** Each hero's special move (M1b). Logan: Thunder Dash smashes crystal walls. Islay: Star Spin + float. */
+/** Each hero's special move (M1b). Logan: Thunder Dash smashes crystal walls. Isa: Star Spin + float. */
 export interface HeroSpecial {
-  /** Extra jumps allowed in the air (Islay's Star Spin). */
+  /** Extra jumps allowed in the air (Isa's Star Spin). */
   airJumps: number;
   airJumpVelocity: number;
-  /** Max fall speed while Space is held (Islay's float); 0 = no float. */
+  /** Max fall speed while Space is held (Isa's float); 0 = no float. */
   floatFallSpeed: number;
   /** Dash smashes crystal walls (Logan's Thunder Dash). */
   smashesCrystal: boolean;
@@ -126,8 +126,8 @@ export const HEROES: Record<HeroId, { name: string; body: number; trim: number; 
     name: 'Logan', body: 0x2f6fde, trim: 0x2a9d8f, trail: 0x6ec6ff,
     special: { airJumps: 0, airJumpVelocity: 0, floatFallSpeed: 0, smashesCrystal: true },
   },
-  islay: {
-    name: 'Islay', body: 0xe0559b, trim: 0x8e44ad, trail: 0xffd166,
+  isa: {
+    name: 'Isa', body: 0xe0559b, trim: 0x8e44ad, trail: 0xffd166,
     special: { airJumps: 1, airJumpVelocity: -600, floatFallSpeed: 140, smashesCrystal: false },
   },
 };
@@ -141,7 +141,7 @@ export const CRYSTAL = {
   shardTime: 0.7,
   /** Pushing against a wall this long shows a key hint over the hero (G4: never stuck). */
   hintAfter: 1.5,
-  /** Seconds for Islay's one twirl. */
+  /** Seconds for Isa's one twirl. */
   spinTime: 0.4,
 } as const;
 

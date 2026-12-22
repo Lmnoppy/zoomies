@@ -46,10 +46,10 @@ data between scenes, Celebrate scene), `game-feel` (small tier: diamond pop, pad
 **Verdict:** APPROVED WITH CHANGES.
 - G1 pass: no pits (tested on the map), nothing can hurt you, the party always gives 3 stars.
 - G2 pass: no new keys. G3 pass. G5 pass: icons plus a number for the grown-up.
-- G4 pass: diamond trails along the whole path, arcs over walls show Islay's spin, 10 s idle arrow,
+- G4 pass: diamond trails along the whole path, arcs over walls show Isa's spin, 10 s idle arrow,
   wall hint from M1b.
 - G6 partly: there is something nice every few seconds, but a fast run is short. A bot holding right
-  and dashing finished in 22 s, and Islay jumping all the way took 36 s. A toddler exploring and
+  and dashing finished in 22 s, and Isa jumping all the way took 36 s. A toddler exploring and
   swapping heroes will take longer, but probably about 1 minute, under the 2–4 minute target.
 - G7 pass: soft dings (peak 0.4 of the 0.3 cap), slow shimmer, confetti falls gently.
 - G8 pass: 1500-press mash across Level and Celebrate, no errors, the game kept running.
@@ -60,13 +60,13 @@ what they enjoy most; a proper diamond sprite and flag art in the Visuals play.
 
 ## QA (2026-12-19)
 Typecheck, 37 Vitest tests and build pass. Browser runs: Logan (dashing) finished with 94/144 diamonds,
-walls smashed; Islay (spinning) finished with 41/144, walls left standing. Bounce pad lands her on the
+walls smashed; Isa (spinning) finished with 41/144, walls left standing. Bounce pad lands her on the
 high shelf (feet at y 320). One-way platform: jumped up through and landed on top. Idle arrow shows after
 10 s and hides on any key. Bug found and fixed: the fall-speed cap also capped upward speed, so bounce pads
 couldn't reach the shelf; now only falling is capped.
 
 ## Fix (2026-12-19, grown-up playtest)
-Logan couldn't reach the top 3 diamonds of the arc over the first crystal wall (they needed Islay's
+Logan couldn't reach the top 3 diamonds of the arc over the first crystal wall (they needed Isa's
 Star Spin). Not intended. The arc is now one row lower, and a new test checks that **every diamond can be
 reached by both heroes** with a plain jump or a bounce pad, so a toddler playing either hero never meets a
 diamond they can't get.

@@ -20,7 +20,7 @@ Every decision must trace back to one of these. If a task doesn't serve one, que
 | B2 | Keyboard only: arrow keys or WASD, Space and a few more keys. **No mouse.** |
 | B3 | Lightweight: no large 3D engine; a small 2D/3D engine is OK. |
 | B4 | For **toddlers**: simple, safe, fun. |
-| B5 | Two heroes: **Logan** (Scottish boy) and **Islay** (Scottish girl). |
+| B5 | Two heroes: **Logan** (Scottish boy) and **Isa** (Scottish girl). Renamed by the developer on 2026-12-22 (they were Logan and Islay; card 022). |
 | B6 | Super speed like Sonic, the Flash and Superman. |
 | B7 | Baddies: bad guys and girls, a **fire dragon**, an **orc**, **wolves**, **zombies**, **skeletons**. |
 | B8 | Friends: a **friendly ghost**, a **friendly monster** (Monsters Inc style), a **friendly dinosaur**, each with a name and backstory. |
@@ -114,7 +114,7 @@ Milestones: M0 setup → M1 movement → M2 world + diamonds → M3 baddies → 
 
 **Build order (agreed 2026-12-19, details in `docs/ADLC.md` §5):** gameplay greybox first (quests,
 baddies, power-ups, levels as blocks), then character and world art, then animation and polish. The one
-exception is early art for Logan and Islay, done right after Wisp's quest. E6 (greybox first) applies to
+exception is early art for Logan and Isa, done right after Wisp's quest. E6 (greybox first) applies to
 everything else.
 
 ---
@@ -168,7 +168,7 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
   1. State machine: idle → run → jump → fall → dash → hurt → celebrate.
   2. Generous jumping: coyote time and jump buffer from `tuning.ts`.
   3. Dash: Shift = burst of speed with trail and slight camera zoom-out; prevent tunnelling through floors at high speed.
-  4. Logan's Thunder Dash and Islay's Star Spin; swap with Tab/1/2.
+  4. Logan's Thunder Dash and Isa's Star Spin; swap with Tab/1/2.
   5. Unit-test the state machine; run `npm run typecheck && npm test`.
 - **Output:** code plus "how to try it". **Serves:** B2, B5, B6.
 
@@ -186,7 +186,7 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
 - **Steps:**
   1. Black hole: Phaser 4 shader for photon ring and bent accretion disk, slow calm animation, with a cheap layered-image fallback (B12).
   2. 2.5D depth: 4–6 parallax layers, drop shadows, squash and stretch, speed lines (B13).
-  3. Heroes keep distinct silhouettes and trail colours (Logan blue lightning, Islay pink-gold sparkles).
+  3. Heroes keep distinct silhouettes and trail colours (Logan blue lightning, Isa pink-gold sparkles).
   4. Obey G3 and G7. Credit assets (A1). Expose effect strength in `tuning.ts`.
   5. Check every colour and size against `docs/STYLE_GUIDE.md` (A4) before calling art done.
 - **Output:** art and effects, still 60 fps. **Serves:** B12, B13.
