@@ -50,13 +50,13 @@ export const Voice = {
     gain.gain.value = style.volume;
     src.connect(gain).connect(ctx.destination);
     if (style.echo) {
-      // A wee ghostly echo: a quiet copy a fifth of a second later, fading away.
+      // A light ghostly touch: one faint, quick echo that fades at once (kept low so the words stay clear).
       const delay = ctx.createDelay(1);
-      delay.delayTime.value = 0.18;
+      delay.delayTime.value = 0.11;
       const feedback = ctx.createGain();
-      feedback.gain.value = 0.3;
+      feedback.gain.value = 0.1;
       const wet = ctx.createGain();
-      wet.gain.value = 0.35;
+      wet.gain.value = 0.14;
       gain.connect(delay).connect(feedback).connect(delay);
       delay.connect(wet).connect(ctx.destination);
     }

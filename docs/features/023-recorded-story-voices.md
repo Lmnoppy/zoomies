@@ -11,7 +11,7 @@ local voice". Serves B5, B8.
   Logan and **"wee lass"** to Islay, and the kid's name still shows on screen. Islay is said "Eye-la".
 - Voices: **Alba**, a real Scottish (Edinburgh) voice, for Wisp, Big Morag, Ember and the storyteller, and a
   deeper northern English man's voice for sleepy Dougie. Each friend gets their own speed and pitch
-  (`VOICE_STYLE` in `Voice.ts`), and Wisp a soft ghostly echo.
+  (`VOICE_STYLE` in `Voice.ts`), and Wisp a light ghostly echo (turned down after the first listen).
 - A missing clip is just quiet: the page turns after a reading pause. Settings › Story voices still switches them off.
 
 ## Making the clips (grown-ups only)
