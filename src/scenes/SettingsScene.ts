@@ -8,13 +8,14 @@ import { settings, updateSettings } from '../systems/Settings';
 import { Sfx } from '../systems/Sfx';
 import { Voice } from '../systems/Voice';
 
-type Row = 'music' | 'sound' | 'voices' | 'players' | 'back';
-const ROWS: Row[] = ['music', 'sound', 'voices', 'players', 'back'];
-const TOGGLES = new Set<Row>(['music', 'sound', 'voices']);
+type Row = 'music' | 'sound' | 'voices' | 'lessons' | 'players' | 'back';
+const ROWS: Row[] = ['music', 'sound', 'voices', 'lessons', 'players', 'back'];
+const TOGGLES = new Set<Row>(['music', 'sound', 'voices', 'lessons']);
+const PLAYERS_ROW = ROWS.indexOf('players');
 
 /**
- * Settings (hold S on the title screen, a grown-up place): music on/off, sound on/off, and deleting
- * players. Keyboard only: ↑/↓ choose a row, ←/→/Space/Enter switch on or off. On the Players row ←/→
+ * Settings (hold S on the title screen, a grown-up place): music on/off, sound on/off, story voices,
+ * the key lessons in level 1 (first go only, or every go), and deleting players. Keyboard only: ↑/↓ choose a row, ←/→/Space/Enter switch on or off. On the Players row ←/→
  * choose a player and Delete (or Backspace) asks "delete?": only Y deletes, any other key keeps them,
  * so a toddler can't delete anyone by accident. Everything is saved on this Mac straight away.
  */
@@ -47,11 +48,11 @@ export class SettingsScene extends Phaser.Scene {
     buildBackdrop(this, 0);
     this.cameras.main.fadeIn(300, 205, 239, 253);
     this.add.rectangle(VIEW.width / 2, VIEW.height / 2, 960, 560, 0x0a0828, 0.75).setStrokeStyle(3, 0xffffff, 0.35);
-    this.add.text(VIEW.width / 2, 120, '⚙', { fontFamily: FONT, fontSize: '56px', color: '#ffd34d' }).setOrigin(0.5);
+    this.add.text(VIEW.width / 2, 108, '⚙', { fontFamily: FONT, fontSize: '56px', color: '#ffd34d' }).setOrigin(0.5);
 
-    const labels: Record<Row, string> = { music: '♪  Music', sound: '🔊  Sound', voices: '💬  Story voices', players: '👤  Players', back: '⌂  Back' };
+    const labels: Record<Row, string> = { music: '♪  Music', sound: '🔊  Sound', voices: '💬  Story voices', lessons: '⌨️  Key lessons', players: '👤  Players', back: '⌂  Back' };
     ROWS.forEach((row, i) => {
-      const y = 200 + i * 98;
+      const y = 186 + i * 84;
       const c = this.add.container(VIEW.width / 2, y);
       const label = this.add.text(-420, 0, labels[row], { fontFamily: FONT, fontSize: '40px', color: '#ffd34d' }).setOrigin(0, 0.5);
       const value = this.add.text(-60, 0, '', { fontFamily: FONT, fontSize: '38px', color: '#ffffff', stroke: '#0a0828', strokeThickness: 6 }).setOrigin(0, 0.5);
@@ -59,7 +60,7 @@ export class SettingsScene extends Phaser.Scene {
       this.rows.push(c);
       this.values.push(value);
     });
-    this.frame = this.add.rectangle(VIEW.width / 2, 210, 900, 92).setStrokeStyle(8, 0xffd34d);
+    this.frame = this.add.rectangle(VIEW.width / 2, 186, 900, 80).setStrokeStyle(8, 0xffd34d);
     this.tweens.add({ targets: this.frame, alpha: 0.6, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.refresh();
 
@@ -74,7 +75,9 @@ export class SettingsScene extends Phaser.Scene {
     this.who = Phaser.Math.Clamp(this.who, 0, Math.max(0, list.length - 1));
     ROWS.forEach((row, i) => {
       const v = this.values[i];
-      if (row === 'music' || row === 'sound' || row === 'voices') {
+      if (row === 'lessons') {
+        v.setText(s.lessons ? 'EVERY GO' : 'FIRST GO').setColor('#8fe388');
+      } else if (row === 'music' || row === 'sound' || row === 'voices') {
         v.setText(s[row] ? 'ON' : 'OFF').setColor(s[row] ? '#8fe388' : '#ff8ac0');
       } else if (row === 'players') {
         const p = list[this.who];
@@ -87,10 +90,10 @@ export class SettingsScene extends Phaser.Scene {
     this.pic = undefined;
     const p = list[this.who];
     if (p && !this.confirming) {
-      this.pic = new HeroPicture(this, VIEW.width / 2 - 100, this.rows[3].y + 30, p.hero).setHat(p.hat).setScale(0.8);
+      this.pic = new HeroPicture(this, VIEW.width / 2 - 100, this.rows[PLAYERS_ROW].y + 30, p.hero).setHat(p.hat).setScale(0.8);
       this.add.existing(this.pic);
-      this.values[3].setX(-20).setColor('#' + HEROES[p.hero].trail.toString(16).padStart(6, '0'));
-    } else this.values[3].setX(-60);
+      this.values[PLAYERS_ROW].setX(-20).setColor('#' + HEROES[p.hero].trail.toString(16).padStart(6, '0'));
+    } else this.values[PLAYERS_ROW].setX(-60);
     this.frame.setY(this.rows[this.index].y);
   }
 

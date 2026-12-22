@@ -4,6 +4,7 @@
  *
  *   node scripts/make-voices.ts            (all lines)
  *   node scripts/make-voices.ts L02        (just the lines whose clip key starts with L02)
+ *   node scripts/make-voices.ts keys       (just the key lessons in level 1, card 026)
  *
  * Needs, outside this repo (set the paths with env vars if they live elsewhere):
  *  - Piper, the offline speech tool (GPL; used only here, never shipped): VOICE_TOOLS/venv
@@ -15,6 +16,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { lessonLines } from '../src/config/lessons.ts';
 import { voiceLines, type Speaker } from '../src/config/stories.ts';
 
 const TOOLS = resolve(process.env.VOICE_TOOLS ?? join(import.meta.dirname, '../../zoomies-voice-tools'));
@@ -35,7 +37,7 @@ const RECORD: Record<Speaker, { model: string; lengthScale: number }> = {
 
 const only = process.argv[2];
 mkdirSync(OUT, { recursive: true });
-for (const line of voiceLines()) {
+for (const line of [...voiceLines(), ...lessonLines()]) {
   if (only && !line.key.startsWith(only)) continue;
   const r = RECORD[line.speaker];
   const wav = join(OUT, `${line.key}.wav`);

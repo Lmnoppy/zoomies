@@ -8,12 +8,15 @@ export interface SettingsData {
   sound: boolean;
   /** The friends read their stories aloud (card 021). */
   voices: boolean;
+  /** The key lessons in level 1 every go, not just until a player has done them once (card 026). */
+  lessons: boolean;
 }
 
 export const DEFAULT_SETTINGS: SettingsData = {
   music: true,
   sound: true,
   voices: true,
+  lessons: false,
 };
 
 export const NAME_MAX = 10;
@@ -35,6 +38,7 @@ export function loadSettings(storage: Pick<Storage, 'getItem'> | undefined): Set
       music: typeof raw.music === 'boolean' ? raw.music : d.music,
       sound: typeof raw.sound === 'boolean' ? raw.sound : d.sound,
       voices: typeof raw.voices === 'boolean' ? raw.voices : d.voices,
+      lessons: typeof raw.lessons === 'boolean' ? raw.lessons : d.lessons,
     };
   } catch {
     return structuredClone(d); // broken data: just start fresh, never crash (G8)

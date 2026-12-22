@@ -9,7 +9,12 @@ import { AsteroidRunner } from '../systems/AsteroidRunner';
 import { HeroPicture } from '../entities/HeroPicture';
 import { LEVELS, type LevelDef } from '../levels';
 import { lockTunnels, type LevelData, type Rect } from '../levels/parseLevel';
-import { currentPlayer } from '../systems/Players';
+import { currentPlayer, updatePlayers } from '../systems/Players';
+import { KeyCard } from '../entities/KeyCard';
+import { KeyLessons, type LessonEvent } from '../systems/KeyLessons';
+import { lessonClip, lessonLines } from '../config/lessons';
+import { settings } from '../systems/Settings';
+import { Voice } from '../systems/Voice';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { DiamondBag } from '../systems/DiamondBag';
 import { HoldTimer } from '../systems/HoldTimer';
@@ -59,6 +64,9 @@ export class LevelScene extends Phaser.Scene {
   private asteroids?: AsteroidRunner;
   /** Clover's Meadow (card 025): Thistle the unicorn, carrying the hero. */
   private unicorn?: Unicorn;
+  /** The key lessons at the start of level 1 (card 026), while they're on. */
+  private lessons?: KeyLessons;
+  private keyCard?: KeyCard;
   private wasWet = false;
   private bubbleIn = 0;
   /** Seconds since the level started (counts UP; only ever adds bonus points). */
@@ -121,10 +129,20 @@ export class LevelScene extends Phaser.Scene {
     this.flight = undefined;
     this.asteroids = undefined;
     this.unicorn = undefined;
+    // Key lessons: level 1, until this player has done them once (or every go, if Settings says so).
+    this.lessons = this.levelIndex === 0 && (settings().lessons || currentPlayer()?.extras.keyLessons !== true) ? new KeyLessons() : undefined;
+    this.keyCard = undefined;
     this.forceArrowUntil = 0;
     this.elapsed = 0;
     this.bag = new DiamondBag(DIAMONDS.streakGap, Sfx.DING_SCALE.length);
     this.idle = new HoldTimer(LEVEL.idleHintAfter);
+  }
+
+  /** The storyteller's lesson lines, only when the lessons will run (a missing clip stays quiet). */
+  preload(): void {
+    if (!this.lessons || !Voice.on) return;
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => undefined);
+    Voice.load(this, lessonLines().map((l) => l.key));
   }
 
   create(): void {
@@ -195,6 +213,7 @@ export class LevelScene extends Phaser.Scene {
     this.buildTrailPool();
     this.buildDustPool();
     this.buildHud();
+    if (this.lessons) this.keyCard = new KeyCard(this, VIEW.width / 2, 215);
     this.escHold = new EscHold(this, () => this.backToTitle());
 
     const cam = this.cameras.main;
@@ -215,6 +234,7 @@ export class LevelScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.game.events.off(Phaser.Core.Events.BLUR, this.releaseKeys, this);
       this.scene.stop('story');
+      if (this.lessons) Voice.stop();
     });
 
     // The friend's story first (card 021): the level waits, paused, until it's told.
@@ -243,6 +263,7 @@ export class LevelScene extends Phaser.Scene {
     const dashing = this.flight ? this.fly(dt) : this.walk(dt);
     this.updateTrail(dt, dashing);
     this.updateHint(dt);
+    this.keyCard?.update(dt);
     this.quest?.update(dt, this.hero.picture.facing);
     this.power.update(dt);
     this.baddies.update(dt, this.hero.picture.facing);
@@ -360,7 +381,32 @@ export class LevelScene extends Phaser.Scene {
       }
     }
     if (out.dashStarted) this.sfx.dash();
+    if (this.lessons) {
+      const canSpin = HEROES[this.hero.heroId].special.airJumps > 0;
+      this.onLesson(this.lessons.step({ vx: out.vx, jumped: out.jumped, dashStarted: out.dashStarted, airJumped: out.airJumped, canSpin }, dt));
+    }
     return out.dashing;
+  }
+
+  /** Draw and say what the key lessons ask (card 026). The game never waits for them. */
+  private onLesson(e: LessonEvent): void {
+    const card = this.keyCard!;
+    const lesson = e.show ?? e.nudge;
+    if (e.show) card.show(e.show.key, e.show.text);
+    if (e.nudge) card.nudge();
+    if (lesson && Voice.on) Voice.say(this, lessonClip(lesson.id), 'narrator');
+    if (e.done) {
+      card.done();
+      Voice.stop();
+      this.sfx.jingle();
+    }
+    if (e.finished) {
+      if (Voice.on) Voice.say(this, lessonClip('done'), 'narrator');
+      this.lessons = undefined;
+      // Learned: next time level 1 just starts (Settings can bring the lessons back every go).
+      const me = currentPlayer();
+      if (me) updatePlayers(() => (me.extras.keyLessons = true));
+    }
   }
 
   /** Diamond magnet: diamonds near the hero fly to them. */

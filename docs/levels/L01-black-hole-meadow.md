@@ -2,7 +2,8 @@
 
 **Theme:** a bright grassy meadow on Tìr nan Reul, the big swirl of An Cuairteag Mhòr in the sky.
 **Friend's quest:** none yet (Wisp's lantern quest arrives in M5). This level teaches running, jumping,
-dashing and the hero specials, and is full of diamonds.
+dashing and the hero specials, and is full of diamonds. After the story, the key lessons (card 026) show
+one key at a time at the top of the screen while the hero plays.
 **Brief items:** B6 (speedways), B10 (diamonds), B12/B13 (backdrop), G1 (no pits), G4 (trails), G6 (party).
 
 ## Beat chart (about 2 minutes for a toddler who explores and swaps heroes)

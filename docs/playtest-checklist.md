@@ -82,3 +82,10 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] The baby bunnies peek out of bushes (ears showing). Each one found pops into the corner slots and the bush rustles.
 - [ ] Clover's burrow door stays shut until all 4 are found; at the party the babies hop about beside Clover.
 - [ ] Did the kids spot the ears? Did they love the unicorn? Did they want to ride her in other levels?
+
+## Key lessons in level 1 (card 026)
+- [ ] After the level 1 story, a card shows the right arrow and the storyteller says to run. Running a wee bit ticks it.
+- [ ] Then left arrow, space bar (jump), Shift (zoom), and for Islay the spin; then "Brilliant! Now off you go!"
+- [ ] Pressing other keys never fails anything; the line is said again after a while if nothing happens.
+- [ ] Next go at level 1 for the same player: no lessons. Settings → Key lessons → EVERY GO brings them back.
+- [ ] Did the kids look at the key picture and find the key? Which one was hardest?

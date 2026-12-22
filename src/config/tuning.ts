@@ -192,6 +192,21 @@ export const AUDIO = {
   attack: 0.01,
 } as const;
 
+/** The key lessons at the start of level 1 (card 026). Seconds. */
+export const LESSONS = {
+  /** After the story, a short breath before the first key shows. */
+  startAfter: 0.8,
+  /** Run this long (not just a tap) to finish the run-right and run-back lessons. */
+  runFor: 0.45,
+  /** The green tick shows this long before the next key. */
+  cheerFor: 1.3,
+  /** Not done yet? Say it again, kindly, after this long, at most `nudges` times. */
+  nudgeAfter: 12,
+  nudges: 2,
+  /** The pretend key press on the card: one slow press per this many seconds (G7). */
+  pressTime: 1.1,
+} as const;
+
 export const MENUS = {
   /** Ignore keys this long after a menu appears, so a key still held from before can't skip it. */
   inputGuard: 0.5,
