@@ -1,3 +1,4 @@
+import { Rocket } from '../entities/Rocket';
 import Phaser from 'phaser';
 import { MENUS, VIEW } from '../config/tuning';
 import { clipKey, pagesFor, STORIES, storyText, type StoryPage, type StoryPicture } from '../config/stories';
@@ -164,6 +165,13 @@ export class StoryScene extends Phaser.Scene {
       const icon = drawPowerUp(this, cx, cy, pic.power).setScale(3);
       add(icon);
       this.tweens.add({ targets: icon, y: cy - 14, duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    } else if (pic.kind === 'rocket') {
+      // The hero in their rocket, gliding gently up and down (card 024).
+      const pic2 = new HeroPicture(this, 0, 0, this.hero);
+      const ride = new Rocket(this, pic2, this.hero).setPosition(cx, cy).setScale(2.4);
+      this.add.existing(ride);
+      add(ride);
+      this.tweens.add({ targets: ride, y: cy - 18, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     } else if (pic.kind === 'heroes') {
       for (let i = 0; i < 3; i++) {
         const s = this.add.star(cx - 160 + i * 160, cy, 5, 16, 36, 0xffd34d).setStrokeStyle(3, 0xffffff);

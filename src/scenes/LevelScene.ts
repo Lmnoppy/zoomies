@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
-import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, THEMES, TREATS, VIEW, WATER, WORLD, type HeroId } from '../config/tuning';
+import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, ROCKET, THEMES, TREATS, VIEW, WATER, WORLD, type HeroId } from '../config/tuning';
 import { STORYBOARD_EXTRAS } from '../config/palette';
 import { Hero } from '../entities/Hero';
+import { Rocket } from '../entities/Rocket';
+import { RocketMotor } from '../systems/RocketMotor';
+import { AsteroidRunner } from '../systems/AsteroidRunner';
 import { HeroPicture } from '../entities/HeroPicture';
 import { LEVELS, type LevelDef } from '../levels';
 import { lockTunnels, type LevelData, type Rect } from '../levels/parseLevel';
@@ -23,7 +26,7 @@ import { BaddieRunner } from '../systems/BaddieRunner';
 import { PowerUpRunner } from '../systems/PowerUpRunner';
 
 type Keys = Record<
-  'left' | 'right' | 'a' | 'd' | 'up' | 'w' | 'space' | 'shift' | 'tab' | 'one' | 'two',
+  'left' | 'right' | 'a' | 'd' | 'up' | 'w' | 'down' | 's' | 'space' | 'shift' | 'tab' | 'one' | 'two',
   Phaser.Input.Keyboard.Key
 >;
 
@@ -49,6 +52,10 @@ export class LevelScene extends Phaser.Scene {
   private baddies!: BaddieRunner;
   private grabbers!: GrabberRunner;
   private boss?: BossRunner;
+  /** The space level (card 024): the rocket ride, its flying rules and the space rocks. */
+  private rocket?: Rocket;
+  private flight?: RocketMotor;
+  private asteroids?: AsteroidRunner;
   private wasWet = false;
   private bubbleIn = 0;
   /** Seconds since the level started (counts UP; only ever adds bonus points). */
@@ -107,6 +114,9 @@ export class LevelScene extends Phaser.Scene {
     this.tunnelsOpen = currentPlayer()?.levels[this.def.id]?.done ?? false;
     this.level = this.tunnelsOpen ? this.def.data : lockTunnels(this.def.data);
     this.quest = undefined;
+    this.rocket = undefined;
+    this.flight = undefined;
+    this.asteroids = undefined;
     this.forceArrowUntil = 0;
     this.elapsed = 0;
     this.bag = new DiamondBag(DIAMONDS.streakGap, Sfx.DING_SCALE.length);
@@ -124,7 +134,7 @@ export class LevelScene extends Phaser.Scene {
     }
     this.sfx = Sfx.for(this);
     // The jig, a touch slower in the calmer, darker worlds.
-    Music.for(this).play('level', this.def.theme === 'caves' || this.def.theme === 'volcano' ? 1.12 : 1);
+    Music.for(this).play('level', ['caves', 'volcano', 'space'].includes(this.def.theme) ? 1.12 : 1);
     this.cameras.main.fadeIn(350, 205, 239, 253);
 
     const solids = this.buildGround();
@@ -140,6 +150,7 @@ export class LevelScene extends Phaser.Scene {
     this.registry.set('lastHero', this.startHero);
     this.registry.set('lastLevel', this.levelIndex);
     this.physics.add.collider(this.hero, solids);
+    if (this.def.flying) this.boardRocket();
     this.buildOneWays();
     this.buildCrystals();
     this.buildBouncePads();
@@ -168,6 +179,10 @@ export class LevelScene extends Phaser.Scene {
     if (this.def.quest) {
       this.quest = new FriendQuestRunner(this, this.def.quest, lv, this.hero, this.sfx, () => this.power.powers.fire);
     }
+    if (this.flight) {
+      const flight = this.flight;
+      this.asteroids = new AsteroidRunner(this, lv.asteroids, this.hero, this.sfx, (vx, vy) => flight.push(vx, vy));
+    }
     this.buildFinish();
     this.arrow = this.buildArrow();
     this.hint = this.add.container(0, 0).setDepth(50).setVisible(false);
@@ -187,7 +202,7 @@ export class LevelScene extends Phaser.Scene {
     const kb = this.input.keyboard!;
     const K = Phaser.Input.Keyboard.KeyCodes;
     this.keys = kb.addKeys({
-      left: K.LEFT, right: K.RIGHT, a: K.A, d: K.D, up: K.UP, w: K.W,
+      left: K.LEFT, right: K.RIGHT, a: K.A, d: K.D, up: K.UP, w: K.W, down: K.DOWN, s: K.S,
       space: K.SPACE, shift: K.SHIFT, tab: K.TAB, one: K.ONE, two: K.TWO,
     }) as Keys;
     // If the window loses focus with a key held, don't leave the hero running forever.
@@ -215,11 +230,62 @@ export class LevelScene extends Phaser.Scene {
     if (this.hudClock.text !== shown) this.hudClock.setText(shown);
     const k = this.keys;
     const JD = Phaser.Input.Keyboard.JustDown;
-    const anyInput = [k.left, k.right, k.a, k.d, k.up, k.w, k.space, k.shift].some((key) => key.isDown);
+    const anyInput = [k.left, k.right, k.a, k.d, k.up, k.w, k.down, k.s, k.space, k.shift].some((key) => key.isDown);
     this.updateIdleArrow(!anyInput, dt);
 
     this.handleSwap(JD(k.tab), JD(k.one), JD(k.two));
 
+    const dashing = this.flight ? this.fly(dt) : this.walk(dt);
+    this.updateTrail(dt, dashing);
+    this.updateHint(dt);
+    this.quest?.update(dt, this.hero.picture.facing);
+    this.power.update(dt);
+    this.baddies.update(dt, this.hero.picture.facing);
+    this.grabbers.update(dt);
+    this.boss?.update(dt);
+    this.asteroids?.update(dt);
+    if (this.power.powers.magnet) this.pullDiamonds();
+  }
+
+  /** The space level: in the rocket, the arrows fly you any way (no gravity, nothing to fall off). */
+  private boardRocket(): void {
+    const hero = this.hero;
+    hero.remove(hero.picture);
+    this.rocket = new Rocket(this, hero.picture, hero.heroId).setScale(ROCKET.scale);
+    hero.add(this.rocket);
+    hero.setSize(ROCKET.bodyW, ROCKET.bodyH);
+    hero.body.setSize(ROCKET.bodyW, ROCKET.bodyH).setOffset(0, 0).setAllowGravity(false);
+    hero.picture.setPose('idle');
+    this.shadow.setVisible(false);
+    this.flight = new RocketMotor();
+  }
+
+  /** One frame of flying. Returns true while zooming (for the speed trail). */
+  private fly(dt: number): boolean {
+    const k = this.keys;
+    const JD = Phaser.Input.Keyboard.JustDown;
+    const out = this.flight!.step(
+      {
+        left: k.left.isDown || k.a.isDown,
+        right: k.right.isDown || k.d.isDown,
+        up: k.up.isDown || k.w.isDown || k.space.isDown,
+        down: k.down.isDown || k.s.isDown,
+        boostPressed: JD(k.shift),
+      },
+      dt,
+    );
+    this.hero.body.setVelocity(out.vx, out.vy);
+    this.hero.face(out.facing);
+    this.rocket!.fly(out.facing, out.vy, ROCKET.climb, out.boosting);
+    this.updateLookAhead(out.facing, dt);
+    if (out.boostStarted) this.sfx.dash();
+    return out.boosting;
+  }
+
+  /** One frame of running and jumping. Returns true while dashing (for the speed trail). */
+  private walk(dt: number): boolean {
+    const k = this.keys;
+    const JD = Phaser.Input.Keyboard.JustDown;
     const body = this.hero.body;
     const out = this.motor.step(
       {
@@ -271,14 +337,7 @@ export class LevelScene extends Phaser.Scene {
       }
     }
     if (out.dashStarted) this.sfx.dash();
-    this.updateTrail(dt, out.dashing);
-    this.updateHint(dt);
-    this.quest?.update(dt, out.facing);
-    this.power.update(dt);
-    this.baddies.update(dt, out.facing);
-    this.grabbers.update(dt);
-    this.boss?.update(dt);
-    if (this.power.powers.magnet) this.pullDiamonds();
+    return out.dashing;
   }
 
   /** Diamond magnet: diamonds near the hero fly to them. */
@@ -348,6 +407,7 @@ export class LevelScene extends Phaser.Scene {
     if (!next || next === this.hero.heroId) return;
 
     this.hero.setHero(next);
+    this.rocket?.paint(next);
     this.registry.set('lastHero', next);
     this.motor.setSpecial(HEROES[next].special);
     this.hudFace.setHero(next);
@@ -818,7 +878,8 @@ export class LevelScene extends Phaser.Scene {
    */
   private buildFinish(): void {
     const f = this.level.finish;
-    const zone = this.add.zone(f.x, f.y - 200, 120, 400);
+    // In the rocket you can fly past at any height, so the finish reaches from top to bottom.
+    const zone = this.def.flying ? this.add.zone(f.x, this.level.height / 2, 160, this.level.height) : this.add.zone(f.x, f.y - 200, 120, 400);
     this.physics.add.existing(zone, true);
     this.physics.add.overlap(this.hero, zone, () => {
       if (this.quest && !this.quest.tryDoor()) {

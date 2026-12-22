@@ -1,7 +1,7 @@
 import type { HeroId } from './tuning';
 
 /** Who tells a story: the level's friend, or the storyteller in level 1. */
-export type Speaker = 'narrator' | 'wisp' | 'morag' | 'dougie' | 'ember';
+export type Speaker = 'narrator' | 'wisp' | 'morag' | 'dougie' | 'ember' | 'zog';
 
 /**
  * The story before each level (card 021): the friend says hello, tells what happened, and asks for
@@ -14,7 +14,8 @@ export type StoryPicture =
   | { kind: 'diamonds' }
   | { kind: 'grabber' }
   | { kind: 'boss' }
-  | { kind: 'items'; item: 'lantern' | 'tool' | 'egg' | 'cup'; count: number }
+  | { kind: 'items'; item: 'lantern' | 'tool' | 'egg' | 'cup' | 'spark'; count: number }
+  | { kind: 'rocket' }
   | { kind: 'power'; power: 'water' | 'fire' }
   | { kind: 'none' };
 
@@ -74,6 +75,16 @@ export const STORIES: Record<string, Story> = {
       { text: 'Three warm honey drinks would make me all better.', picture: { kind: 'items', item: 'cup', count: 3 } },
       { text: 'Grab the fire bubble, and my sneezes won’t bother you.', picture: { kind: 'power', power: 'fire' } },
       { text: 'Will you bring me my warm drinks, {name}? Oh, thank you!', picture: { kind: 'items', item: 'cup', count: 3 } },
+    ],
+  },
+  L06: {
+    speaker: 'zog',
+    pages: [
+      { text: 'Hello! I’m Zog, a wee space lizard. I came to see the big black hole!', picture: { kind: 'none' } },
+      { text: 'But I bumped my saucer on the space rocks. Bonk!', picture: { kind: 'none' } },
+      { text: 'My three star sparks fell out, and my saucer can’t fly without them.', picture: { kind: 'items', item: 'spark', count: 3 } },
+      { text: 'Hop in your rocket! Fly up, down and along. Bumping a rock just goes boing.', picture: { kind: 'rocket' } },
+      { text: 'Will you find my star sparks, {name}? Thank you!', picture: { kind: 'items', item: 'spark', count: 3 } },
     ],
   },
 };

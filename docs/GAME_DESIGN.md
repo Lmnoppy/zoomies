@@ -29,6 +29,10 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 - **Ember** (the fire dragon, final level): not a baddie after all, just poorly with a cold. Quest: bring Ember 3
   warm honey drinks. Near home Ember sneezes soapy bubbles that just pop with a boing (no fire, per the developer). With the drinks
   Ember is all better and joins the party. Level 5 (card 007).
+- **Zog** (friendly space alien, named by the developer): a wee turquoise space lizard with big eyes, glowing antennae,
+  orange spots and a curly tail. He flew his little saucer all the way to see the big black hole, bumped the asteroids
+  and lost his 3 star sparks, so his saucer can't fly home. Quest: fly your rocket through the asteroids in front of the
+  black hole, find the sparks and bring them to his saucer. Bumping a rock is just a soft boing (G1). Level 6 (card 024).
 
 ## Baddies (silly, never scary)
 | Baddie | Behaviour | Defeat |

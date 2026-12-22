@@ -73,6 +73,44 @@ export const HERO = {
   minAirTimeForLanding: 0.12,
 } as const;
 
+/**
+ * The space level's rocket ride (card 024): no gravity, the arrows fly you any way you point. Speeds
+ * ease in and out, so it glides like a fairground ride rather than snapping about (G7).
+ */
+export const ROCKET = {
+  /** Forward and back speed, a touch quicker than running so it still feels super fast. */
+  speed: 360,
+  /** Up and down speed. */
+  climb: 300,
+  /** How fast the rocket eases to the speed you ask for (higher = snappier). */
+  ease: 6,
+  /** Shift: a big zoom forward. */
+  boostSpeed: 820,
+  boostTime: 0.6,
+  boostCooldown: 0.3,
+  /** Size of the rocket's touch box (px), roomier than the hero standing up. */
+  bodyW: 120,
+  bodyH: 84,
+  /** How big the rocket (with the hero in it) is drawn. */
+  scale: 1.25,
+} as const;
+
+/**
+ * Space rocks (card 024). They drift slowly up and down and turn; bumping one is harmless: the rocket
+ * bounces softly away with a boing and nothing is lost (G1).
+ */
+export const ASTEROIDS = {
+  /** Radius of a small and a big rock (px). */
+  small: 34,
+  big: 62,
+  /** How far they drift up and down, and how long one drift takes (slow, G7). */
+  drift: 46,
+  driftTime: 3.4,
+  /** How hard a bump pushes the rocket away, and for how long the arrows are a bit weaker. */
+  bumpSpeed: 340,
+  bumpTime: 0.35,
+} as const;
+
 /** Hold Esc this long to go back to the title (G8). */
 export const QUIT_HOLD_SECONDS = 2;
 
@@ -194,6 +232,7 @@ export const THEMES = {
   workshop: { ground: 0x4caf6a, block: 0x5a5f8a, stroke: 0x33205e, shadowAlpha: 0.22, top: 0x86d98a, detail: 'pebble' },
   hills: { ground: 0x4cbf62, block: 0x6b4aa0, stroke: 0x2b1a66, shadowAlpha: 0.22, top: 0x8fe388, detail: 'grass' },
   volcano: { ground: 0x6b4a3a, block: 0x8a3b2a, stroke: 0x3a1a22, shadowAlpha: 0.25, top: 0xc0804a, detail: 'pebble' },
+  space: { ground: 0x5a5470, block: 0x6e6888, stroke: 0x2a2440, shadowAlpha: 0, top: 0x9a94b8, detail: 'pebble' },
 } as const;
 
 /**

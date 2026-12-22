@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CRYSTAL, DIAMONDS, HERO, LEVEL, WORLD } from '../config/tuning';
+import { ASTEROIDS, CRYSTAL, DIAMONDS, HERO, LEVEL, ROCKET, WORLD } from '../config/tuning';
 import { LEVELS } from './index';
+
+/** Running-and-jumping levels; the space level (flying, card 024) has its own checks below. */
+const GROUND_LEVELS = LEVELS.filter((l) => !l.flying);
 import { deepen, joinSections, lockTunnels, parseLevel, withTunnel } from './parseLevel';
 
 describe('parseLevel', () => {
@@ -43,7 +46,7 @@ describe('parseLevel', () => {
   });
 });
 
-describe.each(LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data, quest }) => {
+describe.each(GROUND_LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data, quest }) => {
   it('has ground under every column: no pits anywhere (G1)', () => {
     for (const row of map.slice(-2)) expect(row).toMatch(/^#+$/);
   });
@@ -157,7 +160,7 @@ describe('lower routes', () => {
     expect(out[1]).toEqual(['  ', '##', '  ', '##']);
   });
 
-  it.each(LEVELS.map((l) => l.id))('%s has a secret tunnel full of diamonds, with a bounce pad out at BOTH ends', (id) => {
+  it.each(GROUND_LEVELS.map((l) => l.id))('%s has a secret tunnel full of diamonds, with a bounce pad out at BOTH ends', (id) => {
     const { data } = LEVELS.find((l) => l.id === id)!;
     const surface = (LEVEL.rows - 2) * data.tile;
     const wet = (d: { x: number; y: number }) => data.water.some((w) => d.x >= w.x && d.x <= w.x + w.w && d.y >= w.y && d.y <= w.y + w.h);
@@ -170,7 +173,7 @@ describe('lower routes', () => {
     expect(pads.some((p) => p.x >= right)).toBe(true);
   });
 
-  it.each(LEVELS.map((l) => [l.id, l.data] as const))('%s before its first finish: the holes are ground and nothing below counts', (_id, data) => {
+  it.each(GROUND_LEVELS.map((l) => [l.id, l.data] as const))('%s before its first finish: the holes are ground and nothing below counts', (_id, data) => {
     const locked = lockTunnels(data);
     const surface = (LEVEL.rows - 2) * data.tile;
     expect(data.lids.length).toBeGreaterThan(0);
@@ -215,3 +218,45 @@ describe('lower routes', () => {
     expect(fire.x).toBeLessThan(data.finish.x);
   });
 });
+
+describe('L06 Zog\'s Asteroids (space, card 024): Toddler Rules for flying', () => {
+  const def = LEVELS.find((l) => l.id === 'L06')!;
+  const { data } = def;
+  /** How close a rock ever gets to a point: its radius, plus its drift up and down, plus the rocket. */
+  const sweep = (rock: { x: number; y: number; big: boolean }, p: { x: number; y: number }, extra: number) => {
+    const r = (rock.big ? ASTEROIDS.big : ASTEROIDS.small) + extra;
+    const dx = Math.abs(p.x - rock.x);
+    const dy = Math.max(0, Math.abs(p.y - rock.y) - ASTEROIDS.drift);
+    return dx * dx + dy * dy < r * r;
+  };
+
+  it('is a flying level with Zog, three star sparks and plenty of rocks and diamonds', () => {
+    expect(def.flying).toBe(true);
+    expect(def.quest).toBe('zog');
+    expect(data.items).toHaveLength(3);
+    expect(data.asteroids.length).toBeGreaterThanOrEqual(12);
+    expect(data.diamonds.length).toBeGreaterThanOrEqual(80);
+    expect(data.baddies).toHaveLength(0); // just rocks: nothing chases you in space
+    expect(data.solids).toHaveLength(0);
+  });
+
+  it('a drifting rock never sits on a diamond, spark or power-up, so they can always be grabbed (G1)', () => {
+    const things = [...data.diamonds, ...data.items, ...data.powerUps];
+    const blocked = things.filter((p) => data.asteroids.some((a) => sweep(a, p, DIAMONDS.size / 2 + 6)));
+    expect(blocked).toEqual([]);
+  });
+
+  it('the start, Zog and his saucer have room around them (no rock bumps you at the start or the end)', () => {
+    for (const p of [data.start, data.friend!, data.finish]) {
+      expect(data.asteroids.filter((a) => sweep(a, { x: p.x, y: p.y - ROCKET.bodyH / 2 }, ROCKET.bodyW))).toEqual([]);
+    }
+  });
+
+  it('everything is inside the screen\'s height, so the rocket can fly to all of it', () => {
+    for (const p of [...data.diamonds, ...data.items]) {
+      expect(p.y).toBeGreaterThan(ROCKET.bodyH / 2);
+      expect(p.y).toBeLessThan(data.height - ROCKET.bodyH / 2);
+    }
+  });
+});
+

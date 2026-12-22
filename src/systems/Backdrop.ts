@@ -8,7 +8,7 @@ import { drawBlackHole } from './BlackHole';
  * (docs/STYLE_GUIDE.md). Used by the title, pick and level scenes. `scrollWidth` is how far the
  * camera can travel (0 for still screens).
  */
-export type BackdropTheme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano';
+export type BackdropTheme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano' | 'space';
 
 /** Which storyboard scene each world uses. Worlds the storyboard doesn't show borrow the nearest one. */
 export const SKY_FOR: Record<BackdropTheme, SkyLook> = {
@@ -17,6 +17,8 @@ export const SKY_FOR: Record<BackdropTheme, SkyLook> = {
   workshop: STORYBOARD_SKY.castle,
   caves: STORYBOARD_SKY.caves,
   volcano: STORYBOARD_SKY.volcano,
+  // Out in space (card 024): deep night all the way down, warm near the black hole's glow.
+  space: { top: 0x05041a, mid: 0x140f3d, hor: 0x2b1a66, far: 0x3a2f6b, hill: 0x2b2450, near: 0x5a5470, edge: 0x9a94b8 },
 };
 
 /** A deterministic 0..1 random, so the sky is the same every time. */
@@ -51,6 +53,8 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: B
   planet.fillStyle(p.light, 0.5).fillCircle(p.x - 10, p.y - 10, p.r);
   planet.lineStyle(3, p.light, 0.7).strokeEllipse(p.x, p.y, 116, 20);
   planet.fillStyle(X.moon.colour, 0.8).fillCircle(X.moon.x, X.moon.y, X.moon.r);
+
+  if (theme === 'space') return buildSpace(scene, scrollWidth);
 
   // An Cuairteag Mhòr, exactly where the storyboard puts it, barely scrolling.
   drawBlackHole(scene, STORYBOARD_HOLE.x, STORYBOARD_HOLE.y).setScrollFactor(0.03, 0).setDepth(-90);
@@ -149,6 +153,29 @@ function buildCaveFront(scene: Phaser.Scene, scrollWidth: number, c: SkyLook): v
       const h = 80 + ((i + k) * 29) % 70;
       const cx = x + k * 50;
       mid.fillStyle(X.crystals[(i + k) % 3], 0.9).fillTriangle(cx - 20 + k * 5, base, cx + 20 - k * 5, base, cx, base - h);
+    }
+  }
+}
+
+/**
+ * Space (card 024): right up close to An Cuairteag Mhòr, so it is much bigger, with a faraway belt of
+ * tiny rocks drifting past behind the real ones (parallax, B13) and extra stars. All still or slow (G7).
+ */
+function buildSpace(scene: Phaser.Scene, scrollWidth: number): void {
+  const W = VIEW.width;
+  const rnd = seeded(41);
+  const more = scene.add.graphics().setScrollFactor(0, 0).setDepth(-99);
+  for (let i = 0; i < 120; i++) more.fillStyle(0xffffff, 0.25 + rnd() * 0.5).fillCircle(rnd() * W, rnd() * VIEW.height, rnd() < 0.8 ? 1 : 1.8);
+  drawBlackHole(scene, W * 0.58, VIEW.height * 0.46).setScale(1.9).setScrollFactor(0.03, 0).setDepth(-90);
+  // The faraway belt: two rows of tiny dim rocks, a slow band across the middle.
+  for (const [factor, y, size, alpha, seed] of [[0.12, 250, 7, 0.45, 3], [0.22, 520, 11, 0.55, 5]] as const) {
+    const g = scene.add.graphics().setScrollFactor(factor, 0).setDepth(-80);
+    const r2 = seeded(seed);
+    for (let x = -50; x < W + scrollWidth * factor + 100; x += 40 + r2() * 70) {
+      const s = size * (0.6 + r2() * 0.8);
+      const yy = y + (r2() - 0.5) * 120;
+      g.fillStyle(0x6e6888, alpha).fillEllipse(x, yy, s * 2, s * 1.6);
+      g.fillStyle(0x9a94b8, alpha * 0.8).fillEllipse(x + s * 0.3, yy - s * 0.3, s, s * 0.7);
     }
   }
 }

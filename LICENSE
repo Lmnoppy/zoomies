@@ -15,7 +15,7 @@ What covers what
    https://polyformproject.org/licenses/noncommercial/1.0.0
    Full text: LICENSES/PolyForm-Noncommercial-1.0.0.md
 
-2. The game's own creative work: the characters (Logan, Islay, Wisp, Big Morag, Dougie, Ember, Captain
+2. The game's own creative work: the characters (Logan, Islay, Wisp, Big Morag, Dougie, Ember, Zog, Captain
    Grumbleguts and the rest), the stories, the level designs, the pictures in public/art/, the docs in
    docs/, and the music and sound effects (which are written as code in src/ but are covered here too).
    Licence: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
@@ -34,14 +34,14 @@ A. Phaser 4.3.0 (the game engine, bundled into the built game)
    MIT License. Copyright (c) 2026 Richard Davey, Phaser Studio Inc.
    Full text: LICENSES/Phaser-MIT.md
 
-B. Story voice "Alba" (public/voices/*.m4a, except Dougie's L04-* clips)
+B. Story voice "Alba" (public/voices/*.m4a, except Dougie's L04-* and Zog's L06-* clips)
    Piper voice en_GB-alba-medium, https://huggingface.co/rhasspy/piper-voices
    Trained on a Scottish English dataset from the University of Edinburgh,
    https://datashare.ed.ac.uk/handle/10283/3270
    Licence: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
    The clips were made with Piper; the game changes their speed and pitch and gives Wisp an echo.
 
-C. Story voice "Northern English male" (public/voices/L04-*.m4a, Dougie)
+C. Story voice "Northern English male" (public/voices/L04-*.m4a Dougie, and L06-*.m4a Zog)
    Piper voice en_GB-northern_english_male-medium, https://huggingface.co/rhasspy/piper-voices
    Trained on https://www.openslr.org/83/
    Licence: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0),

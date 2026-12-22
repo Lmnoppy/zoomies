@@ -9,6 +9,7 @@
  * Baddies (stand on the tile below): w wolf, k skeleton, z zombie, b Big Bruno the orc, g a Grabber,
  * G Captain Grumbleguts (the Grabbers' boss, at most one per level).
  * Power-ups (float like diamonds): O shield bubble, s sword (next one up), X magic sword, m diamond magnet.
+ * Space (card 024): a a small drifting asteroid, A a big one (centres; bumping one is harmless).
  * Anything else is sky.
  */
 import type { BaddieKind, PowerKind } from '../config/tuning';
@@ -60,6 +61,12 @@ export interface LevelData {
   water: Rect[];
   /** Lids over the tunnel holes (legend h): solid until the level's tunnels are unlocked. */
   lids: Rect[];
+  /** Space rocks (legend a small, A big): centres. */
+  asteroids: AsteroidSpawn[];
+}
+
+export interface AsteroidSpawn extends Point {
+  big: boolean;
 }
 
 export interface PatrolSpawn extends Point {
@@ -168,6 +175,7 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
   const baddies: BaddieSpawn[] = [];
   const powerUps: PowerUpSpawn[] = [];
   const grabbers: PatrolSpawn[] = [];
+  const asteroids: AsteroidSpawn[] = [];
   let boss: PatrolSpawn | undefined;
   let friend: Point | undefined;
   let start: Point | undefined;
@@ -184,6 +192,7 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
       else if (ch === 'F') finish = { x: cx, y: bottom };
       else if (ch === 'L') items.push({ x: cx, y: r * tile + tile / 2 });
       else if (ch === 'W') friend = { x: cx, y: bottom };
+      else if (ch === 'a' || ch === 'A') asteroids.push({ x: cx, y: r * tile + tile / 2, big: ch === 'A' });
       else if (BADDIE_CHARS[ch]) {
         const [l, r2] = patrolRange(map, r, c, patrolTiles);
         baddies.push({ kind: BADDIE_CHARS[ch], x: cx, y: bottom, minX: l * tile + tile / 2, maxX: r2 * tile + tile / 2 });
@@ -227,6 +236,7 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
     boss,
     water: mergeRuns(map.map((row) => row.replace(/\+/g, 'v')), 'v', tile),
     lids: mergeRuns(map, 'h', tile),
+    asteroids,
   };
 }
 

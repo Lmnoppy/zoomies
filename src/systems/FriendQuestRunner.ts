@@ -21,6 +21,7 @@ const STYLES: Record<FriendId, QuestStyle> = {
   morag: { item: 'tool', follows: false, dim: 0, home: [0x2ec4b6, 0x7f5539, 0xfff1a8] },
   dougie: { item: 'egg', follows: false, dim: 0, home: [0xddb892, 0x80b918, 0xfff3b0] },
   ember: { item: 'cup', follows: false, dim: 0, home: [0xc8553d, 0x8c3a2b, 0xffd166] },
+  zog: { item: 'spark', follows: false, dim: 0, home: [0x8d99ae, 0x3ec9b0, 0xfff3a0] },
 };
 
 interface Item {
@@ -73,6 +74,12 @@ export class FriendQuestRunner {
     this.style = STYLES[friendId];
     this.quest = new FetchQuest(level.items);
     const meet = level.friend ?? level.start;
+    // Out in space Zog waits on a wee flat rock of his own (there's no ground).
+    if (friendId === 'zog') {
+      scene.add.graphics({ x: meet.x, y: meet.y }).setDepth(7)
+        .fillStyle(0x6e6888, 1).fillEllipse(0, 22, 190, 56).fillStyle(0x9a94b8, 1).fillEllipse(0, 8, 176, 26)
+        .lineStyle(4, 0x2a2440, 1).strokeEllipse(0, 22, 190, 56);
+    }
     // Wisp floats in front; ground friends stand just behind the hero.
     this.friend = makeFriend(scene, friendId, meet.x, meet.y).setDepth(friendId === 'wisp' ? 20 : 8);
     // Ground friends are drawn a bit big in the party scene; scale them down here. They all face left, towards the hero.
@@ -111,6 +118,8 @@ export class FriendQuestRunner {
     const inside = scene.add.rectangle(0, -100, 120, 200, light);
     const top = scene.add.ellipse(0, -200, 150, 90, roof);
     const door = scene.add.container(f.x, f.y, [top, inside, this.doorPanel]).setDepth(5);
+    // Zog's door is a wee hatch in the middle of his saucer.
+    if (friendId === 'zog') door.setPosition(f.x, f.y - 92).setScale(0.5);
     const n = level.items.length;
     level.items.forEach((_, i) => {
       const hole = scene.add.circle(-((n - 1) * 20) / 2 + i * 20, -170, 7, 0x2b2350);

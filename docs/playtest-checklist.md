@@ -51,7 +51,7 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] Title: tap S starts like any key; hold S opens Settings. Music and Sound switch off and on.
 - [ ] Who's playing: + makes a new player (grown-up types the name, Enter). Each kid picks their own card.
 - [ ] Hero pick shows the kid's name and each hero's abilities. The choice is remembered next time.
-- [ ] Map: ←/→ or 1–5. Finished levels show a tick, best diamonds and a %. Every diamond turns it gold.
+- [ ] Map: ←/→ or 1–6. Finished levels show a tick, best diamonds and a %. Every diamond turns it gold.
 - [ ] The clock counts up in a level and never ends it. The party counts up the score, then goes back to the map.
 - [ ] After a first finish, the level's secret tunnel is open next time (badge on the map). Drop in, collect, bounce out both ends.
 - [ ] Every 100 diamonds: a new trail colour at the party; it shows when dashing.
@@ -68,3 +68,10 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] Settings › Story voices off: no speaking, pages still turn.
 - [ ] Did the kids listen to the stories? Did they say the friend's name? Was the Captain fun, or too much?
 
+
+## Space level: Zog's Asteroids (card 024)
+- [ ] Level 6 opens with Zog's story; the rocket page shows the hero in their rocket. Zog sounds like a cheeky wee alien.
+- [ ] In the rocket: arrows or WASD fly up, down, back and forward (Space is up too); Shift zooms. Tab swaps hero and the rocket's colour.
+- [ ] Bumping a space rock: a soft boing, the rocket glides round it, no diamonds lost. Holding → never gets stuck behind a rock.
+- [ ] Zog's saucer door stays shut until all 3 star sparks are found; then it opens and the party has Zog dancing.
+- [ ] Did the kids find flying easy? Did they try to bump the rocks on purpose (that's fine)? Too fast or too slow?

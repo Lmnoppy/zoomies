@@ -68,6 +68,12 @@ export class Sfx {
     this.tone({ type: 'sine', from: 180, to: 720, dur: 0.32, peak: 0.8 });
   }
 
+  /** A space rock bump (card 024): a soft, low, wobbly boing. Nothing is lost. */
+  boing(): void {
+    this.tone({ type: 'sine', from: 260, to: 150, dur: 0.22, peak: 0.45 });
+    this.tone({ type: 'sine', from: 390, to: 300, dur: 0.16, peak: 0.15, delay: 0.05 });
+  }
+
   /** End-of-level party: a happy little fanfare (a bagpipe sting comes in the Audio play). */
   party(): void {
     const notes = [523, 659, 784, 1047, 784, 1047, 1319];

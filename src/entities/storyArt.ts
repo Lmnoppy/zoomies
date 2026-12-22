@@ -18,6 +18,7 @@ export const STORY_ART = {
   puppy: { facesLeft: true },
   flower: { facesLeft: false },
   grabber: { facesLeft: true },
+  zog: { facesLeft: true },
 } as const;
 export type StoryArtKey = keyof typeof STORY_ART;
 

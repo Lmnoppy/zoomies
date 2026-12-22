@@ -8,7 +8,7 @@ import { storyImage } from './storyArt';
  * Each friend is a Container with its feet at y = 0 (Wisp floats, so Wisp's is its middle) and a
  * `cheer()` wiggle. Java analogy: a small factory keyed by an enum.
  */
-export type FriendId = 'wisp' | 'morag' | 'dougie' | 'ember';
+export type FriendId = 'wisp' | 'morag' | 'dougie' | 'ember' | 'zog';
 
 export interface Friend extends Phaser.GameObjects.Container {
   cheer(): void;
@@ -22,7 +22,7 @@ export function makeFriend(scene: Phaser.Scene, id: FriendId, x: number, y: numb
 }
 
 /** How big each storyboard picture is drawn (px square). */
-const FRIEND_BOX = { morag: 175, dougie: 180, ember: 180 } as const;
+const FRIEND_BOX = { morag: 175, dougie: 180, ember: 180, zog: 170 } as const;
 
 /**
  * Morag, Dougie and Ember stand on the ground and bob gently. Pictures come from the storyboard (A4),
@@ -58,7 +58,7 @@ class GroundFriend extends Phaser.GameObjects.Container implements Friend {
 
 /* ---------- The lost things (quest items) ---------- */
 
-export type ItemKind = 'lantern' | 'tool' | 'egg' | 'cup';
+export type ItemKind = 'lantern' | 'tool' | 'egg' | 'cup' | 'spark';
 
 /** Draw quest item `index` (tools differ by index). `found` items are bright; missing ones pale. */
 export function drawItem(scene: Phaser.Scene, kind: ItemKind, x: number, y: number, found: boolean, scale = 1, index = 0): Phaser.GameObjects.Container {
@@ -81,7 +81,18 @@ function paintItem(g: Phaser.GameObjects.Graphics, kind: ItemKind, found: boolea
   g.clear();
   const pale = 0xb8c0d9;
   g.lineStyle(3, INK, 1);
-  if (kind === 'egg') {
+  if (kind === 'spark') {
+    // Zog's star sparks (card 024): a fat glowing star with a soft halo.
+    if (found) g.fillStyle(0xfff3a0, 0.35).fillCircle(0, 0, 24);
+    const pts = Array.from({ length: 10 }, (_, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 ? 8 : 19;
+      return new Phaser.Math.Vector2(Math.cos(a) * r, Math.sin(a) * r);
+    });
+    g.fillStyle(found ? 0xffd166 : pale, 1).fillPoints(pts, true);
+    g.lineStyle(3, INK, 1).strokePoints(pts, true);
+    g.fillStyle(0xffffff, found ? 0.9 : 0.5).fillCircle(-4, -5, 3);
+  } else if (kind === 'egg') {
     g.fillStyle(found ? 0xfff3b0 : pale, 1).fillEllipse(0, 0, 30, 38).strokeEllipse(0, 0, 30, 38);
     g.fillStyle(found ? 0x80b918 : 0x9aa3bd, 1).fillCircle(-6, -6, 4).fillCircle(6, 4, 5).fillCircle(-3, 10, 3);
   } else if (kind === 'cup') {
@@ -155,6 +166,20 @@ export function drawHome(scene: Phaser.Scene, id: FriendId, x: number, y: number
     g.lineStyle(3, 0x8d5524, 1).strokeEllipse(-130, -10, 120, 36).strokeEllipse(130, -10, 120, 36);
     g.fillStyle(0xfff3b0, 1).fillEllipse(-140, -24, 22, 28).fillEllipse(-118, -22, 22, 28).fillEllipse(130, -24, 22, 28);
     g.lineStyle(4, INK, 1);
+  } else if (id === 'zog') {
+    // Zog's wee flying saucer, parked on a big flat space rock: a silver dish, a glass dome and a
+    // ring of lights. The door sits in the middle of the dish (drawn by the quest runner).
+    g.fillStyle(0x6e6888, 1).fillEllipse(0, 30, 420, 120).strokeEllipse(0, 30, 420, 120);
+    g.fillStyle(0x9a94b8, 1).fillEllipse(0, 6, 400, 60);
+    g.fillStyle(0x4a4462, 0.6).fillCircle(-120, 40, 14).fillCircle(90, 52, 10);
+    g.lineStyle(4, INK, 1);
+    g.fillStyle(0xbfe9ff, 0.5).fillEllipse(0, -250, 200, 170).strokeEllipse(0, -250, 200, 170);
+    g.fillStyle(0xffffff, 0.6).fillEllipse(-40, -290, 50, 22);
+    g.fillStyle(0xc4cbe0, 1).fillEllipse(0, -150, 400, 150).strokeEllipse(0, -150, 400, 150);
+    g.fillStyle(0x8d99ae, 1).fillEllipse(0, -112, 300, 60).strokeEllipse(0, -112, 300, 60);
+    // Three wee legs standing on the rock.
+    for (const lx of [-120, 0, 120]) g.fillStyle(0x8d99ae, 1).fillRect(lx - 8, -96, 16, 80).strokeRect(lx - 8, -96, 16, 80);
+    for (let i = 0; i < 7; i++) g.fillStyle([0xffd166, 0xff8fab, 0x7ef0ff][i % 3], 1).fillCircle(-165 + i * 55, -150, 10).strokeCircle(-165 + i * 55, -150, 10);
   } else {
     // Ember's cave: a big round rock mound with a warm glow inside and a tartan blanket on top.
     g.fillStyle(0xb56576, 1);
