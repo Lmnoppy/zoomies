@@ -59,6 +59,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
   private readonly sword = new Phaser.GameObjects.Graphics(this.scene);
   private swipeLeft = 0;
   private floating = false;
+  private kicking = false;
   private bob = 0;
   private readonly backHair = new Phaser.GameObjects.Graphics(this.scene);
   private readonly head = new Phaser.GameObjects.Graphics(this.scene);
@@ -123,6 +124,12 @@ export class HeroPicture extends Phaser.GameObjects.Container {
       g.fillStyle(0x7ef0ff, 1).fillPoints([V(-6, top - 8), V(9, top - 8), V(7, top - 14), V(-3, top - 14)], true);
       g.lineStyle(2, INK, 1).strokePoints(p, true);
       g.fillStyle(0xffd34d, 1).fillCircle(4, top - 31, 5);
+    } else if (id === 'ninja') {
+      // Not a treat: a red ninja headband that goes on for the kick (card 027), tails flying behind.
+      g.fillStyle(0xe63946, 1).fillRect(-18, HEAD_Y - 13, 37, 7);
+      g.fillPoints([V(-17, HEAD_Y - 12), V(-36, HEAD_Y - 18), V(-34, HEAD_Y - 11), V(-17, HEAD_Y - 7)], true);
+      g.fillPoints([V(-17, HEAD_Y - 10), V(-34, HEAD_Y - 6), V(-30, HEAD_Y), V(-17, HEAD_Y - 6)], true);
+      g.lineStyle(1.5, INK, 1).strokeRect(-18, HEAD_Y - 13, 37, 7);
     } else if (id === 'wizard') {
       g.fillStyle(0x6b4aa0, 1).fillEllipse(2, top + 1, 50, 10);
       const p = [V(-14, top), V(10, top - 40), V(16, top - 34), V(18, top)];
@@ -162,6 +169,12 @@ export class HeroPicture extends Phaser.GameObjects.Container {
    */
   setFloat(on: boolean): void {
     this.floating = on;
+  }
+
+  /** The ninja kick (card 027): one leg straight out in front, the other tucked, leaning back. */
+  setKick(on: boolean): void {
+    this.kicking = on;
+    this.frontLeg.scaleY = on ? 1.5 : 1;
   }
 
   /** A quick sword swing over the top (the arm sweeps forward). */
@@ -236,8 +249,14 @@ export class HeroPicture extends Phaser.GameObjects.Container {
       arm = -115;
       flap = 80 + Math.sin(this.phase * 3) * 10;
     }
+    if (this.kicking) {
+      leg = -95;
+      arm = -60;
+      flap = 60;
+      lean = -22;
+    }
     to(this.frontLeg, leg);
-    to(this.backLeg, this.floating ? leg + 15 - Math.sin(this.phase * 2) * 12 : running ? -leg : p === 'jump' ? -20 : leg * 0.5);
+    to(this.backLeg, this.kicking ? 60 : this.floating ? leg + 15 - Math.sin(this.phase * 2) * 12 : running ? -leg : p === 'jump' ? -20 : leg * 0.5);
     if (this.swipeLeft > 0) {
       // Sweep from up-and-back to down-in-front, quickly, then ease back to the normal pose.
       this.swipeLeft -= dt;

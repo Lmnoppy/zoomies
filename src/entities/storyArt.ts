@@ -20,6 +20,8 @@ export const STORY_ART = {
   grabber: { facesLeft: true },
   zog: { facesLeft: true },
   clover: { facesLeft: true },
+  yeti: { facesLeft: true },
+  'yeti-dizzy': { facesLeft: true },
 } as const;
 export type StoryArtKey = keyof typeof STORY_ART;
 

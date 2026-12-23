@@ -11,6 +11,7 @@ import { FONT } from '../systems/Backdrop';
 import { drawCaptainHat } from '../systems/BossRunner';
 import { currentPlayer, updatePlayers } from '../systems/Players';
 import { drawPowerUp } from '../systems/PowerUpRunner';
+import { YETI_FRIENDS } from '../systems/YetiRunner';
 import { Sfx } from '../systems/Sfx';
 import { Voice } from '../systems/Voice';
 
@@ -183,6 +184,25 @@ export class StoryScene extends Phaser.Scene {
       const gallop = (_t: number, ms: number) => thistle.active && thistle.update(ms / 1000);
       this.events.on(Phaser.Scenes.Events.UPDATE, gallop);
       thistle.once(Phaser.GameObjects.Events.DESTROY, () => this.events.off(Phaser.Scenes.Events.UPDATE, gallop));
+    } else if (pic.kind === 'friends') {
+      // Everyone from the earlier levels in a row (card 027).
+      YETI_FRIENDS.forEach((id, i) => {
+        const f = storyImage(this, id === 'ember' ? 'dragon-well' : id, cx - 220 + i * 118, cy + 30, 130);
+        add(f);
+        this.tweens.add({ targets: f, y: cy + 18, duration: 800, delay: i * 130, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      });
+    } else if (pic.kind === 'yeti') {
+      const y = storyImage(this, 'yeti', cx + 60, cy + 150, 320).setFlipX(false);
+      add(y);
+      this.tweens.add({ targets: y, angle: -6, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    } else if (pic.kind === 'kick') {
+      // The hero mid ninja kick, headband on.
+      const kicker = new HeroPicture(this, cx - 70, cy + 110, this.hero).setHat('ninja').setScale(2.6);
+      kicker.setKick(true);
+      this.add.existing(kicker);
+      add(kicker);
+      add(this.add.star(cx + 90, cy + 40, 8, 22, 46, 0xffd34d).setStrokeStyle(4, 0xffffff));
+      this.tweens.add({ targets: kicker, y: cy + 92, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     } else if (pic.kind === 'heroes') {
       for (let i = 0; i < 3; i++) {
         const s = this.add.star(cx - 160 + i * 160, cy, 5, 16, 36, 0xffd34d).setStrokeStyle(3, 0xffffff);

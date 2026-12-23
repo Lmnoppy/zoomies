@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, ROCKET, THEMES, TREATS, VIEW, WATER, WORLD, type HeroId } from '../config/tuning';
+import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, ROCKET, THEMES, TREATS, VIEW, WATER, WORLD, YETI, type HeroId } from '../config/tuning';
 import { STORYBOARD_EXTRAS } from '../config/palette';
 import { Hero } from '../entities/Hero';
 import { Rocket } from '../entities/Rocket';
@@ -25,6 +25,7 @@ import { HeroMotor } from '../systems/HeroMotor';
 import { Music } from '../systems/Music';
 import { GrabberRunner } from '../systems/GrabberRunner';
 import { BossRunner } from '../systems/BossRunner';
+import { YetiRunner, YETI_FRIENDS } from '../systems/YetiRunner';
 import { StoryScene } from './StoryScene';
 import { clock, parTime } from '../systems/Score';
 import { Sfx } from '../systems/Sfx';
@@ -58,6 +59,12 @@ export class LevelScene extends Phaser.Scene {
   private baddies!: BaddieRunner;
   private grabbers!: GrabberRunner;
   private boss?: BossRunner;
+  /** The Snowy Mountains (card 027): the yeti, his snowballs and the friends hiding from them. */
+  private yeti?: YetiRunner;
+  /** The hero is mid ninja kick: their own movement is off for a moment. */
+  private kicking = false;
+  /** A jump, spin or zoom started this frame. */
+  private didMove = false;
   /** The space level (card 024): the rocket ride, its flying rules and the space rocks. */
   private rocket?: Rocket;
   private flight?: RocketMotor;
@@ -129,6 +136,8 @@ export class LevelScene extends Phaser.Scene {
     this.flight = undefined;
     this.asteroids = undefined;
     this.unicorn = undefined;
+    this.yeti = undefined;
+    this.kicking = false;
     // Key lessons: level 1, until this player has done them once (or every go, if Settings says so).
     this.lessons = this.levelIndex === 0 && (settings().lessons || currentPlayer()?.extras.keyLessons !== true) ? new KeyLessons() : undefined;
     this.keyCard = undefined;
@@ -196,6 +205,13 @@ export class LevelScene extends Phaser.Scene {
           facing: () => this.hero.picture.facing,
         })
       : undefined;
+    if (lv.yeti) {
+      this.yeti = new YetiRunner(this, lv, this.floors, this.hero, this.sfx, {
+        isDashing: () => this.motor.isDashing,
+        bump: (x) => this.baddies.bumpFrom(x, YETI.dropPerHit),
+        freeze: (on) => this.freezeForKick(on),
+      });
+    }
     this.events.on('shieldpop', () => this.power.popShield());
     // Swords are kept for the whole game, so the next level starts with the one you have.
     this.events.on('powerup', () => this.registry.set('swordTier', this.power.powers.swordTier));
@@ -256,11 +272,12 @@ export class LevelScene extends Phaser.Scene {
     const k = this.keys;
     const JD = Phaser.Input.Keyboard.JustDown;
     const anyInput = [k.left, k.right, k.a, k.d, k.up, k.w, k.down, k.s, k.space, k.shift].some((key) => key.isDown);
-    this.updateIdleArrow(!anyInput, dt);
+    this.updateIdleArrow(!anyInput && !this.kicking, dt);
 
     this.handleSwap(JD(k.tab), JD(k.one), JD(k.two));
 
-    const dashing = this.flight ? this.fly(dt) : this.walk(dt);
+    const dashing = this.kicking ? false : this.flight ? this.fly(dt) : this.walk(dt);
+    if (this.kicking) this.placeShadow();
     this.updateTrail(dt, dashing);
     this.updateHint(dt);
     this.keyCard?.update(dt);
@@ -269,8 +286,22 @@ export class LevelScene extends Phaser.Scene {
     this.baddies.update(dt, this.hero.picture.facing);
     this.grabbers.update(dt);
     this.boss?.update(dt);
+    this.yeti?.update(dt, this.didMove);
     this.asteroids?.update(dt);
     if (this.power.powers.magnet) this.pullDiamonds();
+  }
+
+  /** The ninja kick moves the hero itself; afterwards they start fresh, wearing their own hat again. */
+  private freezeForKick(on: boolean): void {
+    this.kicking = on;
+    this.didMove = false;
+    this.hero.body.setVelocity(0, 0).setGravityY(0).setAllowGravity(!on);
+    this.hero.picture.setAlpha(1).setFloat(false);
+    this.hero.picture.tilt(0);
+    if (on) return;
+    this.motor = new HeroMotor(HERO, HEROES[this.hero.heroId].special);
+    this.hero.picture.setHat(currentPlayer()?.hat);
+    this.sfx.jingle();
   }
 
   /** The space level: in the rocket, the arrows fly you any way (no gravity, nothing to fall off). */
@@ -336,6 +367,7 @@ export class LevelScene extends Phaser.Scene {
       dt,
     );
 
+    this.didMove = out.jumped || out.airJumped || out.dashStarted;
     body.setVelocityX(this.baddies.knockVx ?? out.vx);
     if (out.jumpVy !== undefined) body.setVelocityY(out.jumpVy);
     body.setGravityY(out.extraGravity);
@@ -758,6 +790,9 @@ export class LevelScene extends Phaser.Scene {
         }
       } else if (kind === 'crystal') {
         if (rnd() < 0.4) g.fillStyle([0x7ef0ff, 0xc58cff, 0xff8ac0][Math.floor(rnd() * 3)], 0.9).fillTriangle(px - 5, 0, px + 5, 0, px, -14);
+      } else if (kind === 'snow') {
+        // Soft wee heaps of snow.
+        if (rnd() < 0.5) g.fillStyle(0xffffff, 1).fillEllipse(px, 0, 26 + rnd() * 22, 12);
       } else if (rnd() < 0.5) {
         g.fillStyle(theme.stroke, 0.45).fillEllipse(px, -2, 12 + rnd() * 8, 7);
       }
@@ -955,6 +990,7 @@ export class LevelScene extends Phaser.Scene {
         this.forceArrowUntil = this.time.now + 4000;
         return;
       }
+      if (this.yeti && !this.yeti.beaten) return; // the yeti first!
       this.finish();
     });
     if (this.quest) return;
@@ -989,6 +1025,7 @@ export class LevelScene extends Phaser.Scene {
           total: this.level.diamonds.length,
           level: this.levelIndex,
           friend: this.quest?.friendId,
+          friends: this.yeti ? YETI_FRIENDS : undefined,
           seconds: this.elapsed,
           par: parTime(Math.abs(this.level.finish.x - this.level.start.x), HERO.runSpeed, this.level.items.length),
         }),
@@ -1018,7 +1055,7 @@ export class LevelScene extends Phaser.Scene {
     if (!show) return;
     // Points to the finish, or in a lantern quest to the nearest missing lantern (which may be behind
     // you), and nudges that way slowly, once a second.
-    const targetX = this.quest ? this.quest.targetX(this.hero.x) : this.level.finish.x;
+    const targetX = this.quest ? this.quest.targetX(this.hero.x) : (this.yeti?.targetX ?? this.level.finish.x);
     const dir = targetX < this.hero.x - 20 ? -1 : 1;
     this.arrow.setScale(dir, 1);
     this.arrow.setPosition(this.hero.x + dir * (110 + Math.sin(this.time.now / 160) * 12), this.hero.y - 20);

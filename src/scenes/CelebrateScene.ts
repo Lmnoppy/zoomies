@@ -20,6 +20,8 @@ interface CelebrateData {
   level: number;
   /** The friend whose quest it was joins the party. */
   friend?: FriendId;
+  /** The last level: everybody comes to the party (card 027). */
+  friends?: readonly FriendId[];
   /** How long the level took, and its par time (for the time bonus). */
   seconds: number;
   par: number;
@@ -48,6 +50,7 @@ export class CelebrateScene extends Phaser.Scene {
       total: data.total ?? 0,
       level: data.level ?? 0,
       friend: data.friend,
+      friends: data.friends,
       seconds: data.seconds ?? 0,
       par: data.par ?? 60,
     };
@@ -97,6 +100,16 @@ export class CelebrateScene extends Phaser.Scene {
       sfx.woo();
     }
 
+    // Everyone the yeti was snowballing dances too, in two rows on the right (card 027).
+    this.result.friends?.forEach((id, i) => {
+      const back = i < 3;
+      const x = cx + (back ? 200 : 255) + (i % 3) * 150;
+      const friend = makeFriend(this, id, x, back ? 520 : 675).setScale(back ? 0.85 : 1);
+      if (id === 'ember') (friend as unknown as { getWell(): void }).getWell();
+      this.tweens.add({ targets: friend, angle: { from: -7, to: 7 }, duration: 600, delay: i * 90, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    });
+    if (this.result.friends) sfx.woo();
+
     // Diamond tally: gem icon and the number (the number is for the grown-up, G5).
     // Shown as "94 / 144"; turns gold if every diamond was found.
     const allFound = this.result.total > 0 && this.result.diamonds >= this.result.total;
@@ -135,7 +148,7 @@ export class CelebrateScene extends Phaser.Scene {
    */
   private showTally(sfx: Sfx): void {
     const r = this.result;
-    const t = tally({ diamonds: r.diamonds, total: r.total, seconds: r.seconds, par: r.par, friend: !!r.friend });
+    const t = tally({ diamonds: r.diamonds, total: r.total, seconds: r.seconds, par: r.par, friend: !!r.friend || !!r.friends });
     const before = (this.registry.get('score') as number) ?? 0;
     const score = before + t.total;
     this.registry.set('score', score);
@@ -162,7 +175,7 @@ export class CelebrateScene extends Phaser.Scene {
       { icon: () => this.clockIcon(), label: clock(r.seconds), points: t.time },
     ];
     if (t.friend) {
-      const key = r.friend === 'ember' ? 'dragon-well' : r.friend!;
+      const key = r.friend === 'ember' ? 'dragon-well' : (r.friend ?? 'clover');
       rows.push({ icon: () => storyImage(this, key, 0, 0, 64).setFlipX(false).setOrigin(0.5, 0.6), label: '', points: t.friend });
     }
     if (t.perfect) rows.push({ icon: () => this.add.star(0, 0, 5, 10, 22, 0xffd166), label: 'all!', points: t.perfect });

@@ -248,6 +248,7 @@ export const THEMES = {
   hills: { ground: 0x4cbf62, block: 0x6b4aa0, stroke: 0x2b1a66, shadowAlpha: 0.22, top: 0x8fe388, detail: 'grass' },
   volcano: { ground: 0x6b4a3a, block: 0x8a3b2a, stroke: 0x3a1a22, shadowAlpha: 0.25, top: 0xc0804a, detail: 'pebble' },
   forest: { ground: 0x4cbf62, block: 0x6b4aa0, stroke: 0x2b1a66, shadowAlpha: 0.22, top: 0x8fe388, detail: 'flower' },
+  snow: { ground: 0xc4cbe0, block: 0x9fb0dd, stroke: 0x5a5f8a, shadowAlpha: 0.2, top: 0xffffff, detail: 'snow' },
   space: { ground: 0x5a5470, block: 0x6e6888, stroke: 0x2a2440, shadowAlpha: 0, top: 0x9a94b8, detail: 'pebble' },
 } as const;
 
@@ -274,6 +275,46 @@ export const BOSS = {
   width: 80,
   height: 120,
   artBox: 170,
+} as const;
+
+/**
+ * The yeti in the Snowy Mountains (card 027). His snowballs are big, slow and soft: one is only a wee bump
+ * that drops a few diamonds to grab again (G1). Distances px, times seconds.
+ */
+export const YETI = {
+  /** The first throw waits a little, then one every so often; only every other one is meant for the hero. */
+  firstThrow: 2.5,
+  throwEvery: 2.6,
+  /** How long a lob is in the air (slow: time to see its shadow and move), and how high it arcs. */
+  flightTime: 1.9,
+  arc: 190,
+  /** A hero standing still is always missed by at least this much. */
+  safeGap: 260,
+  ballRadius: 28,
+  dropPerHit: 3,
+  /** He aims at a friend's wall when it is this close ahead of the hero. */
+  friendRange: 900,
+  /** This close, he stands on the path himself and rolls the balls along the ground instead. */
+  nearDistance: 900,
+  rollEvery: 3.2,
+  rollSpeed: 210,
+  rollRange: 900,
+  /** The hero can kick from here; right next to him, or after a short wait, it happens by itself. */
+  kickDistance: 270,
+  touchDistance: 110,
+  kickWait: 2,
+  kickTime: 0.6,
+  /** Snow walls: size, how far in front of the friend, and how far behind it is still safe. */
+  wallWidth: 72,
+  wallHeight: 112,
+  wallAhead: 62,
+  shelterBehind: 110,
+  meetDistance: 90,
+  artBox: 260,
+  /** The far-off yeti: where on the screen, and how big at the start and just before you meet him. */
+  farX: 1130,
+  farY: 470,
+  farScale: [0.55, 1.15] as readonly number[],
 } as const;
 
 export const GRABBERS = {

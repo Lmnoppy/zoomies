@@ -36,7 +36,7 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 - **Clover** (friendly rabbit) and **Thistle** (the unicorn, Scotland's national animal; names approved by the developer):
   Clover's 4 baby bunnies are playing hide and seek in the bushes of the meadow by the forest and won't come home for
   tea. Quest: ride Thistle (white, rainbow mane, gold horn, tartan saddle) and find the babies; only their wee ears peek
-  out of the bushes. Level 7, the last of this stage (card 025).
+  out of the bushes. Level 7 (card 025).
 
 ## Baddies (silly, never scary)
 | Baddie | Behaviour | Defeat |
@@ -46,6 +46,7 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 | Skeletons (Rattlebones) | Wobble along | Fall apart giggling, reassemble backwards |
 | Zombies (Snoozombies) | Very slow, yawn a lot | Tap → fall asleep snoring with a Zzz bubble |
 | Orc (Big Bruno) | Big slow stomps (no screen shake: motion comfort) | Bop, dash or sword tickle → laughs till he sits down |
+| The yeti (Snowy Mountains) | Big, hairy, pointy teeth, bobble hat. Throws slow snowballs at the hiding friends and at you | One ninja kick → plops down dizzy with a snowball on his hat. Level 8, the last of stage 1 (card 027) |
 | Fire Dragon (Ember) | Final level: sneezes soapy bubbles (no fire) | Bring 3 warm drinks → all better, becomes a friend |
 
 ## Power-ups

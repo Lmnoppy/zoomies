@@ -151,6 +151,25 @@ export class Sfx {
     this.tone({ type: 'sine', from: 300, to: 700, dur: 0.15, peak: 0.35, delay: 0.05 });
   }
 
+  /** A snowball bursts: a soft, powdery "pff" (card 027). */
+  splat(): void {
+    this.whoosh(0.16, 1400, 500, 0.4);
+    this.tone({ type: 'sine', from: 240, to: 130, dur: 0.1, peak: 0.3 });
+  }
+
+  /** The yeti's grumpy wee grumble as he throws (silly, soft and low, G3). */
+  grumble(): void {
+    this.tone({ type: 'triangle', from: 150, to: 210, dur: 0.14, peak: 0.35 });
+    this.tone({ type: 'triangle', from: 210, to: 120, dur: 0.2, peak: 0.35, delay: 0.13 });
+  }
+
+  /** The ninja kick: a rising "hiii-YA!". */
+  hiya(): void {
+    this.tone({ type: 'triangle', from: 520, to: 760, dur: 0.28, peak: 0.45 });
+    this.tone({ type: 'triangle', from: 1050, to: 620, dur: 0.22, peak: 0.5, delay: 0.3 });
+    this.whoosh(0.5, 500, 2200, 0.5);
+  }
+
   /** Shield bubble pops instead of a bump. */
   pop(): void {
     this.tone({ type: 'sine', from: 1400, to: 300, dur: 0.1, peak: 0.6 });

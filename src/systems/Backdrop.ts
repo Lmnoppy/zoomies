@@ -8,7 +8,7 @@ import { drawBlackHole } from './BlackHole';
  * (docs/STYLE_GUIDE.md). Used by the title, pick and level scenes. `scrollWidth` is how far the
  * camera can travel (0 for still screens).
  */
-export type BackdropTheme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano' | 'space' | 'forest';
+export type BackdropTheme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano' | 'space' | 'forest' | 'snow';
 
 /** Which storyboard scene each world uses. Worlds the storyboard doesn't show borrow the nearest one. */
 export const SKY_FOR: Record<BackdropTheme, SkyLook> = {
@@ -18,6 +18,8 @@ export const SKY_FOR: Record<BackdropTheme, SkyLook> = {
   caves: STORYBOARD_SKY.caves,
   volcano: STORYBOARD_SKY.volcano,
   forest: STORYBOARD_SKY.meadow,
+  // The Snowy Mountains (card 027): the storyboard's cool caves sky over pale snow.
+  snow: { ...STORYBOARD_SKY.caves, far: 0x5a5f8a, hill: 0x9fb0dd, near: 0xdfe6ff, edge: 0xffffff },
   // Out in space (card 024): deep night all the way down, warm near the black hole's glow.
   space: { top: 0x05041a, mid: 0x140f3d, hor: 0x2b1a66, far: 0x3a2f6b, hill: 0x2b2450, near: 0x5a5470, edge: 0x9a94b8 },
 };
@@ -70,6 +72,23 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: B
       g.fillStyle(c.far, 1).fillTriangle(x, 470, x + 360, 470, x + 180, 470 - h);
       g.fillStyle(0xe2c6ff, 0.85).fillTriangle(x + 140, 470 - h + 50, x + 220, 470 - h + 50, x + 180, 470 - h);
     }
+  } else if (theme === 'snow') {
+    // Two rows of big snowy peaks, and soft snow drifting down (few and slow, G7).
+    for (const [factor, base, step, tall, rock, depth] of [[0.08, 480, 300, 250, 0x3e4a86, -86], [0.14, 520, 380, 190, c.far, -84]] as const) {
+      const g = scene.add.graphics().setScrollFactor(factor, 0).setDepth(depth);
+      for (let x = -200, i = 0; x < W + scrollWidth * factor + 400; x += step, i++) {
+        const h = tall + ((i * 71) % 90);
+        const px = x + 200;
+        const v = (dx: number, dy: number) => new Phaser.Math.Vector2(px + dx, base - h + dy);
+        g.fillStyle(rock, 1).fillTriangle(x, base, x + 400, base, px, base - h);
+        const k = 200 / h; // the slope, so the snow cap follows the peak's sides
+        g.fillStyle(0xf3edff, 0.95).fillPoints([v(0, 0), v(80 * k, 80), v(42 * k, 66), v(14 * k, 92), v(-22 * k, 68), v(-80 * k, 80)], true);
+      }
+    }
+    scene.add.particles(0, -10, 'puff', {
+      x: { min: 0, max: W + 100 }, lifespan: 11000, speedY: { min: 55, max: 90 }, speedX: { min: -18, max: 6 },
+      scale: { min: 0.2, max: 0.5 }, alpha: { min: 0.5, max: 0.9 }, frequency: 220, advance: 11000,
+    }).setScrollFactor(0, 0).setDepth(-68);
   } else if (theme === 'volcano') {
     // The storyboard's volcano: dark plum cone with a soft orange glow, no smoke (G3).
     const vx = 330 + scrollWidth * 0.12;

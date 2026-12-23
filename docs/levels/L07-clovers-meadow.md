@@ -1,4 +1,4 @@
-# Clover's Meadow (level 7, the last of this stage)
+# Clover's Meadow (level 7)
 
 - **Theme:** forest: the meadow sky and hills with two rows of round friendly trees in between (parallax).
 - **Ride:** the hero rides Thistle the unicorn for the whole level. Running, jumping, dashing and the heroes' specials

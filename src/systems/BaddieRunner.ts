@@ -103,7 +103,7 @@ export class BaddieRunner {
   }
 
   /** Something at x bumped the hero (a baddie or one of Ember's sneeze puffs). Ignored in the safe moment. */
-  bumpFrom(x: number): void {
+  bumpFrom(x: number, drop: number = HIT.dropMax): void {
     if (this.safeLeft > 0) return;
     this.knockDir = this.hero.x < x ? -1 : 1;
     this.safeLeft = HIT.safeTime;
@@ -117,7 +117,7 @@ export class BaddieRunner {
     this.sfx.oops();
     this.knockLeft = HIT.knockTime;
     this.hero.body.setVelocityY(HIT.knockY);
-    this.host.dropDiamonds(HIT.dropMax);
+    this.host.dropDiamonds(drop);
   }
 
   /** A sparkly crescent in front of the hero, sized to the sword's reach. */

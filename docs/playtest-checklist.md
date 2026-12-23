@@ -83,6 +83,15 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] Clover's burrow door stays shut until all 4 are found; at the party the babies hop about beside Clover.
 - [ ] Did the kids spot the ears? Did they love the unicorn? Did they want to ride her in other levels?
 
+## The Snowy Mountains: the yeti (card 027)
+- [ ] Level 8 opens with the storyteller's story; the kick page shows the hero in a ninja headband.
+- [ ] The wee yeti on the far peak gets bigger as you go. A shadow shows where each snowball will land.
+- [ ] A hit is a soft bump and a few diamonds to grab again. Standing still or behind a snow wall is safe from the lobs.
+- [ ] Each friend pops up with a heart and lights up in the corner.
+- [ ] Near the yeti: headband on, Space and Shift shown. Jump or zoom kicks; doing nothing kicks after 2 seconds.
+- [ ] He plops down dizzy, the friends hop to the flag, and all six dance at the party.
+- [ ] Did the kids dodge, hide, or just run through? Was the yeti funny or too scary? Too many bumps?
+
 ## Key lessons in level 1 (card 026)
 - [ ] After the level 1 story, a card shows the right arrow and the storyteller says to run. Running a wee bit ticks it.
 - [ ] Then left arrow, space bar (jump), Shift (zoom), and for Islay the spin; then "Brilliant! Now off you go!"

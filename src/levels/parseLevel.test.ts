@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ASTEROIDS, CRYSTAL, DIAMONDS, HERO, LEVEL, ROCKET, WORLD } from '../config/tuning';
+import { ASTEROIDS, CRYSTAL, DIAMONDS, HERO, LEVEL, ROCKET, WORLD, YETI } from '../config/tuning';
 import { LEVELS } from './index';
+
+/** Wisp, Morag, Dougie, Ember, Zog and Clover. */
+const YETI_FRIEND_COUNT = 6;
 
 /** Running-and-jumping levels; the space level (flying, card 024) has its own checks below. */
 const GROUND_LEVELS = LEVELS.filter((l) => !l.flying);
@@ -278,3 +281,31 @@ describe('L06 Zog\'s Asteroids (space, card 024): Toddler Rules for flying', () 
   });
 });
 
+
+describe('L08 The Snowy Mountains (card 027): Toddler Rules for the yeti', () => {
+  const { data } = LEVELS.find((l) => l.id === 'L08')!;
+  const t = data.tile;
+
+  it('is the last level, with all six friends hiding along the way and the yeti before the flag', () => {
+    expect(LEVELS[LEVELS.length - 1].id).toBe('L08');
+    expect(data.hiders).toHaveLength(YETI_FRIEND_COUNT);
+    for (const h of data.hiders) expect(h.x).toBeLessThan(data.yeti!.x);
+    expect(data.finish.x).toBeGreaterThan(data.yeti!.x + 10 * t);
+    expect(LEVELS.filter((l) => l.data.yeti).map((l) => l.id)).toEqual(['L08']);
+  });
+
+  it('friends and the yeti stand on flat open ground, with nothing in the way of their walls', () => {
+    for (const p of [...data.hiders, data.yeti!]) {
+      expect(data.solids.some((s) => s.y === p.y && p.x - 2 * t >= s.x && p.x + 3 * t <= s.x + s.w)).toBe(true);
+      expect(data.solids.some((s) => s.y < p.y && s.x < p.x + 3 * t && s.x + s.w > p.x - 2 * t)).toBe(false);
+      expect([...data.crystals, ...data.bouncePads].some((c) => Math.abs(c.x - p.x) < 4 * t)).toBe(false);
+      expect([...data.baddies, ...data.grabbers].some((b) => b.minX - 2 * t < p.x + 3 * t && b.maxX + 2 * t > p.x)).toBe(false);
+    }
+  });
+
+  it('the ground he rolls snowballs along is flat, with a wall to shelter behind', () => {
+    const from = data.yeti!.x - YETI.nearDistance;
+    expect(data.solids.some((s) => s.y < data.yeti!.y && s.x + s.w > from && s.x < data.yeti!.x)).toBe(false);
+    expect(data.hiders.some((h) => h.x > from)).toBe(true);
+  });
+});

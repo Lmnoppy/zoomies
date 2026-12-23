@@ -13,11 +13,11 @@ import { currentPlayer, levelPercent } from '../systems/Players';
 const WALK_Y = 260;
 
 /** Who lives in each world, shown on its stop. */
-const WHO: Record<string, StoryArtKey> = { L01: 'wolf', L02: 'wisp', L03: 'morag', L04: 'dougie', L05: 'dragon-well', L06: 'zog', L07: 'clover' };
+const WHO: Record<string, StoryArtKey> = { L01: 'wolf', L02: 'wisp', L03: 'morag', L04: 'dougie', L05: 'dragon-well', L06: 'zog', L07: 'clover', L08: 'yeti' };
 
 /**
  * Level select (a little planet map): every level is open, so kids can go straight to a favourite.
- * ←/→ (or A/D) walk the hero along the path, Space/Enter plays, 1–5 jump straight to a level.
+ * ←/→ (or A/D) walk the hero along the path, Space/Enter plays, number keys jump straight to a level.
  * Hold Esc to go back to choosing a hero (G8).
  */
 export class MapScene extends Phaser.Scene {
@@ -47,7 +47,7 @@ export class MapScene extends Phaser.Scene {
     buildBackdrop(this, 0);
     this.cameras.main.fadeIn(300, 205, 239, 253);
 
-    const xs = LEVELS.map((_, i) => 170 + i * ((VIEW.width - 340) / (LEVELS.length - 1)));
+    const xs = LEVELS.map((_, i) => 120 + i * ((VIEW.width - 240) / (LEVELS.length - 1)));
     const ys = LEVELS.map((_, i) => (i % 2 ? 360 : 290));
     // A dotted path joining the stops.
     const path = this.add.graphics();
@@ -71,7 +71,7 @@ export class MapScene extends Phaser.Scene {
       }
       this.stops.push(this.add.container(xs[i], ys[i], parts));
     });
-    this.ring = this.add.circle(xs[this.index], ys[this.index], 92).setStrokeStyle(10, 0xffd34d).setFillStyle();
+    this.ring = this.add.circle(xs[this.index], ys[this.index], 84).setStrokeStyle(10, 0xffd34d).setFillStyle();
     this.tweens.add({ targets: this.ring, scale: 1.08, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     this.walker = new HeroPicture(this, xs[this.index], ys[this.index] + WALK_Y, this.hero).setHat(currentPlayer()?.hat).setScale(1.2);
     this.add.existing(this.walker);
@@ -128,7 +128,7 @@ export class MapScene extends Phaser.Scene {
     this.ring.setPosition(stop.x, stop.y);
     this.stops.forEach((s, j) => {
       this.tweens.killTweensOf(s);
-      this.tweens.add({ targets: s, scale: j === i ? 1.1 : 0.9, duration: 200, ease: 'Back.Out' });
+      this.tweens.add({ targets: s, scale: j === i ? 1 : 0.82, duration: 200, ease: 'Back.Out' });
     });
     this.tweens.killTweensOf(this.walker);
     if (moved) this.walker.face(stop.x >= this.walker.x ? 1 : -1);

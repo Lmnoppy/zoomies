@@ -17,6 +17,9 @@ export type StoryPicture =
   | { kind: 'items'; item: 'lantern' | 'tool' | 'egg' | 'cup' | 'spark' | 'bunny'; count: number }
   | { kind: 'rocket' }
   | { kind: 'unicorn' }
+  | { kind: 'friends' }
+  | { kind: 'yeti' }
+  | { kind: 'kick' }
   | { kind: 'power'; power: 'water' | 'fire' }
   | { kind: 'none' };
 
@@ -96,6 +99,16 @@ export const STORIES: Record<string, Story> = {
       { text: 'My four baby bunnies are playing hide and seek, and they won’t come home for tea.', picture: { kind: 'items', item: 'bunny', count: 4 } },
       { text: 'They’re hiding in the bushes. Look for their wee ears!', picture: { kind: 'items', item: 'bunny', count: 4 } },
       { text: 'Will you find my babies and bring them home, {name}? Thank you!', picture: { kind: 'items', item: 'bunny', count: 4 } },
+    ],
+  },
+  L08: {
+    speaker: 'narrator',
+    pages: [
+      { text: 'Brrr! All our friends went up the snowy mountains to play.', picture: { kind: 'friends' } },
+      { text: 'But a big, hairy yeti with pointy teeth is throwing snowballs at them!', picture: { kind: 'yeti' } },
+      { text: 'Splat! They are all hiding behind the snow walls. You can hide there too.', picture: { kind: 'friends' } },
+      { text: 'Dodge the snowballs, get up close, and do a super ninja kick!', picture: { kind: 'kick' } },
+      { text: 'Can you stop the cheeky yeti and save our friends, {name}? Let’s go!', picture: { kind: 'yeti' } },
     ],
   },
 };

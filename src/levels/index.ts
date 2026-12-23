@@ -5,10 +5,11 @@ import { L04 } from './L04-hills';
 import { L05 } from './L05-volcano';
 import { L06 } from './L06-space';
 import { L07 } from './L07-forest';
+import { L08 } from './L08-snow';
 import type { FriendId } from '../entities/Friends';
 import type { LevelData } from './parseLevel';
 
-export type Theme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano' | 'space' | 'forest';
+export type Theme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano' | 'space' | 'forest' | 'snow';
 
 export interface LevelDef {
   id: string;
@@ -32,4 +33,5 @@ export const LEVELS: LevelDef[] = [
   { id: 'L05', theme: 'volcano', quest: 'ember', ...L05 },
   { id: 'L06', theme: 'space', quest: 'zog', flying: true, ...L06 },
   { id: 'L07', theme: 'forest', quest: 'clover', ride: 'unicorn', ...L07 },
+  { id: 'L08', theme: 'snow', ...L08 },
 ];

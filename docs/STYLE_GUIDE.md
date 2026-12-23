@@ -40,3 +40,8 @@ It barely scrolls (parallax 0.03) and only shimmers slowly (G7).
 ## How this fits the Toddler Rules
 G3 says "no darkness": the storyboard's sky is a night sky, but everything you play on, every character and
 every pickup stays bright, and nothing is ever hidden in the dark. Keep it that way.
+
+## Snow (level 8, card 027)
+The storyboard has no snow scene, so level 8 borrows the caves sky (top, middle, horizon) with pale snow in front: far hills
+`#5a5f8a`, middle hills `#9fb0dd`, near snow `#dfe6ff`, edge white; peaks `#3e4a86` and `#5a5f8a` with `#f3edff` caps. The black
+hole keeps its size and place. Code: `SKY_FOR.snow` (Backdrop.ts), `THEMES.snow` (tuning.ts).

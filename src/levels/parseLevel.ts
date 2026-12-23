@@ -10,6 +10,7 @@
  * G Captain Grumbleguts (the Grabbers' boss, at most one per level).
  * Power-ups (float like diamonds): O shield bubble, s sword (next one up), X magic sword, m diamond magnet.
  * Space (card 024): a a small drifting asteroid, A a big one (centres; bumping one is harmless).
+ * Snowy Mountains (card 027): H a friend hiding (their snow wall is drawn just to the right), Y the yeti.
  * Anything else is sky.
  */
 import type { BaddieKind, PowerKind } from '../config/tuning';
@@ -63,6 +64,10 @@ export interface LevelData {
   lids: Rect[];
   /** Space rocks (legend a small, A big): centres. */
   asteroids: AsteroidSpawn[];
+  /** Friends hiding behind snow walls (legend H): x = centre, y = bottom. */
+  hiders: Point[];
+  /** The yeti (legend Y), if this level has him. */
+  yeti?: Point;
 }
 
 export interface AsteroidSpawn extends Point {
@@ -176,6 +181,8 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
   const powerUps: PowerUpSpawn[] = [];
   const grabbers: PatrolSpawn[] = [];
   const asteroids: AsteroidSpawn[] = [];
+  const hiders: Point[] = [];
+  let yeti: Point | undefined;
   let boss: PatrolSpawn | undefined;
   let friend: Point | undefined;
   let start: Point | undefined;
@@ -192,6 +199,8 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
       else if (ch === 'F') finish = { x: cx, y: bottom };
       else if (ch === 'L') items.push({ x: cx, y: r * tile + tile / 2 });
       else if (ch === 'W') friend = { x: cx, y: bottom };
+      else if (ch === 'H') hiders.push({ x: cx, y: bottom });
+      else if (ch === 'Y') yeti = { x: cx, y: bottom };
       else if (ch === 'a' || ch === 'A') asteroids.push({ x: cx, y: r * tile + tile / 2, big: ch === 'A' });
       else if (BADDIE_CHARS[ch]) {
         const [l, r2] = patrolRange(map, r, c, patrolTiles);
@@ -237,6 +246,8 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
     water: mergeRuns(map.map((row) => row.replace(/\+/g, 'v')), 'v', tile),
     lids: mergeRuns(map, 'h', tile),
     asteroids,
+    hiders: hiders.sort((a, b) => a.x - b.x),
+    yeti,
   };
 }
 
