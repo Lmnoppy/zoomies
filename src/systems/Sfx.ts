@@ -130,6 +130,12 @@ export class Sfx {
     this.tone({ type: 'sine', from: 600, to: 1200, dur: 0.15, peak: 0.4, delay: 0.05 });
   }
 
+  /** A cooking pot knocked off a baddie's head: a soft, silly "ting-tong" (card 028). */
+  clang(): void {
+    this.tone({ type: 'triangle', from: 1245, to: 1180, dur: 0.22, peak: 0.4 });
+    this.tone({ type: 'triangle', from: 932, to: 880, dur: 0.26, peak: 0.35, delay: 0.12 });
+  }
+
   /** Sword swipe: a short soft swish. */
   swipe(): void {
     this.whoosh(0.16, 900, 3000, 0.5);

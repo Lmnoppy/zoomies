@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { HERO, VIEW, YETI } from '../config/tuning';
+import { HERO, VIEW, YETI, type StageRules } from '../config/tuning';
 import { makeFriend, type Friend, type FriendId } from '../entities/Friends';
 import type { Hero } from '../entities/Hero';
 import { storyImage, type StoryArtKey } from '../entities/storyArt';
@@ -50,7 +50,9 @@ interface Ball {
 export class YetiRunner {
   beaten = false;
   private kicking = false;
+  /** Where he stands (he slides back when he needs another kick). */
   private readonly spot: Point;
+  private kicksLeft: number;
   private readonly hiders: Hider[];
   private readonly shelters: Shelter[];
   private readonly balls: Ball[] = [];
@@ -60,7 +62,7 @@ export class YetiRunner {
   private readonly far: Phaser.GameObjects.Container;
   private readonly farArt: Phaser.GameObjects.Image;
   private readonly hint: Phaser.GameObjects.Container;
-  private readonly gate = new KickGate(YETI.kickDistance, YETI.touchDistance, YETI.kickWait);
+  private gate = new KickGate(YETI.kickDistance, YETI.touchDistance, YETI.kickWait);
   private throwIn: number = YETI.firstThrow;
   private turn = 0;
   private stars?: Phaser.GameObjects.Container;
@@ -72,8 +74,10 @@ export class YetiRunner {
     private readonly hero: Hero,
     private readonly sfx: Sfx,
     private readonly host: YetiHost,
+    private readonly stage: StageRules,
   ) {
-    this.spot = level.yeti!;
+    this.spot = { ...level.yeti! };
+    this.kicksLeft = stage.yetiKicks;
 
     // Corner slots: a wee picture of each friend, bright once you've reached them (G5).
     const n = level.hiders.length;
@@ -135,7 +139,7 @@ export class YetiRunner {
     this.throwIn -= dt;
     if (this.throwIn > 0) return;
     const near = gap < YETI.nearDistance;
-    this.throwIn = near ? YETI.rollEvery : YETI.throwEvery;
+    this.throwIn = near ? this.stage.rollEvery : this.stage.throwEvery;
     if (near) this.roll();
     else this.lobOne();
     this.turn++;
@@ -233,7 +237,7 @@ export class YetiRunner {
         solid = b.t > 0.75;
         landed = b.t >= 1;
       } else {
-        const step = YETI.rollSpeed * dt;
+        const step = this.stage.rollSpeed * dt;
         const before = b.view.x;
         b.view.x -= step;
         b.view.angle -= (step / YETI.ballRadius) * Phaser.Math.RAD_TO_DEG;
@@ -303,12 +307,15 @@ export class YetiRunner {
     pic.setKick(true);
     this.sfx.hiya();
     const ground = this.spot.y - HERO.height / 2;
+    const land = this.spot.x - 220; // before he slides anywhere
     this.hop({ x: this.spot.x - 95, y: ground - 70 }, 100, YETI.kickTime, () => {
-      this.fall();
-      this.hop({ x: this.spot.x - 220, y: ground }, 60, YETI.kickTime * 0.8, () => {
+      const last = --this.kicksLeft === 0;
+      if (last) this.fall();
+      else this.slideBack();
+      this.hop({ x: land, y: ground }, 60, YETI.kickTime * 0.8, () => {
         pic.setKick(false);
         this.kicking = false;
-        this.beaten = true;
+        this.beaten = last;
         this.host.freeze(false);
       });
     });
@@ -331,12 +338,45 @@ export class YetiRunner {
     });
   }
 
+  /**
+   * Stage 2 (card 028): a tougher yeti. The first kick sends him skidding back along the snow on his bottom,
+   * dizzy; then up he gets, and you have to catch him up for the next one.
+   */
+  private slideBack(): void {
+    const s = this.scene;
+    this.sfx.bop();
+    this.pow();
+    this.sfx.splat();
+    s.tweens.killTweensOf(this.art);
+    this.art.setAngle(0).setTexture('art-yeti-dizzy');
+    this.spot.x += YETI.slideBack;
+    this.gate = new KickGate(YETI.kickDistance, YETI.touchDistance, YETI.kickWait);
+    this.throwIn = YETI.slideTime + this.stage.rollEvery;
+    s.tweens.add({
+      targets: this.body, x: this.spot.x, duration: YETI.slideTime * 1000, ease: 'Cubic.Out',
+      onUpdate: (_tw, _t, key) => {
+        if (key === 'x' && Math.random() < 0.2) this.snowPuff(this.body.x - 40, this.spot.y - 10, 3);
+      },
+      onComplete: () => {
+        // Up again, with a grumpy wee hop.
+        this.art.setTexture('art-yeti');
+        this.sfx.grumble();
+        s.tweens.add({ targets: this.art, y: -40, duration: 180, yoyo: true, ease: 'Quad.Out' });
+      },
+    });
+  }
+
+  private pow(): void {
+    const s = this.scene;
+    const pow = s.add.star(this.spot.x - 60, this.spot.y - 110, 8, 26, 54, 0xffd34d).setStrokeStyle(5, 0xffffff).setDepth(15).setScale(0.3);
+    s.tweens.add({ targets: pow, scale: 1.4, alpha: 0, angle: 40, duration: 500, ease: 'Quad.Out', onComplete: () => pow.destroy() });
+  }
+
   /** Down he goes: plop on his bottom in the snow, dizzy, with a snowball on his own head (G3). */
   private fall(): void {
     const s = this.scene;
     this.sfx.bop();
-    const pow = s.add.star(this.spot.x - 60, this.spot.y - 110, 8, 26, 54, 0xffd34d).setStrokeStyle(5, 0xffffff).setDepth(15).setScale(0.3);
-    s.tweens.add({ targets: pow, scale: 1.4, alpha: 0, angle: 40, duration: 500, ease: 'Quad.Out', onComplete: () => pow.destroy() });
+    this.pow();
     s.tweens.killTweensOf(this.art);
     this.art.setAngle(0);
     s.tweens.add({ targets: this.shadow, x: 60, duration: 260 });

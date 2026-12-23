@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { EGGS, EMBER, WISP } from '../config/tuning';
+import { EGGS, EMBER, WISP, type StageRules } from '../config/tuning';
 import { drawHome, drawItem, makeFriend, setItemFound, type Friend, type FriendId, type ItemKind } from '../entities/Friends';
 import type { LevelData, Point } from '../levels/parseLevel';
 import { FetchQuest } from './FetchQuest';
@@ -59,7 +59,7 @@ export class FriendQuestRunner {
   private bubble?: Phaser.GameObjects.Container;
   private lastNag = -Infinity;
   private doorOpen = false;
-  private sneezeIn = EMBER.sneezeEvery;
+  private sneezeIn: number;
   private readonly puffs: Phaser.GameObjects.Container[] = [];
 
   constructor(
@@ -69,9 +69,11 @@ export class FriendQuestRunner {
     private readonly hero: Phaser.GameObjects.Container & { body: Phaser.Physics.Arcade.Body },
     private readonly sfx: Sfx,
     /** True while the hero has the fire bubble: Ember's sneezes just fizzle away on it (card 020). */
-    private readonly fireProof: () => boolean = () => false,
+    private readonly fireProof: () => boolean,
+    private readonly stage: StageRules,
   ) {
     this.friendId = friendId;
+    this.sneezeIn = stage.sneezeEvery;
     this.style = STYLES[friendId];
     this.quest = new FetchQuest(level.items);
     const meet = level.friend ?? level.start;
@@ -212,9 +214,9 @@ export class FriendQuestRunner {
       if (it.rollTo !== undefined) {
         if (!it.rolling && it.pos.x < it.rollTo && hx < it.pos.x && it.pos.x - hx < EGGS.startDistance) it.rolling = true;
         if (it.rolling) {
-          it.pos.x = Math.min(it.rollTo, it.pos.x + EGGS.rollSpeed * dt);
+          it.pos.x = Math.min(it.rollTo, it.pos.x + this.stage.eggSpeed * dt);
           it.view.x = it.pos.x;
-          it.view.angle += (EGGS.rollSpeed * dt * 180) / (Math.PI * 18);
+          it.view.angle += (this.stage.eggSpeed * dt * 180) / (Math.PI * 18);
           if (it.pos.x >= it.rollTo) {
             it.rolling = false;
             it.view.angle = 0;
@@ -226,10 +228,10 @@ export class FriendQuestRunner {
     });
   }
 
-  /** Where an egg stops rolling: before the next block, wall or pad on its row, at most EGGS.rollMax away. */
+  /** Where an egg stops rolling: before the next block, wall or pad on its row, at most eggRollMax away (STAGES). */
   private rollStop(p: Point): number {
     const t = this.level.tile;
-    let stop = p.x + EGGS.rollMax;
+    let stop = p.x + this.stage.eggRollMax;
     const lv = this.level;
     const inRow = (top: number, bottom: number) => top < p.y + 20 && bottom > p.y - 20;
     for (const s of lv.solids) if (s.x > p.x && inRow(s.y, s.y + s.h)) stop = Math.min(stop, s.x - t / 2);
@@ -300,12 +302,12 @@ export class FriendQuestRunner {
     if (this.hero.x > ember.x || ember.x - this.hero.x > EMBER.wakeDistance) return;
     this.sneezeIn -= dt;
     if (this.sneezeIn <= 0) {
-      this.sneezeIn = EMBER.sneezeEvery;
+      this.sneezeIn = this.stage.sneezeEvery;
       this.sneeze();
     }
     for (const p of [...this.puffs]) {
       if (!p.active) continue;
-      p.x -= EMBER.puffSpeed * dt;
+      p.x -= this.stage.puffSpeed * dt;
       p.y = (p.getData('baseY') as number) + Math.sin((p.x + this.scene.time.now * 0.15) / 40) * 10; // gentle float
       const travelled = (p.getData('fromX') as number) - p.x;
       p.setAlpha(Math.min(1, (EMBER.puffRange - travelled) / 150));
@@ -334,10 +336,10 @@ export class FriendQuestRunner {
     this.sfx.achoo();
     this.scene.tweens.add({ targets: ember, scaleY: 0.68, duration: 120, yoyo: true });
     const s = EMBER.puffSize;
-    // Two bubbles: one low (jump over or pop it), one a bit higher.
-    [0, 1].forEach((k) => {
+    // A low bubble (jump over or pop it), and the others a bit higher each.
+    Array.from({ length: this.stage.sneezeBubbles }, (_, k) => k).forEach((k) => {
       const y = this.level.finish.y - s / 2 - 10 - k * 60;
-      const tint = k === 0 ? 0x9bf6ff : 0xffc6ff;
+      const tint = k % 2 === 0 ? 0x9bf6ff : 0xffc6ff;
       const puff = this.scene.add.container(ember.x - 70 - k * 30, y, [
         this.scene.add.circle(0, 0, s / 2, tint, 0.35).setStrokeStyle(3, 0xffffff, 0.9),
         this.scene.add.circle(-s / 6, -s / 6, s / 8, 0xffffff, 0.9),

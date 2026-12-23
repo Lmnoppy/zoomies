@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inSwipe, Patrol, resolveTouch } from './encounter';
+import { inSwipe, Patrol, resolveTouch, PotStack } from './encounter';
 
 const base = { dashing: false, heroBottom: 600, heroVy: 0, baddieTop: 620, safe: false, bopSlack: 20 };
 
@@ -44,5 +44,34 @@ describe('Patrol', () => {
     p.step(2);
     expect(p.x).toBe(140);
     expect(p.dir).toBe(-1);
+  });
+});
+
+describe('PotStack (stage 2 baddies, card 028)', () => {
+  it('with no pots the first bop beats it, as in stage 1', () => {
+    const s = new PotStack(0, 0.4, 2);
+    expect(s.canBump).toBe(true);
+    expect(s.hit()).toBe('beaten');
+    expect(s.hit()).toBe('ignored');
+    expect(s.canBump).toBe(false);
+  });
+  it('a pot takes one more bop, and one landing never counts twice', () => {
+    const s = new PotStack(1, 0.4, 2);
+    expect(s.hit()).toBe('pot');
+    expect(s.hit()).toBe('ignored');
+    s.update(0.5, false);
+    expect(s.dizzy).toBe(true);
+    expect(s.hit()).toBe('beaten');
+  });
+  it('dizzy means harmless, and it never bumps you until you have stepped away', () => {
+    const s = new PotStack(1, 0.4, 2);
+    s.hit();
+    s.update(1, true);
+    expect(s.canBump).toBe(false);
+    s.update(1.5, true); // no longer dizzy, but you're still standing right there
+    expect(s.dizzy).toBe(false);
+    expect(s.canBump).toBe(false);
+    s.update(0.1, false);
+    expect(s.canBump).toBe(true);
   });
 });

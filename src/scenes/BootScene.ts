@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { DIAMONDS } from '../config/tuning';
-import { LEVELS } from '../levels';
+import { LEVELS, STAGE_SIZE } from '../levels';
 import { parseDevStart } from '../systems/devStart';
 import { loadStoryArt } from '../entities/storyArt';
 
@@ -55,7 +55,7 @@ export class BootScene extends Phaser.Scene {
     this.input.keyboard!.addCapture('SPACE,TAB,UP,DOWN,LEFT,RIGHT,ENTER,ESC');
 
     // Grown-up testing shortcut (dev server only): ?level=2&hero=islay skips the title and pick screens.
-    const dev = import.meta.env.DEV ? parseDevStart(window.location.search, LEVELS.length) : undefined;
+    const dev = import.meta.env.DEV ? parseDevStart(window.location.search, LEVELS.length, STAGE_SIZE) : undefined;
     if (dev) {
       this.registry.set('devLevel', dev.level);
       this.registry.set('lastHero', dev.hero);

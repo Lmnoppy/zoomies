@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { MENUS, VIEW } from '../config/tuning';
 import { clipKey, pagesFor, STORIES, storyText, type StoryPage, type StoryPicture } from '../config/stories';
 import type { HeroId } from '../config/tuning';
+import { ART_BOX, drawPot, HEAD } from '../entities/Baddie';
 import { drawItem } from '../entities/Friends';
 import { HeroPicture } from '../entities/HeroPicture';
 import { storyImage, type StoryArtKey } from '../entities/storyArt';
@@ -163,6 +164,18 @@ export class StoryScene extends Phaser.Scene {
       drawCaptainHat(hat);
       hat.setPosition(cx + 8, cy + 130 - 260 * 0.76).setScale(1.5);
       add(hat);
+    } else if (pic.kind === 'pots') {
+      // A wolf, a skeleton and a zombie, each with a cooking pot on its head (card 028).
+      (['skeleton', 'wolf', 'zombie'] as const).forEach((id, i) => {
+        const x = cx - 190 + i * 190;
+        const s = 190 / ART_BOX[id];
+        const art = storyImage(this, id, 0, 0, ART_BOX[id]);
+        const pot = this.add.graphics({ x: HEAD[id].x, y: HEAD[id].y }).setScale(HEAD[id].scale).setAngle(-6);
+        drawPot(pot);
+        const one = this.add.container(x, cy + 100, [art, pot]).setScale(s);
+        add(one);
+        this.tweens.add({ targets: one, angle: { from: -4, to: 4 }, duration: 700, delay: i * 150, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      });
     } else if (pic.kind === 'power') {
       const icon = drawPowerUp(this, cx, cy, pic.power).setScale(3);
       add(icon);

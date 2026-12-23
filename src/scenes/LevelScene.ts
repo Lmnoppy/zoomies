@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, ROCKET, THEMES, TREATS, VIEW, WATER, WORLD, YETI, type HeroId } from '../config/tuning';
+import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, ROCKET, STAGES, THEMES, TREATS, VIEW, WATER, WORLD, YETI, type HeroId } from '../config/tuning';
 import { STORYBOARD_EXTRAS } from '../config/palette';
 import { Hero } from '../entities/Hero';
 import { Rocket } from '../entities/Rocket';
@@ -156,6 +156,7 @@ export class LevelScene extends Phaser.Scene {
 
   create(): void {
     const lv = this.level;
+    const stage = STAGES[this.def.stage]; // stage 2 is trickier (card 028)
     this.physics.world.setBounds(0, 0, lv.width, lv.height);
     buildBackdrop(this, lv.width, this.def.theme);
     // Lower routes: the rock under the ground is a dark cave, so a tunnel reads as a tunnel.
@@ -192,35 +193,35 @@ export class LevelScene extends Phaser.Scene {
     this.baddies = new BaddieRunner(this, lv.baddies, this.hero, this.power.powers, this.sfx, {
       dropDiamonds: (n) => this.dropDiamonds(n),
       isDashing: () => this.motor.isDashing,
-    });
+    }, stage);
     this.grabbers = new GrabberRunner(this, lv.grabbers, this.hero, this.sfx, {
       gems: this.gems,
       spill: (x, y, n) => this.scatter(x, y, n),
-    });
+    }, stage.grabberPace);
     this.boss = lv.boss
       ? new BossRunner(this, lv.boss, this.hero, this.sfx, {
           spill: (x, y, n) => this.scatter(x, y, n),
           isDashing: () => this.motor.isDashing,
           reach: () => this.power.powers.reach,
           facing: () => this.hero.picture.facing,
-        })
+        }, stage)
       : undefined;
     if (lv.yeti) {
       this.yeti = new YetiRunner(this, lv, this.floors, this.hero, this.sfx, {
         isDashing: () => this.motor.isDashing,
         bump: (x) => this.baddies.bumpFrom(x, YETI.dropPerHit),
         freeze: (on) => this.freezeForKick(on),
-      });
+      }, stage);
     }
     this.events.on('shieldpop', () => this.power.popShield());
     // Swords are kept for the whole game, so the next level starts with the one you have.
     this.events.on('powerup', () => this.registry.set('swordTier', this.power.powers.swordTier));
     if (this.def.quest) {
-      this.quest = new FriendQuestRunner(this, this.def.quest, lv, this.hero, this.sfx, () => this.power.powers.fire);
+      this.quest = new FriendQuestRunner(this, this.def.quest, lv, this.hero, this.sfx, () => this.power.powers.fire, stage);
     }
     if (this.flight) {
       const flight = this.flight;
-      this.asteroids = new AsteroidRunner(this, lv.asteroids, this.hero, this.sfx, (vx, vy) => flight.push(vx, vy));
+      this.asteroids = new AsteroidRunner(this, lv.asteroids, this.hero, this.sfx, (vx, vy) => flight.push(vx, vy), 48, stage.rockDriftTime);
     }
     this.buildFinish();
     this.arrow = this.buildArrow();
@@ -809,6 +810,8 @@ export class LevelScene extends Phaser.Scene {
    */
   private buildWater(): void {
     for (const w of this.level.water) {
+      // Shallow splash pools (stage 2) get a bright bottom, so they look like water and never like a hole.
+      if (w.h <= 2 * this.level.tile) this.add.rectangle(w.x, w.y, w.w, w.h, 0x4cc9f0).setOrigin(0).setDepth(-9);
       this.add.rectangle(w.x, w.y, w.w, w.h, 0x2f6fde, 0.42).setOrigin(0).setDepth(12);
       const top = this.add.graphics().setDepth(12);
       const draw = (t: number) => {

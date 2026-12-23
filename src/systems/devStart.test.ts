@@ -8,6 +8,13 @@ describe('parseDevStart', () => {
     expect(parseDevStart('?timerloop&level=2&hero=Islay', 2)).toEqual({ level: 1, hero: 'islay' });
   });
 
+  it('reads the stage', () => {
+    expect(parseDevStart('?stage=2&level=3', 16, 8)).toEqual({ level: 10, hero: 'logan' });
+    expect(parseDevStart('?stage=1&level=3', 16, 8)).toEqual({ level: 2, hero: 'logan' });
+    expect(parseDevStart('?stage=3&level=1', 16, 8)).toBeUndefined();
+    expect(parseDevStart('?stage=x&level=1', 16, 8)).toBeUndefined();
+  });
+
   it('ignores missing or out-of-range levels (normal title screen)', () => {
     expect(parseDevStart('', 2)).toBeUndefined();
     expect(parseDevStart('?level=0', 2)).toBeUndefined();

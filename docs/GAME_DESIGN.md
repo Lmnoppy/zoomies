@@ -49,6 +49,9 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 | The yeti (Snowy Mountains) | Big, hairy, pointy teeth, bobble hat. Throws slow snowballs at the hiding friends and at you | One ninja kick → plops down dizzy with a snowball on his hat. Level 8, the last of stage 1 (card 027) |
 | Fire Dragon (Ember) | Final level: sneezes soapy bubbles (no fire) | Bring 3 warm drinks → all better, becomes a friend |
 
+**Stage 2 (card 028):** wolves, skeletons and zombies wear one of Big Morag's cooking pots and Big Bruno wears two; each pot is
+one more bop. The Captain takes five bops, the yeti two kicks. Bumps cost the heroes no more than in stage 1.
+
 ## Power-ups
 | Power-up | Effect | Duration |
 |---|---|---|

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BADDIES, HERO, HIT, POWERS } from '../config/tuning';
+import { BADDIES, HERO, HIT, POWERS, type StageRules } from '../config/tuning';
 import { Baddie } from '../entities/Baddie';
 import type { Hero } from '../entities/Hero';
 import type { BaddieSpawn } from '../levels/parseLevel';
@@ -37,8 +37,9 @@ export class BaddieRunner {
     private readonly powers: Powers,
     private readonly sfx: Sfx,
     private readonly host: BumpHost,
+    stage: StageRules,
   ) {
-    this.baddies = spawns.map((s) => new Baddie(scene, s));
+    this.baddies = spawns.map((s) => new Baddie(scene, s, stage.pots[s.kind], stage.baddiePace));
   }
 
   /** While the hero is being knocked back, the scene uses this x speed instead of the motor's. */
@@ -63,6 +64,8 @@ export class BaddieRunner {
       if (!b.grumpy) continue;
       const bb = { x: b.x, y: b.centreY, halfW: b.halfW, halfH: b.halfH };
       const touching = Math.abs(bb.x - hb.x) < hb.halfW + bb.halfW && Math.abs(bb.y - hb.y) < hb.halfH + bb.halfH;
+      b.stack.update(dt, touching);
+      if (!b.stack.canBeHit) continue; // a pot just came off: a moment's peace
       if (!touching) {
         if (inSwipe(hb, bb, this.powers.reach)) this.beat(b, 'swipe');
         continue;
@@ -72,7 +75,7 @@ export class BaddieRunner {
         heroBottom: h.y + HERO.height / 2,
         heroVy: h.body.velocity.y,
         baddieTop: b.top,
-        safe: this.safeLeft > 0,
+        safe: this.safeLeft > 0 || !b.stack.canBump,
         bopSlack: BADDIES.bopSlack,
       });
       if (result === 'dash') this.beat(b, 'dash');
@@ -84,15 +87,22 @@ export class BaddieRunner {
         // Touching while it could swipe still wins (a sword close up is a swipe, not a bump).
         if (this.powers.reach > 0) this.beat(b, 'swipe');
         else this.bump(b);
-      }
+      } else if (this.powers.reach > 0 && !b.stack.canBump) this.beat(b, 'swipe'); // dizzy and close up
     }
   }
 
+  /** A bop, zoom or swipe landed: a pot flies off if it's wearing one, else it's beaten. */
   private beat(b: Baddie, how: 'bop' | 'swipe' | 'dash'): void {
+    const result = b.stack.hit();
+    if (result === 'ignored') return;
     if (how === 'swipe') {
       this.hero.picture.swipe();
       this.sfx.swipe();
       this.swipeArc();
+    }
+    if (result === 'pot') {
+      this.sfx.clang();
+      return b.losePot(this.hero.x);
     }
     b.defeat(how, this.hero.x);
     this.scene.time.delayedCall(120, () => this.sfx.giggle());

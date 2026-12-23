@@ -92,6 +92,15 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] He plops down dizzy, the friends hop to the flag, and all six dance at the party.
 - [ ] Did the kids dodge, hide, or just run through? Was the yeti funny or too scary? Too many bumps?
 
+## Stage 2: trickier levels (card 028)
+- [ ] Map: → past level 8 turns to the stage 2 page (two stars); ← from its level 1 goes back. 1–8 pick on each page.
+- [ ] A baddie with a pot: first bop, clang, it's dizzy with stars; second bop beats it. Big Bruno has two pots.
+- [ ] Touching a dizzy baddie does nothing. Zooming through always works.
+- [ ] Splash pools pop you straight back out.
+- [ ] Level 3: the Captain takes five bops. Level 8: the first kick slides the yeti back; catch him up for the second.
+- [ ] Listen to all eight stories: clear, and the right voice for each friend? Is the pot's clang soft enough?
+- [ ] Did the kids work out the pots? Which level was too hard, or still too easy?
+
 ## Key lessons in level 1 (card 026)
 - [ ] After the level 1 story, a card shows the right arrow and the storyteller says to run. Running a wee bit ticks it.
 - [ ] Then left arrow, space bar (jump), Shift (zoom), and for Islay the spin; then "Brilliant! Now off you go!"

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { BADDIES, BOSS, HERO } from '../config/tuning';
+import { BADDIES, BOSS, HERO, type StageRules } from '../config/tuning';
 import { storyImage } from '../entities/storyArt';
 import type { Hero } from '../entities/Hero';
 import type { PatrolSpawn } from '../levels/parseLevel';
@@ -19,12 +19,12 @@ export interface BossHost {
 /**
  * Captain Grumbleguts (GAME_DESIGN baddies; card 019): the Grabbers' boss, a big grumpy Grabber in a
  * captain's hat, pacing in front of his sack of nicked diamonds. Bop him (jump on him, dash into him,
- * or swipe with a sword) and diamonds fly out of the sack while he spins, dizzy. Three bops and he
+ * or swipe with a sword) and diamonds fly out of the sack while he spins, dizzy. Three bops (five in stage 2) and he
  * slips on a banana, the sack bursts, and he waddles off giggling. He never hurts the hero, never
  * knocks them back and never takes their diamonds (G1, G3): walking into him does nothing at all.
  */
 export class BossRunner {
-  private readonly fight = new BossFight(BOSS.hits, BOSS.dizzyTime);
+  private readonly fight: BossFight;
   private readonly body: Phaser.GameObjects.Container;
   private readonly art: Phaser.GameObjects.Container;
   private readonly hat: Phaser.GameObjects.Graphics;
@@ -40,7 +40,9 @@ export class BossRunner {
     private readonly hero: Hero,
     private readonly sfx: Sfx,
     private readonly host: BossHost,
+    private readonly stage: StageRules,
   ) {
+    this.fight = new BossFight(stage.bossHits, BOSS.dizzyTime);
     // The sack of nicked diamonds sits at the far end of his patch.
     const sx = spawn.maxX + 30;
     const sackG = scene.add.graphics();
@@ -74,7 +76,7 @@ export class BossRunner {
       // Big grumpy stomps (no screen shake: motion comfort), a little quicker after each bop.
       this.art.angle = 0;
       this.art.y = -Math.abs(Math.sin(this.phase * 5)) * 5;
-      const speed = BOSS.speed[Math.min(this.fight.hits, BOSS.speed.length - 1)];
+      const speed = BOSS.speed[Math.min(this.fight.hits, BOSS.speed.length - 1)] * this.stage.bossPace;
       this.body.x += this.dir * speed * dt;
       if (this.body.x <= this.spawn.minX) this.dir = 1;
       if (this.body.x >= this.spawn.maxX) this.dir = -1;

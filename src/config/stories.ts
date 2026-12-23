@@ -14,6 +14,7 @@ export type StoryPicture =
   | { kind: 'diamonds' }
   | { kind: 'grabber' }
   | { kind: 'boss' }
+  | { kind: 'pots' }
   | { kind: 'items'; item: 'lantern' | 'tool' | 'egg' | 'cup' | 'spark' | 'bunny'; count: number }
   | { kind: 'rocket' }
   | { kind: 'unicorn' }
@@ -109,6 +110,73 @@ export const STORIES: Record<string, Story> = {
       { text: 'Splat! They are all hiding behind the snow walls. You can hide there too.', picture: { kind: 'friends' } },
       { text: 'Dodge the snowballs, get up close, and do a super ninja kick!', picture: { kind: 'kick' } },
       { text: 'Can you stop the cheeky yeti and save our friends, {name}? Let’s go!', picture: { kind: 'yeti' } },
+    ],
+  },
+  // Stage 2 (card 028): shorter, because everyone has met before.
+  S2L01: {
+    speaker: 'narrator',
+    pages: [
+      { text: 'Uh oh! The cheeky baddies are back, and they’re even tougher!', picture: { kind: 'pots' } },
+      { text: 'They pinched Big Morag’s cooking pots, and put them on their heads!', picture: { kind: 'pots' } },
+      { text: 'Bop them once, and the pot goes clang! Bop them again to win.', picture: { kind: 'pots' } },
+      { text: 'Can you zoom across the meadow and bop those pots, {name}? Let’s go!', picture: { kind: 'diamonds' } },
+    ],
+  },
+  S2L02: {
+    speaker: 'wisp',
+    pages: [
+      { text: 'Hello again! It’s me, Wisp. Och, what a night!', picture: { kind: 'none' } },
+      { text: 'The wind blew my five lanterns away, deep into the caves.', picture: { kind: 'items', item: 'lantern', count: 5 } },
+      { text: 'Will you find my lanterns one more time, {name}? Thank you!', picture: { kind: 'items', item: 'lantern', count: 5 } },
+    ],
+  },
+  S2L03: {
+    speaker: 'morag',
+    pages: [
+      { text: 'Oh, hello! Those cheeky baddies pinched my pots and my tools!', picture: { kind: 'pots' } },
+      { text: 'And the Captain is back! He’s tougher now. Bop him five times.', picture: { kind: 'boss' } },
+      { text: 'Can you find my four tools, and get my diamonds back, {name}?', picture: { kind: 'items', item: 'tool', count: 4 } },
+    ],
+  },
+  S2L04: {
+    speaker: 'dougie',
+    pages: [
+      { text: 'Hello there. I had another wee nap… and off my eggs went again!', picture: { kind: 'items', item: 'egg', count: 4 } },
+      { text: 'They roll faster now! But you are much faster than an egg.', picture: { kind: 'items', item: 'egg', count: 4 } },
+      { text: 'Will you catch my four eggs and bring them home, {name}? Thank you.', picture: { kind: 'items', item: 'egg', count: 4 } },
+    ],
+  },
+  S2L05: {
+    speaker: 'ember',
+    pages: [
+      { text: 'Hello… it’s Ember. My cold came back. Ah… ah… achoo!', picture: { kind: 'none' } },
+      { text: 'It’s a big one! I’m sneezing even more bubbles.', picture: { kind: 'power', power: 'fire' } },
+      { text: 'Will you bring me four warm honey drinks, {name}? Oh, thank you!', picture: { kind: 'items', item: 'cup', count: 4 } },
+    ],
+  },
+  S2L06: {
+    speaker: 'zog',
+    pages: [
+      { text: 'Hello! Zog here. I was nearly home, and then… bonk! More space rocks!', picture: { kind: 'none' } },
+      { text: 'My saucer dropped four star sparks, and the rocks are even wobblier now.', picture: { kind: 'items', item: 'spark', count: 4 } },
+      { text: 'Will you fly your rocket and find my star sparks, {name}? Thank you!', picture: { kind: 'rocket' } },
+    ],
+  },
+  S2L07: {
+    speaker: 'clover',
+    pages: [
+      { text: 'Hello again! My babies love hide and seek. They want another go!', picture: { kind: 'items', item: 'bunny', count: 4 } },
+      { text: 'Thistle can jump right over the streams. Hold on tight!', picture: { kind: 'unicorn' } },
+      { text: 'Will you find my four wee babies again, {name}? Thank you!', picture: { kind: 'items', item: 'bunny', count: 4 } },
+    ],
+  },
+  S2L08: {
+    speaker: 'narrator',
+    pages: [
+      { text: 'Brrr! The cheeky yeti is back, and he’s throwing even more snowballs!', picture: { kind: 'yeti' } },
+      { text: 'Our friends are hiding behind the snow walls again.', picture: { kind: 'friends' } },
+      { text: 'He’s tougher now. It takes two super ninja kicks to stop him!', picture: { kind: 'kick' } },
+      { text: 'Can you stop the yeti and save our friends, {name}? Let’s go!', picture: { kind: 'yeti' } },
     ],
   },
 };

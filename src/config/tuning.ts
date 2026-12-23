@@ -103,9 +103,8 @@ export const ASTEROIDS = {
   /** Radius of a small and a big rock (px). */
   small: 34,
   big: 62,
-  /** How far they drift up and down, and how long one drift takes (slow, G7). */
+  /** How far they drift up and down (how long one drift takes: STAGES). */
   drift: 46,
-  driftTime: 3.4,
   /** How hard a bump pushes the rocket away, and for how long the arrows are a bit weaker. */
   bumpSpeed: 340,
   bumpTime: 0.35,
@@ -282,9 +281,8 @@ export const BOSS = {
  * that drops a few diamonds to grab again (G1). Distances px, times seconds.
  */
 export const YETI = {
-  /** The first throw waits a little, then one every so often; only every other one is meant for the hero. */
+  /** The first throw waits a little (how often after that: STAGES); only every other one is meant for the hero. */
   firstThrow: 2.5,
-  throwEvery: 2.6,
   /** How long a lob is in the air (slow: time to see its shadow and move), and how high it arcs. */
   flightTime: 1.9,
   arc: 190,
@@ -296,14 +294,15 @@ export const YETI = {
   friendRange: 900,
   /** This close, he stands on the path himself and rolls the balls along the ground instead. */
   nearDistance: 900,
-  rollEvery: 3.2,
-  rollSpeed: 210,
   rollRange: 900,
   /** The hero can kick from here; right next to him, or after a short wait, it happens by itself. */
   kickDistance: 270,
   touchDistance: 110,
   kickWait: 2,
   kickTime: 0.6,
+  /** Needs another kick? He slides this far back along the snow, and it takes this long. */
+  slideBack: 400,
+  slideTime: 1.3,
   /** Snow walls: size, how far in front of the friend, and how far behind it is still safe. */
   wallWidth: 72,
   wallHeight: 112,
@@ -349,6 +348,65 @@ export const BADDIES = {
   bopBounce: -620,
 } as const;
 
+/**
+ * How tricky each stage is (card 028). Stage 2 has the same worlds and friends with more to jump over and
+ * tougher baddies. Nothing here hurts the heroes any more than stage 1 does (that waits for stage 3).
+ * Everything still moves far slower than the heroes run (HERO.runSpeed), so a toddler can always catch up.
+ */
+export type StageId = 1 | 2;
+export interface StageRules {
+  /** Cooking pots on each baddie's head: every pot is one more bop before it's beaten. */
+  pots: Record<BaddieKind, number>;
+  /** How much quicker baddies and Grabbers walk. */
+  baddiePace: number;
+  grabberPace: number;
+  /** Captain Grumbleguts: bops needed, and how much quicker he paces. */
+  bossHits: number;
+  bossPace: number;
+  /** Dougie's eggs: rolling speed (px/s) and how far they go. */
+  eggSpeed: number;
+  eggRollMax: number;
+  /** Ember: seconds between sneezes, bubbles in each, and how fast they float (px/s). */
+  sneezeEvery: number;
+  sneezeBubbles: number;
+  puffSpeed: number;
+  /** Seconds for a space rock to drift one way. */
+  rockDriftTime: number;
+  /** The yeti: ninja kicks needed, seconds between far throws and near rolls, rolling speed (px/s). */
+  yetiKicks: number;
+  throwEvery: number;
+  rollEvery: number;
+  rollSpeed: number;
+}
+export const STAGES: Record<StageId, StageRules> = {
+  1: {
+    pots: { wolf: 0, skeleton: 0, zombie: 0, orc: 0 },
+    baddiePace: 1, grabberPace: 1,
+    bossHits: BOSS.hits, bossPace: 1,
+    eggSpeed: 140, eggRollMax: 360,
+    sneezeEvery: 3.2, sneezeBubbles: 2, puffSpeed: 130,
+    rockDriftTime: 3.4,
+    yetiKicks: 1, throwEvery: 2.6, rollEvery: 3.2, rollSpeed: 210,
+  },
+  2: {
+    pots: { wolf: 1, skeleton: 1, zombie: 1, orc: 2 },
+    baddiePace: 1.25, grabberPace: 1.3,
+    bossHits: 5, bossPace: 1.2,
+    eggSpeed: 190, eggRollMax: 480,
+    sneezeEvery: 2.5, sneezeBubbles: 3, puffSpeed: 160,
+    rockDriftTime: 2.7,
+    yetiKicks: 2, throwEvery: 2.1, rollEvery: 2.6, rollSpeed: 240,
+  },
+};
+
+/** A baddie wearing cooking pots (stage 2, card 028). Seconds. */
+export const POTS = {
+  /** Just bopped: can't be bopped again for a moment, so one landing never counts twice. */
+  guardTime: 0.45,
+  /** Then dizzy with stars: stands still, never bumps you, easy to bop again. */
+  dizzyTime: 2.2,
+} as const;
+
 /** Getting bumped (G1): a little hop back, drop some diamonds to grab again, then a safe moment. */
 export const HIT = {
   knockX: 300,
@@ -392,20 +450,15 @@ export const WATER = {
   swimSlow: 0.7,
 } as const;
 
-/** Dougie's eggs roll away when you come close (slower than you run, so you always catch them). */
+/** Dougie's eggs roll away when you come close (how fast and far: STAGES; slower than you run, so you always catch them). */
 export const EGGS = {
   startDistance: 420,
-  rollSpeed: 140,
-  /** An egg stops after this far, or just before a block, and waits wobbling (G1: never lost). */
-  rollMax: 360,
 } as const;
 
-/** Ember's sneezes: soapy bubbles that float towards you and just pop with a boing (no fire). */
+/** Ember's sneezes: soapy bubbles that float towards you and just pop with a boing (no fire). How often: STAGES. */
 export const EMBER = {
-  sneezeEvery: 3.2,
   /** Ember only sneezes when you're this close (and still poorly). */
   wakeDistance: 900,
-  puffSpeed: 130,
   puffRange: 700,
   puffSize: 48,
 } as const;

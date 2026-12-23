@@ -300,3 +300,29 @@ export function withTunnel(section: string[], prize?: string): string[] {
     .join('');
   return [...top, lid, lid, room, upper, lower, '#'.repeat(w), '#'.repeat(w)];
 }
+
+/**
+ * Pools (stage 2, card 028): turns flat ground (last 2 rows) into a splash pool `width` tiles wide from `col`.
+ * Fall in and it pops you straight back out (G1: never a pit); there's solid rock below. Adds the same rows
+ * underneath as a tunnel section, so it lines up with them. Nothing that needs ground may stand over it.
+ */
+export function withPool(section: string[], ...pools: [col: number, width: number][]): string[] {
+  const w = section[0].length;
+  const top = section.slice(0, -2);
+  const standing = top[top.length - 1];
+  const wet = new Set(pools.flatMap(([c, n]) => Array.from({ length: n }, (_, i) => c + i)));
+  for (const c of wet) {
+    if (!' *'.includes(standing[c])) throw new Error(`withPool: '${standing[c]}' stands over water at col ${c}`);
+  }
+  const water = [...'#'.repeat(w)].map((ch, c) => (wet.has(c) ? 'v' : ch)).join('');
+  return [...top, water, water, ...Array.from({ length: TUNNEL_DEPTH }, () => '#'.repeat(w))];
+}
+
+/**
+ * A section drawn with only the rows above the ground that it uses: adds the 2 ground rows underneath and
+ * pads the top with sky, so every section comes out 12 rows tall.
+ */
+export function ground(rows: string[]): string[] {
+  const w = rows[0].length;
+  return [...Array.from({ length: 10 - rows.length }, () => ' '.repeat(w)), ...rows, '#'.repeat(w), '#'.repeat(w)];
+}

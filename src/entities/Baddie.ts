@@ -1,11 +1,19 @@
 import Phaser from 'phaser';
-import { BADDIES, type BaddieKind } from '../config/tuning';
+import { BADDIES, POTS, type BaddieKind } from '../config/tuning';
 import type { BaddieSpawn } from '../levels/parseLevel';
-import { Patrol } from '../systems/encounter';
+import { Patrol, PotStack } from '../systems/encounter';
 import { storyImage } from './storyArt';
 
+/** Where the top of each baddie's head is in its picture (px from the feet, facing right), for the pots. */
+export const HEAD: Record<BaddieKind, { x: number; y: number; scale: number }> = {
+  wolf: { x: 23, y: -53, scale: 0.8 },
+  skeleton: { x: 0, y: -66, scale: 0.8 },
+  zombie: { x: 0, y: -66, scale: 0.8 },
+  orc: { x: 0, y: -100, scale: 1.05 },
+};
+
 /** How big each picture is drawn (px, the storyboard's 200 px square scaled down). */
-const ART_BOX = { wolf: 90, skeleton: 84, zombie: 84, orc: 124, puppy: 72, flower: 70 } as const;
+export const ART_BOX = { wolf: 90, skeleton: 84, zombie: 84, orc: 124, puppy: 72, flower: 70 } as const;
 
 
 /**
@@ -24,19 +32,34 @@ export class Baddie extends Phaser.GameObjects.Container {
   private readonly art: Phaser.GameObjects.Container;
   private readonly pic: Phaser.GameObjects.Image;
   private phase = Math.random() * 6;
+  /** Stage 2: cooking pots on its head, one more bop each (card 028). */
+  readonly stack: PotStack;
+  private readonly pots: Phaser.GameObjects.Graphics[] = [];
+  private readonly stars: Phaser.GameObjects.Container;
 
-  constructor(scene: Phaser.Scene, spawn: BaddieSpawn) {
+  constructor(scene: Phaser.Scene, spawn: BaddieSpawn, pots = 0, pace = 1) {
     super(scene, spawn.x, spawn.y);
     this.kind = spawn.kind;
     const size = BADDIES[spawn.kind];
     this.halfW = size.width / 2;
     this.halfH = size.height / 2;
-    this.patrol = new Patrol(spawn.x, spawn.minX, spawn.maxX, size.speed);
+    this.patrol = new Patrol(spawn.x, spawn.minX, spawn.maxX, size.speed * pace);
     // The storyboard's picture of this baddie (rule A4).
     this.pic = storyImage(scene, spawn.kind, 0, 0, ART_BOX[spawn.kind]);
     this.art = scene.add.container(0, 0, [this.pic]);
     this.shadow = scene.add.ellipse(0, -2, size.width, 10, 0x000000, 0.15);
-    this.add([this.shadow, this.art]);
+    this.stack = new PotStack(pots, POTS.guardTime, POTS.dizzyTime);
+    const head = HEAD[spawn.kind];
+    for (let i = 0; i < pots; i++) {
+      const pot = scene.add.graphics({ x: head.x, y: head.y - i * 20 * head.scale }).setScale(head.scale).setAngle(i % 2 ? 6 : -6);
+      drawPot(pot);
+      this.pots.push(pot);
+      this.art.add(pot);
+    }
+    // Dizzy stars, going round in a flat ring like a halo.
+    this.stars = scene.add.container(head.x, head.y - 14).setVisible(false);
+    for (let i = 0; i < 3; i++) this.stars.add(scene.add.star(0, 0, 5, 4, 10, 0xffd34d).setStrokeStyle(2, 0xffffff));
+    this.add([this.shadow, this.art, this.stars]);
     scene.add.existing(this);
     this.setDepth(9);
   }
@@ -52,6 +75,19 @@ export class Baddie extends Phaser.GameObjects.Container {
 
   update(dt: number): void {
     if (!this.grumpy) return;
+    this.stars.setVisible(this.stack.dizzy);
+    if (this.stack.dizzy) {
+      this.phase += dt * 5;
+      this.art.y = 0;
+      this.art.angle = Math.sin(this.phase) * 7;
+      this.stars.x = HEAD[this.kind].x * this.art.scaleX;
+      this.stars.each((s: Phaser.GameObjects.Star) => {
+        const a = this.phase * 0.8 + this.stars.getIndex(s) * ((Math.PI * 2) / 3);
+        s.setPosition(Math.cos(a) * 30, Math.sin(a) * 8);
+      });
+      return;
+    }
+    this.art.angle = 0;
     this.x = this.patrol.step(dt);
     this.art.scaleX = this.patrol.dir; // drawn facing right
     this.phase += dt * (this.kind === 'zombie' ? 3 : 9);
@@ -62,10 +98,31 @@ export class Baddie extends Phaser.GameObjects.Container {
     else this.art.angle = Math.sin(this.phase) * 4;
   }
 
+  /** Bopped while wearing a pot: the top one flies off, spinning, and lands with a wee bounce. */
+  losePot(awayFrom: number): void {
+    const pot = this.pots.pop();
+    if (!pot) return;
+    const scene = this.scene;
+    const away = this.x >= awayFrom ? 1 : -1;
+    const x = this.x + pot.x * this.art.scaleX;
+    const y = this.y + pot.y;
+    this.art.remove(pot);
+    scene.add.existing(pot);
+    pot.setPosition(x, y).setDepth(11);
+    scene.tweens.add({ targets: pot, x: x + away * 110, angle: away * 400, duration: 800, ease: 'Sine.Out' });
+    scene.tweens.add({
+      targets: pot, y: y - 70, duration: 280, ease: 'Quad.Out',
+      onComplete: () => scene.tweens.add({ targets: pot, y: this.y - 6, duration: 520, ease: 'Bounce.Out' }),
+    });
+    scene.tweens.add({ targets: pot, alpha: 0, delay: 1300, duration: 400, onComplete: () => pot.destroy() });
+  }
+
   /** Beaten! `how` picks the funny ending; magic always makes a flower. */
   defeat(how: 'bop' | 'swipe' | 'dash' | 'magic', awayFrom: number): void {
     if (!this.grumpy) return;
     this.grumpy = false;
+    this.stars.setVisible(false);
+    while (this.pots.length) this.losePot(awayFrom); // the magic sword does the lot in one go
     const scene = this.scene;
     scene.tweens.killTweensOf(this.art);
     this.art.angle = 0;
@@ -172,4 +229,14 @@ export class Baddie extends Phaser.GameObjects.Container {
       onComplete: () => this.destroy(),
     });
   }
+}
+
+/** A tin cooking pot worn upside down as a helmet, handle sticking out (its rim sits at y = 0). */
+export function drawPot(g: Phaser.GameObjects.Graphics): void {
+  g.lineStyle(3, 0x0a0828, 1);
+  g.fillStyle(0x7f5539, 1).fillRoundedRect(18, -13, 30, 8, 4).strokeRoundedRect(18, -13, 30, 8, 4);
+  g.fillStyle(0xadb5bd, 1).fillRoundedRect(-21, -27, 42, 27, { tl: 11, tr: 11, bl: 2, br: 2 });
+  g.strokeRoundedRect(-21, -27, 42, 27, { tl: 11, tr: 11, bl: 2, br: 2 });
+  g.fillStyle(0xffffff, 0.65).fillRoundedRect(-14, -22, 6, 15, 3);
+  g.fillStyle(0xadb5bd, 1).fillRoundedRect(-25, -5, 50, 8, 4).strokeRoundedRect(-25, -5, 50, 8, 4);
 }

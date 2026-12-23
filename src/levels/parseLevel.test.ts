@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { ASTEROIDS, CRYSTAL, DIAMONDS, HERO, LEVEL, ROCKET, WORLD, YETI } from '../config/tuning';
-import { LEVELS } from './index';
+import { ASTEROIDS, BADDIES, BOSS, CRYSTAL, DIAMONDS, GRABBERS, HERO, LEVEL, ROCKET, STAGES, WORLD, YETI } from '../config/tuning';
+import { LEVELS, STAGE_SIZE } from './index';
 
 /** Wisp, Morag, Dougie, Ember, Zog and Clover. */
 const YETI_FRIEND_COUNT = 6;
 
 /** Running-and-jumping levels; the space level (flying, card 024) has its own checks below. */
 const GROUND_LEVELS = LEVELS.filter((l) => !l.flying);
-import { deepen, joinSections, lockTunnels, parseLevel, withTunnel } from './parseLevel';
+import { deepen, ground, joinSections, lockTunnels, parseLevel, withPool, withTunnel } from './parseLevel';
 
 describe('parseLevel', () => {
   const map = [
@@ -49,7 +49,7 @@ describe('parseLevel', () => {
   });
 });
 
-describe.each(GROUND_LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data, quest }) => {
+describe.each(GROUND_LEVELS)('$id: Toddler Rules checked on the real map', ({ map, data, quest, stage }) => {
   it('has ground under every column: no pits anywhere (G1)', () => {
     for (const row of map.slice(-2)) expect(row).toMatch(/^#+$/);
   });
@@ -128,6 +128,36 @@ describe.each(GROUND_LEVELS)('$id: Toddler Rules checked on the real map', ({ ma
       const blockers = [...data.crystals, ...data.bouncePads];
       expect(blockers.filter((c) => c.y === b.y && c.x >= b.minX && c.x <= b.maxX)).toEqual([]);
       expect(b.maxX - b.minX).toBeGreaterThanOrEqual(2 * t);
+    }
+  });
+
+  it('every ledge can be climbed to from the start by a plain jump or a bounce pad, by BOTH heroes', () => {
+    // Spread out from the start: which surfaces can be hopped to from the ones already reached?
+    const t = data.tile;
+    const jump = HERO.jumpVelocity ** 2 / (2 * WORLD.gravity);
+    const bounce = LEVEL.bounceVelocity ** 2 / (2 * WORLD.gravity);
+    const all = [...data.solids, ...data.oneWays];
+    const reached = new Set(all.filter((s) => s.y === data.start.y && data.start.x > s.x && data.start.x < s.x + s.w));
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const to of all) {
+        if (reached.has(to)) continue;
+        const ok = [...reached].some((from) => {
+          const gap = Math.max(to.x - (from.x + from.w), from.x - (to.x + to.w), 0);
+          const pad = data.bouncePads.some((p) => p.x > from.x && p.x < from.x + from.w && p.x > to.x - 6 * t && p.x < to.x + to.w + 6 * t);
+          return gap <= 4 * t && from.y - to.y <= (pad ? bounce : jump);
+        });
+        if (ok) grew = !!reached.add(to);
+      }
+    }
+    expect(all.filter((s) => !reached.has(s))).toEqual([]);
+  });
+
+  it('eggs only ever roll along dry, open ground', () => {
+    if (quest !== 'dougie') return;
+    for (const egg of data.items) {
+      const pools = data.water.filter((w) => w.x + w.w > egg.x && w.x < egg.x + STAGES[stage].eggRollMax + data.tile);
+      expect(pools).toEqual([]);
     }
   });
 
@@ -218,11 +248,11 @@ describe('lower routes', () => {
     sec[9] = '   w' + ' '.repeat(26);
     expect(() => withTunnel(sec)).toThrow();
   });
-  it('Captain Grumbleguts is in exactly one level (the Workshop)', () => {
-    expect(LEVELS.filter((l) => l.data.boss).map((l) => l.id)).toEqual(['L03']);
+  it('Captain Grumbleguts is only in the Workshop', () => {
+    expect(LEVELS.filter((l) => l.data.boss).map((l) => l.id)).toEqual(['L03', 'S2L03']);
   });
-  it('L04 has a loch with a water bubble before it, and diamonds on the bottom to swim for', () => {
-    const { data } = LEVELS.find((l) => l.id === 'L04')!;
+  it.each(['L04', 'S2L04'])('%s has a loch with a water bubble before it, and diamonds on the bottom to swim for', (id) => {
+    const { data } = LEVELS.find((l) => l.id === id)!;
     expect(data.water.length).toBeGreaterThan(0);
     const loch = data.water.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a));
     const bubble = data.powerUps.find((p) => p.kind === 'water')!;
@@ -233,15 +263,15 @@ describe('lower routes', () => {
     expect(lockTunnels(data).diamonds.filter((d) => wet.includes(d)).length).toBe(wet.length);
   });
 
-  it('L05 has a fire bubble before Ember', () => {
-    const { data } = LEVELS.find((l) => l.id === 'L05')!;
+  it.each(['L05', 'S2L05'])('%s has a fire bubble before Ember', (id) => {
+    const { data } = LEVELS.find((l) => l.id === id)!;
     const fire = data.powerUps.find((p) => p.kind === 'fire')!;
     expect(fire.x).toBeLessThan(data.finish.x);
   });
 });
 
-describe('L06 Zog\'s Asteroids (space, card 024): Toddler Rules for flying', () => {
-  const def = LEVELS.find((l) => l.id === 'L06')!;
+describe.each(['L06', 'S2L06'])('%s Zog\'s Asteroids (space, card 024): Toddler Rules for flying', (id) => {
+  const def = LEVELS.find((l) => l.id === id)!;
   const { data } = def;
   /** How close a rock ever gets to a point: its radius, plus its drift up and down, plus the rocket. */
   const sweep = (rock: { x: number; y: number; big: boolean }, p: { x: number; y: number }, extra: number) => {
@@ -251,10 +281,10 @@ describe('L06 Zog\'s Asteroids (space, card 024): Toddler Rules for flying', () 
     return dx * dx + dy * dy < r * r;
   };
 
-  it('is a flying level with Zog, three star sparks and plenty of rocks and diamonds', () => {
+  it('is a flying level with Zog, its star sparks and plenty of rocks and diamonds', () => {
     expect(def.flying).toBe(true);
     expect(def.quest).toBe('zog');
-    expect(data.items).toHaveLength(3);
+    expect(data.items).toHaveLength(def.stage === 1 ? 3 : 4);
     expect(data.asteroids.length).toBeGreaterThanOrEqual(12);
     expect(data.diamonds.length).toBeGreaterThanOrEqual(80);
     expect(data.baddies).toHaveLength(0); // just rocks: nothing chases you in space
@@ -282,16 +312,19 @@ describe('L06 Zog\'s Asteroids (space, card 024): Toddler Rules for flying', () 
 });
 
 
-describe('L08 The Snowy Mountains (card 027): Toddler Rules for the yeti', () => {
-  const { data } = LEVELS.find((l) => l.id === 'L08')!;
+describe.each(['L08', 'S2L08'])('%s The Snowy Mountains (card 027): Toddler Rules for the yeti', (id) => {
+  const { data, stage } = LEVELS.find((l) => l.id === id)!;
   const t = data.tile;
 
-  it('is the last level, with all six friends hiding along the way and the yeti before the flag', () => {
-    expect(LEVELS[LEVELS.length - 1].id).toBe('L08');
+  it('is the last level of its stage, with all six friends hiding along the way and the yeti before the flag', () => {
+    expect(LEVELS.filter((l) => l.stage === stage).at(-1)!.id).toBe(id);
     expect(data.hiders).toHaveLength(YETI_FRIEND_COUNT);
     for (const h of data.hiders) expect(h.x).toBeLessThan(data.yeti!.x);
-    expect(data.finish.x).toBeGreaterThan(data.yeti!.x + 10 * t);
-    expect(LEVELS.filter((l) => l.data.yeti).map((l) => l.id)).toEqual(['L08']);
+    // Room for him to slide back before each extra kick, and still 10 tiles for everyone before the flag.
+    const slide = (STAGES[stage].yetiKicks - 1) * YETI.slideBack;
+    expect(data.finish.x).toBeGreaterThan(data.yeti!.x + slide + 10 * t);
+    expect(data.solids.some((s) => s.y < data.yeti!.y && s.x + s.w > data.yeti!.x && s.x < data.finish.x)).toBe(false);
+    expect(LEVELS.filter((l) => l.data.yeti).map((l) => l.id)).toEqual(['L08', 'S2L08']);
   });
 
   it('friends and the yeti stand on flat open ground, with nothing in the way of their walls', () => {
@@ -307,5 +340,41 @@ describe('L08 The Snowy Mountains (card 027): Toddler Rules for the yeti', () =>
     const from = data.yeti!.x - YETI.nearDistance;
     expect(data.solids.some((s) => s.y < data.yeti!.y && s.x + s.w > from && s.x < data.yeti!.x)).toBe(false);
     expect(data.hiders.some((h) => h.x > from)).toBe(true);
+  });
+});
+
+describe('stage 2 (card 028)', () => {
+  const one = LEVELS.slice(0, STAGE_SIZE);
+  const two = LEVELS.slice(STAGE_SIZE);
+  const foes = (l: (typeof LEVELS)[number]) => l.data.baddies.length + l.data.grabbers.length + l.data.asteroids.length;
+
+  it('brings back the same eight worlds, friends and rides in the same order', () => {
+    const look = (l: (typeof LEVELS)[number]) => [l.theme, l.quest, l.flying, l.ride];
+    expect(two.map(look)).toEqual(one.map(look));
+    expect(two.every((l) => l.stage === 2) && one.every((l) => l.stage === 1)).toBe(true);
+    expect(new Set(LEVELS.map((l) => l.id)).size).toBe(2 * STAGE_SIZE);
+  });
+
+  it.each(two.map((l, i) => [l.id, l, one[i]] as const))('%s is trickier than stage 1: more baddies or rocks, and a bit longer', (_id, hard, easy) => {
+    expect(foes(hard)).toBeGreaterThan(foes(easy));
+    expect(hard.data.width).toBeGreaterThanOrEqual(easy.data.width);
+  });
+
+  it('everything still moves far slower than the heroes run (G1)', () => {
+    const s = STAGES[2];
+    const fastest = Math.max(BADDIES.wolf.speed * s.baddiePace, GRABBERS.sneakSpeed * s.grabberPace, BOSS.speed[2] * s.bossPace, s.eggSpeed, s.puffSpeed, s.rollSpeed);
+    expect(fastest).toBeLessThanOrEqual(HERO.runSpeed * 0.75);
+  });
+
+  it('ground() fills a short section up to 12 rows', () => {
+    const sec = ground(['  *  ']);
+    expect(sec).toHaveLength(12);
+    expect(sec.slice(-3)).toEqual(['  *  ', '#####', '#####']);
+  });
+
+  it('withPool cuts a pool with rock below, and refuses to put water under a baddie', () => {
+    const sec = withPool(ground(['w     ']), [2, 2]);
+    expect(sec.slice(-8)).toEqual(['w     ', '##vv##', '##vv##', '######', '######', '######', '######', '######']);
+    expect(() => withPool(ground(['  w   ']), [2, 2])).toThrow();
   });
 });

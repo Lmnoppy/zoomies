@@ -25,7 +25,9 @@ export class AsteroidRunner {
     /** Push the rocket with this speed (vx, vy). */
     private readonly push: (vx: number, vy: number) => void,
     /** How far from its middle the rocket counts as touching (px). */
-    private readonly heroRadius = 48,
+    private readonly heroRadius: number,
+    /** Seconds for a rock to drift one way (STAGES). */
+    driftTime: number,
   ) {
     spawns.forEach((s, i) => {
       const r = s.big ? ASTEROIDS.big : ASTEROIDS.small;
@@ -34,7 +36,7 @@ export class AsteroidRunner {
       scene.tweens.add({
         targets: view,
         y: s.y + (i % 2 ? ASTEROIDS.drift : -ASTEROIDS.drift),
-        duration: ASTEROIDS.driftTime * 1000 * (0.85 + ((i * 37) % 30) / 100),
+        duration: driftTime * 1000 * (0.85 + ((i * 37) % 30) / 100),
         yoyo: true,
         repeat: -1,
         ease: 'Sine.InOut',

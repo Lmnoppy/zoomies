@@ -32,7 +32,7 @@ class Grabber extends Phaser.GameObjects.Container {
   readonly art: Phaser.GameObjects.Container;
   private readonly loot: Phaser.GameObjects.Image[] = [];
 
-  constructor(scene: Phaser.Scene, readonly spawn: PatrolSpawn) {
+  constructor(scene: Phaser.Scene, readonly spawn: PatrolSpawn, private readonly pace: number) {
     super(scene, spawn.x, spawn.y);
     this.art = scene.add.container(0, 0, [storyImage(scene, 'grabber', 0, 0, GRABBERS.artBox)]);
     this.add([scene.add.ellipse(0, -2, GRABBERS.width, 10, 0x000000, 0.15), this.art]);
@@ -130,7 +130,7 @@ class Grabber extends Phaser.GameObjects.Container {
   }
 
   private walk(dx: number): void {
-    this.x = Phaser.Math.Clamp(this.x + dx, this.spawn.minX, this.spawn.maxX);
+    this.x = Phaser.Math.Clamp(this.x + dx * this.pace, this.spawn.minX, this.spawn.maxX);
   }
 
   /** The nearest diamond still lying in reach, if any. */
@@ -172,8 +172,9 @@ export class GrabberRunner {
     private readonly hero: Hero,
     private readonly sfx: Sfx,
     private readonly host: GrabberHost,
+    pace = 1,
   ) {
-    this.grabbers = spawns.map((s) => new Grabber(scene, s));
+    this.grabbers = spawns.map((s) => new Grabber(scene, s, pace));
   }
 
   update(dt: number): void {
