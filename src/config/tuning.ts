@@ -110,6 +110,20 @@ export const ASTEROIDS = {
   bumpTime: 0.35,
 } as const;
 
+/** Wobbly rope bridges (card 029). Distances px, times seconds; the sway is slow (G7) and only in the picture. */
+export const BRIDGE = {
+  sag: 8,
+  sway: 3,
+  ripple: 2,
+  weight: 9,
+  swayTime: 2.2,
+  /** How quickly it gives under the hero, and how quickly their feet settle on the planks (higher = snappier). */
+  loadRate: 9,
+  settleRate: 45,
+  plank: 20,
+  postHeight: 38,
+} as const;
+
 /** Hold Esc this long to go back to the title (G8). */
 export const QUIT_HOLD_SECONDS = 2;
 

@@ -92,6 +92,10 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] He plops down dizzy, the friends hop to the flag, and all six dance at the party.
 - [ ] Did the kids dodge, hide, or just run through? Was the yeti funny or too scary? Too many bumps?
 
+## Wobbly bridges (card 029)
+- [ ] Levels 3 and 4, both stages: both ends stay on their posts while the middle sways.
+- [ ] Walk, zoom and jump on them: feet stay on the planks. Jumping up through from below still works.
+
 ## Stage 2: trickier levels (card 028)
 - [ ] Map: → past level 8 turns to the stage 2 page (two stars); ← from its level 1 goes back. 1–8 pick on each page.
 - [ ] A baddie with a pot: first bop, clang, it's dizzy with stars; second bop beats it. Big Bruno has two pots.

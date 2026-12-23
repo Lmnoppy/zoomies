@@ -24,6 +24,7 @@ import { EscHold } from '../systems/EscHold';
 import { HeroMotor } from '../systems/HeroMotor';
 import { Music } from '../systems/Music';
 import { GrabberRunner } from '../systems/GrabberRunner';
+import { BridgeRunner } from '../systems/BridgeRunner';
 import { BossRunner } from '../systems/BossRunner';
 import { YetiRunner, YETI_FRIENDS } from '../systems/YetiRunner';
 import { StoryScene } from './StoryScene';
@@ -59,6 +60,7 @@ export class LevelScene extends Phaser.Scene {
   private baddies!: BaddieRunner;
   private grabbers!: GrabberRunner;
   private boss?: BossRunner;
+  private bridges!: BridgeRunner;
   /** The Snowy Mountains (card 027): the yeti, his snowballs and the friends hiding from them. */
   private yeti?: YetiRunner;
   /** The hero is mid ninja kick: their own movement is off for a moment. */
@@ -185,6 +187,7 @@ export class LevelScene extends Phaser.Scene {
     if (this.def.flying) this.boardRocket();
     if (this.def.ride === 'unicorn') this.mountUnicorn();
     this.buildOneWays();
+    this.bridges = new BridgeRunner(this, lv.bridges, lv.solids, this.hero);
     this.buildCrystals();
     this.buildBouncePads();
     this.buildDiamonds();
@@ -377,6 +380,7 @@ export class LevelScene extends Phaser.Scene {
     if (body.velocity.y > out.maxFallSpeed) body.setVelocityY(out.maxFallSpeed);
     this.updateWater(k.space.isDown || k.up.isDown || k.w.isDown, out.vx, dt);
     this.hero.face(out.facing);
+    this.bridges.update(dt);
     if (this.unicorn) {
       // Riding: the hero sits still on the saddle and Thistle does the running.
       this.hero.picture.setPose('idle');
@@ -871,15 +875,7 @@ export class LevelScene extends Phaser.Scene {
       const wobbly = this.level.bridges.some((b) => b.x === r.x && b.y === r.y);
       const plat = this.add.rectangle(r.x + r.w / 2, r.y + 12, r.w, 24, 0xffe8c2).setStrokeStyle(4, 0xd4a373);
       if (wobbly) {
-        // Morag's wobbly rope bridge: planks on ropes that sway a little (the body stays put, so
-        // landing is always reliable; it just looks wobbly).
-        plat.setVisible(false);
-        const g = this.add.graphics({ x: r.x, y: r.y });
-        g.lineStyle(4, 0x7f5539, 1).lineBetween(0, 4, r.w, 4);
-        for (let px = 4; px < r.w - 4; px += 20) g.fillStyle(0xddb892, 1).fillRoundedRect(px, 2, 16, 18, 3);
-        g.lineStyle(2, 0x7f5539, 1);
-        for (let px = 4; px < r.w - 4; px += 20) g.strokeRoundedRect(px, 2, 16, 18, 3);
-        this.tweens.add({ targets: g, y: r.y + 5, angle: { from: -0.6, to: 0.6 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+        plat.setVisible(false); // drawn by BridgeRunner
       } else {
         // A floating platform as in the storyboard: rounded body in the world's block colour with the
         // bright edge colour on top.
@@ -1075,7 +1071,7 @@ export class LevelScene extends Phaser.Scene {
     const s = shadowScale(floorY - feetY, SHADOW.fadeOver, SHADOW.minScale);
     this.shadow
       .setVisible(true)
-      .setPosition(this.hero.x, floorY - 2)
+      .setPosition(this.hero.x, floorY - 2 + this.bridges.dipAt(this.hero.x, floorY))
       .setScale(s)
       .setAlpha(s);
   }
