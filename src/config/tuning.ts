@@ -225,6 +225,26 @@ export const MENUS = {
   pulseTime: 0.9,
 } as const;
 
+/** The level map (card 032): one screen per stage, its places joined by a winding road. Px, and times in seconds. */
+export const MAP = {
+  /** Where the hero stands at each level. Always further right, so → is always onwards. */
+  stops: [
+    { x: 110, y: 510 }, { x: 261, y: 382 }, { x: 412, y: 512 }, { x: 563, y: 380 },
+    { x: 715, y: 512 }, { x: 868, y: 382 }, { x: 1019, y: 512 }, { x: 1168, y: 380 },
+  ],
+  /** The road carries on off the screen to the other stage. */
+  roadIn: { x: -60, y: 420 }, roadOut: { x: 1340, y: 500 },
+  roadWidth: 26,
+  /** The hills on the horizon; the lower half of the black hole sets behind them. */
+  horizon: 276,
+  /** Running from one level to the next, and the longest run (jumping right across the map). */
+  runPerStop: 0.5, runLongest: 1.2,
+  /** Wait for the map to fade in before running in. */
+  runInDelay: 0.35,
+  /** The chosen place grows a little. */
+  chosenScale: 1.14,
+} as const;
+
 /** Wisp and the lantern quest (feature card 004). */
 export const WISP = {
   /** How quickly Wisp floats after the hero (higher = snappier). Frame-rate safe. */

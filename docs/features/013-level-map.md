@@ -1,5 +1,7 @@
 # 013: Level select map
 
+> The look was replaced by the picture map in card 032. The controls are the same.
+
 **Status:** Built, waiting for playtest. Serves B9 (levels), B4 (kids pick a favourite).
 
 ## How it plays

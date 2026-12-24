@@ -25,7 +25,7 @@ export const SKY_FOR: Record<BackdropTheme, SkyLook> = {
 };
 
 /** A deterministic 0..1 random, so the sky is the same every time. */
-function seeded(seed: number): () => number {
+export function seeded(seed: number): () => number {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }

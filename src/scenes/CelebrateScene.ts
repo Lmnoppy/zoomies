@@ -316,6 +316,7 @@ export class CelebrateScene extends Phaser.Scene {
   private goNext(): void {
     const devLevel = this.registry.get('devLevel') as number | undefined;
     if (devLevel !== undefined) return this.go('level', devLevel);
+    this.registry.set('mapFrom', this.result.level); // the hero runs on from here along the map
     this.registry.set('lastLevel', (this.result.level + 1) % LEVELS.length);
     this.go('map');
   }

@@ -92,6 +92,12 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] He plops down dizzy, the friends hop to the flag, and all six dance at the party.
 - [ ] Did the kids dodge, hide, or just run through? Was the yeti funny or too scary? Too many bumps?
 
+## Picture map (card 032)
+- [ ] The hero runs along the road to each place, both ways, and 1–8 still jump straight in.
+- [ ] After a party the hero runs on to the next level. Past level 8 they run in on the stage 2 map.
+- [ ] Ticks, diamonds and % are right, and a 100% level is gold.
+- [ ] Did the kids recognise the places? Can the grown-up read the diamond counts?
+
 ## Dress-up: hats and trails (card 031)
 - [ ] Map: ↑ frames the button in the top left corner, Space opens it, ↓ goes back to the path.
 - [ ] Every hat and trail already won is bright; the rest have a padlock and the diamonds still to find.

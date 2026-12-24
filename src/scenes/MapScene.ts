@@ -1,26 +1,27 @@
 import Phaser from 'phaser';
-import { HEROES, MENUS, VIEW, type HeroId } from '../config/tuning';
+import { HEROES, MAP, MENUS, VIEW, type HeroId } from '../config/tuning';
 import { HeroPicture } from '../entities/HeroPicture';
-import { storyImage, type StoryArtKey } from '../entities/storyArt';
+import { drawMapLand, drawPlace } from '../entities/mapArt';
 import { trailTint } from '../entities/trailTint';
-import { LEVELS, STAGE_SIZE, type LevelDef, type Theme } from '../levels';
-import { buildBackdrop, FONT, SKY_FOR } from '../systems/Backdrop';
+import { LEVELS, STAGE_SIZE, type LevelDef } from '../levels';
+import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
-import { currentPlayer, levelPercent } from '../systems/Players';
+import { currentPlayer, levelPercent, type LevelProgress } from '../systems/Players';
 import { fadeIn, fadeOut } from '../systems/fade';
 import { frameSeconds } from '../systems/frame';
+import { alongRoad, arriveFrom, runTime } from '../systems/mapPath';
 
-/** The hero stands below the stop (and its progress pill). */
-const WALK_Y = 260;
-
-/** Who lives in each world, shown on its stop. */
-const WHO: Record<Theme, StoryArtKey> = { meadow: 'wolf', caves: 'wisp', workshop: 'morag', hills: 'dougie', volcano: 'dragon-well', space: 'zog', forest: 'clover', snow: 'yeti' };
+/** The road, from off the left of the screen to off the right, so stop `n` is at `n + 1` along it. */
+const ROAD = [MAP.roadIn, ...MAP.stops, MAP.roadOut];
+/** Stops at the back have their place behind them; stops at the front have it in front. */
+const atBack = (stop: number) => stop % 2 === 1;
 
 /**
- * Level select (a little planet map): every level is open, so kids can go straight to a favourite.
- * ←/→ (or A/D) walk the hero along the path, Space/Enter plays, number keys jump straight to a level.
+ * Level select: a picture map of the planet (card 032), a winding road through a wee place for each level.
+ * Every level is open, so kids can go straight to a favourite.
+ * ←/→ (or A/D) run the hero along the road, Space/Enter plays, number keys jump straight to a level.
  * Each stage is a page of eight (card 028): walk off the right end of stage 1 and the map turns to stage 2.
  * ↑ steps up to the dress-up button (hats and trails, card 031) and Space opens it; ↓ steps back down.
  * Hold Esc to go back to choosing a hero (G8).
@@ -31,9 +32,12 @@ export class MapScene extends Phaser.Scene {
   /** The first level on this page of the map, and the levels on it. */
   private first = 0;
   private page: LevelDef[] = [];
-  private stops: Phaser.GameObjects.Container[] = [];
+  /** Each level's place on the map (the chosen one grows a little). */
+  private places: Phaser.GameObjects.Container[] = [];
+  /** Where the hero is along the road, in stops (0 = this page's first level). */
+  private readonly walk = { at: 0 };
   private walker!: HeroPicture;
-  private ring!: Phaser.GameObjects.Arc;
+  private ring!: Phaser.GameObjects.Ellipse;
   /** The dress-up button, top left, and the gold frame shown while it's chosen. */
   private dressUp?: { box: Phaser.GameObjects.Container; frame: Phaser.GameObjects.Graphics };
   private onDressUp = false;
@@ -50,7 +54,9 @@ export class MapScene extends Phaser.Scene {
     this.index = Phaser.Math.Clamp((this.registry.get('lastLevel') as number) ?? 0, 0, LEVELS.length - 1);
     this.first = Math.floor(this.index / STAGE_SIZE) * STAGE_SIZE;
     this.page = LEVELS.slice(this.first, this.first + STAGE_SIZE);
-    this.stops = [];
+    this.walk.at = arriveFrom(this.registry.get('mapFrom') as number | undefined, this.index, this.first, this.page.length);
+    this.registry.remove('mapFrom');
+    this.places = [];
     this.dressUp = undefined;
     this.onDressUp = false;
     this.ready = false;
@@ -59,40 +65,40 @@ export class MapScene extends Phaser.Scene {
 
   create(): void {
     Music.for(this).play('title');
-    buildBackdrop(this, 0);
+    const stage = this.first / STAGE_SIZE + 1;
+    const stages = Math.ceil(LEVELS.length / STAGE_SIZE);
+    // Stage 2 has the storyboard's rosier evening sky, so the two maps look different at a glance.
+    buildBackdrop(this, 0, stage > 1 ? 'workshop' : 'meadow');
     fadeIn(this, 300);
 
-    const xs = this.page.map((_, i) => 120 + i * ((VIEW.width - 240) / (STAGE_SIZE - 1)));
-    const ys = this.page.map((_, i) => (i % 2 ? 360 : 290));
-    // A dotted path joining the stops.
-    const path = this.add.graphics();
-    for (let i = 0; i + 1 < this.page.length; i++) {
-      for (let t = 0.15; t < 0.9; t += 0.1) path.fillStyle(0xffffff, 0.7).fillCircle(Phaser.Math.Linear(xs[i], xs[i + 1], t), Phaser.Math.Linear(ys[i], ys[i + 1], t), 5);
-    }
-    this.drawStage();
-    this.page.forEach((lv, i) => {
-      const look = SKY_FOR[lv.theme];
-      const disc = this.add.circle(0, 0, 78, look.near).setStrokeStyle(8, look.edge);
-      const who = storyImage(this, WHO[lv.theme], 0, 46, 120).setFlipX(false);
-      const num = this.add.text(0, -98, String(i + 1), { fontFamily: FONT, fontSize: '44px', color: '#ffd34d', stroke: '#0a0828', strokeThickness: 8 }).setOrigin(0.5);
-      const parts: Phaser.GameObjects.GameObject[] = [disc, who, num];
-      // Finished once: its secret tunnel is open. A little badge (a diamond over a down arrow) says so.
-      const progress = currentPlayer()?.levels[lv.id];
-      if (progress?.done) parts.push(...this.progressBadges(progress.bestGems, lv.data.diamonds.length));
-      if (progress?.done && lv.data.lids.length > 0) {
-        const badge = this.add.graphics();
-        badge.fillStyle(0x0a0828, 0.85).fillCircle(58, 54, 26).lineStyle(3, 0xffd34d, 1).strokeCircle(58, 54, 26);
-        badge.fillStyle(0xffd34d, 1).fillTriangle(48, 60, 68, 60, 58, 72);
-        parts.push(badge, this.add.image(58, 46, 'diamond').setScale(0.9));
-      }
-      this.stops.push(this.add.container(xs[i], ys[i], parts));
+    // The road only carries on off the screen where there's another stage to go to.
+    drawMapLand(this, this.page.map((lv) => lv.theme), {
+      points: ROAD, from: stage > 1 ? 0 : 1, to: stage < stages ? ROAD.length - 1 : this.page.length,
     });
-    const at = this.index - this.first;
-    this.ring = this.add.circle(xs[at], ys[at], 84).setStrokeStyle(10, 0xffd34d).setFillStyle();
-    this.tweens.add({ targets: this.ring, scale: 1.08, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    this.walker = new HeroPicture(this, xs[at], ys[at] + WALK_Y, this.hero).setHat(currentPlayer()?.hat).setScale(1.2);
+    this.drawStage(stage, stages);
+    this.page.forEach((lv, i) => {
+      const { x, y } = MAP.stops[i];
+      const progress = currentPlayer()?.levels[lv.id];
+      const total = lv.data.diamonds.length;
+      const full = levelPercent(progress, total) >= 100;
+      this.add.ellipse(x, y, 66, 32, full ? 0xffd34d : 0xfff3d6).setStrokeStyle(4, 0x1d3557);
+      this.places.push(drawPlace(this, lv.theme, x, atBack(i) ? y - 34 : y + 158, stage > 1));
+      this.drawLabel(x, atBack(i) ? y + 46 : y + 178, i + 1, progress, total);
+      // Finished once: its secret tunnel is open. A little badge (a diamond over a down arrow) says so.
+      if (progress?.done && lv.data.lids.length > 0) {
+        const badge = this.add.graphics({ x: x - 72, y: atBack(i) ? y - 58 : y + 128 });
+        badge.fillStyle(0x0a0828, 0.85).fillCircle(0, 0, 18).lineStyle(2, 0xffd34d, 1).strokeCircle(0, 0, 18);
+        badge.fillStyle(0xffd34d, 1).fillTriangle(-7, 4, 7, 4, 0, 12);
+        this.add.image(badge.x, badge.y - 5, 'diamond').setScale(0.6);
+      }
+    });
+    const at = MAP.stops[this.index - this.first];
+    this.ring = this.add.ellipse(at.x, at.y, 84, 44).setStrokeStyle(7, 0xffd34d).setFillStyle();
+    this.tweens.add({ targets: this.ring, scale: 1.12, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    this.walker = new HeroPicture(this, 0, 0, this.hero).setHat(currentPlayer()?.hat).setScale(1.15);
     this.add.existing(this.walker);
-    this.highlight(this.index, false);
+    this.placeWalker();
+    this.highlight(this.index, false, MAP.runInDelay);
     if (currentPlayer()) this.drawDressUp();
 
     this.input.keyboard!.on('keydown', this.onKey, this);
@@ -105,24 +111,23 @@ export class MapScene extends Phaser.Scene {
    * Which stage this is, in stars (one star, two stars: no reading, G5), and a signpost at the edge where the
    * path carries on to the other stage.
    */
-  private drawStage(): void {
-    const stage = this.first / STAGE_SIZE + 1;
-    const stages = Math.ceil(LEVELS.length / STAGE_SIZE);
+  private drawStage(stage: number, stages: number): void {
     const star = (x: number, y: number, r: number) => this.add.star(x, y, 5, r * 0.45, r, 0xffd34d).setStrokeStyle(3, 0xffffff);
     const cx = VIEW.width / 2;
     this.add.graphics().fillStyle(0x0a0828, 0.72).fillRoundedRect(cx - 35 - stage * 30, 24, 70 + stage * 60, 76, 38)
       .lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(cx - 35 - stage * 30, 24, 70 + stage * 60, 76, 38);
     for (let i = 0; i < stage; i++) star(cx + (i - (stage - 1) / 2) * 60, 64, 26);
-    const signpost = (to: number, dir: 1 | -1) => {
-      const x = dir > 0 ? VIEW.width - 70 : 70;
-      const g = this.add.graphics({ x, y: 160 });
-      const pts = [[-44, -30], [20, -30], [50, 0], [20, 30], [-44, 30]].map(([px, py]) => new Phaser.Math.Vector2(px * dir, py));
-      g.fillStyle(0x0a0828, 0.8).fillPoints(pts, true).lineStyle(4, 0xffd34d, 1).strokePoints(pts, true);
-      for (let i = 0; i < to; i++) star(x + (i - (to - 1) / 2) * 30, 160, 13);
-      this.tweens.add({ targets: g, x: x + dir * 6, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    const signpost = (to: number, x: number, y: number, dir: 1 | -1) => {
+      this.add.rectangle(x, y + 62, 10, 74, 0x7f5539).setStrokeStyle(3, 0x1d3557);
+      const g = this.add.graphics();
+      const pts = [[-42, -28], [18, -28], [46, 0], [18, 28], [-42, 28]].map(([px, py]) => new Phaser.Math.Vector2(px * dir, py));
+      g.fillStyle(0x0a0828, 0.9).fillPoints(pts, true).lineStyle(4, 0xffd34d, 1).strokePoints(pts, true);
+      const board = this.add.container(x, y, [g]);
+      for (let i = 0; i < to; i++) board.add(star((i - (to - 1) / 2) * 28, 0, 12));
+      this.tweens.add({ targets: board, x: x + dir * 5, duration: MENUS.pulseTime * 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     };
-    if (stage < stages) signpost(stage + 1, 1);
-    if (stage > 1) signpost(stage - 1, -1);
+    if (stage < stages) signpost(stage + 1, VIEW.width - 58, 508, 1);
+    if (stage > 1) signpost(stage - 1, 56, 340, -1);
   }
 
   /** The dress-up button: the hero's face in their hat, a star in their trail colour, and the ↑ key. */
@@ -158,25 +163,28 @@ export class MapScene extends Phaser.Scene {
   }
 
   /**
-   * Under a finished level: a green tick (completed), the most diamonds found out of all of them, and
-   * how much is done (finishing is 50%, the rest fills up with diamonds; every diamond = 100%).
+   * A level's number, and once it's finished: a green tick, the most diamonds found out of all of them, and
+   * how much is done (finishing is 50%, the rest fills up with diamonds; every diamond = 100% and gold).
    */
-  private progressBadges(gems: number, total: number): Phaser.GameObjects.GameObject[] {
-    const pct = levelPercent({ done: true, bestGems: gems, bestScore: 0 }, total);
-    const full = pct >= 100;
-    const tick = this.add.graphics();
-    tick.fillStyle(0x2c7a3a, 1).fillCircle(-58, 54, 24).lineStyle(3, 0xffffff, 1).strokeCircle(-58, 54, 24);
-    tick.lineStyle(6, 0xffffff, 1).beginPath().moveTo(-70, 54).lineTo(-61, 63).lineTo(-45, 44).strokePath();
-    const pill = this.add.graphics();
-    pill.fillStyle(0x0a0828, 0.8).fillRoundedRect(-104, 92, 208, 70, 20).lineStyle(3, full ? 0xffd34d : 0xffffff, full ? 1 : 0.35).strokeRoundedRect(-104, 92, 208, 70, 20);
-    // A bar that fills with the %.
-    pill.fillStyle(0xffffff, 0.15).fillRoundedRect(-88, 140, 176, 12, 6);
-    pill.fillStyle(full ? 0xffd34d : 0x8fe388, 1).fillRoundedRect(-88, 140, Math.max(12, (176 * pct) / 100), 12, 6);
-    const gem = this.add.image(-80, 113, 'diamond').setScale(0.8);
-    const style = { fontFamily: FONT, fontSize: '19px', color: '#ffffff' };
-    const count = this.add.text(-66, 113, `${gems}/${total}`, style).setOrigin(0, 0.5);
-    const per = this.add.text(94, 113, `${pct}%`, { ...style, color: full ? '#ffd34d' : '#8fe388' }).setOrigin(1, 0.5);
-    return [tick, pill, gem, count, per];
+  private drawLabel(x: number, y: number, n: number, progress: LevelProgress | undefined, total: number): void {
+    const g = this.add.graphics({ x, y });
+    const coin = progress?.done ? -68 : 0;
+    if (progress?.done) {
+      const pct = levelPercent(progress, total);
+      const full = pct >= 100;
+      const colour = full ? 0xffd34d : 0x8fe388;
+      g.fillStyle(0x0a0828, 0.85).fillRoundedRect(-68, -19, 152, 38, 12).lineStyle(2, full ? 0xffd34d : 0xffffff, full ? 1 : 0.35).strokeRoundedRect(-68, -19, 152, 38, 12);
+      g.fillStyle(0xffffff, 0.2).fillRoundedRect(-40, 7, 114, 7, 3);
+      g.fillStyle(colour, 1).fillRoundedRect(-40, 7, (114 * pct) / 100, 7, 3);
+      this.add.image(x - 35, y - 6, 'diamond').setScale(0.55);
+      const style = { fontFamily: FONT, fontSize: '13px', color: '#ffffff' };
+      this.add.text(x - 25, y - 6, `${progress.bestGems}/${total}`, style).setOrigin(0, 0.5);
+      this.add.text(x + 72, y - 6, `${pct}%`, { ...style, color: full ? '#ffd34d' : '#8fe388' }).setOrigin(1, 0.5);
+      g.fillStyle(0x2c7a3a, 1).fillCircle(86, -14, 14).lineStyle(2, 0xffffff, 1).strokeCircle(86, -14, 14);
+      g.lineStyle(4, 0xffffff, 1).beginPath().moveTo(79, -14).lineTo(84, -9).lineTo(93, -20).strokePath();
+    }
+    g.fillStyle(0x0a0828, 1).fillCircle(coin, 0, 23).lineStyle(3, 0xffd34d, 1).strokeCircle(coin, 0, 23);
+    this.add.text(x + coin, y, String(n), { fontFamily: FONT, fontSize: '30px', color: '#ffd34d' }).setOrigin(0.5);
   }
 
   update(_t: number, deltaMs: number): void {
@@ -201,30 +209,44 @@ export class MapScene extends Phaser.Scene {
     else if (e.code === 'Space' || e.code === 'Enter') this.play();
   }
 
-  /** One stop along the path; past the end of the page, turn the map to the other stage. */
+  /** One stop along the road; past the end of the page, turn the map to the other stage. */
   private step(dir: 1 | -1): void {
     const next = Phaser.Math.Clamp(this.index + dir, 0, LEVELS.length - 1);
     if (next >= this.first && next < this.first + this.page.length) return this.highlight(next, true);
     this.going = true;
     Sfx.for(this).jingle();
+    this.registry.set('mapFrom', this.index); // run in from the edge of the other page
     this.registry.set('lastLevel', next);
     fadeOut(this, 200, () => this.scene.restart({ hero: this.hero }));
   }
 
-  private highlight(i: number, withSound: boolean): void {
+  /** Choose a level: its place grows, the ring marks its stop, and the hero runs there along the road. */
+  private highlight(i: number, withSound: boolean, delay = 0): void {
     const moved = i !== this.index;
     this.index = i;
     const on = i - this.first;
-    const stop = this.stops[on];
-    this.ring.setPosition(stop.x, stop.y);
-    this.stops.forEach((s, j) => {
-      this.tweens.killTweensOf(s);
-      this.tweens.add({ targets: s, scale: j === on ? 1 : 0.82, duration: 200, ease: 'Back.Out' });
+    this.ring.setPosition(MAP.stops[on].x, MAP.stops[on].y);
+    this.places.forEach((p, j) => {
+      this.tweens.killTweensOf(p);
+      this.tweens.add({ targets: p, scale: j === on ? MAP.chosenScale : 1, duration: 200, ease: 'Back.Out' });
     });
-    this.tweens.killTweensOf(this.walker);
-    if (moved) this.walker.face(stop.x >= this.walker.x ? 1 : -1);
-    this.tweens.add({ targets: this.walker, x: stop.x, y: stop.y + WALK_Y, duration: 350, ease: 'Sine.InOut' });
+    this.tweens.killTweensOf(this.walk);
+    if (on !== this.walk.at) {
+      this.walker.face(on > this.walk.at ? 1 : -1);
+      this.walker.setPose('run');
+      this.tweens.add({
+        targets: this.walk, at: on, delay: delay * 1000, ease: 'Sine.InOut',
+        duration: runTime(this.walk.at, on, MAP.runPerStop, MAP.runLongest) * 1000,
+        onUpdate: () => this.placeWalker(),
+        onComplete: () => this.walker.setPose('idle'),
+      });
+    } else this.walker.setPose('idle');
     if (withSound && moved) Sfx.for(this).select(i % 2 === 1);
+  }
+
+  private placeWalker(): void {
+    const p = alongRoad(ROAD, this.walk.at + 1);
+    this.walker.setPosition(p.x, p.y + 4);
   }
 
   private play(): void {
