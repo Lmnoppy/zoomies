@@ -92,6 +92,13 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] He plops down dizzy, the friends hop to the flag, and all six dance at the party.
 - [ ] Did the kids dodge, hide, or just run through? Was the yeti funny or too scary? Too many bumps?
 
+## Dress-up: hats and trails (card 031)
+- [ ] Map: ↑ frames the button in the top left corner, Space opens it, ↓ goes back to the path.
+- [ ] Every hat and trail already won is bright; the rest have a padlock and the diamonds still to find.
+- [ ] Arrows: the hero tries things on. Space puts it on (tick, twirl). A padlocked one just wiggles.
+- [ ] The chosen hat and trail show in the next level, and are still on after closing the browser.
+- [ ] Did the kids find the button? Did they know Space puts it on? Did a padlock make them want more diamonds?
+
 ## Code review (card 030)
 - [ ] Players, scores and hats are all still there.
 - [ ] Level 3: the Captain's sack bursts into a big pile of diamonds (30), and they can all be picked up.

@@ -59,7 +59,7 @@ How the plan meets them (keep this table updated):
 
 ### Engineering guidelines (B1, B3)
 - **E1 Stack:** TypeScript, Phaser 4 (Arcade Physics), Vite, Vitest. Ask before adding any other npm package.
-- **E2 Structure:** `src/scenes/` (Boot, Title, Settings, Players, NewPlayer, Scores, Pick, Map, Level, Story, Celebrate), `src/entities/`, `src/systems/`, `src/levels/`, `src/config/tuning.ts`.
+- **E2 Structure:** `src/scenes/` (Boot, Title, Settings, Players, NewPlayer, Scores, Pick, Map, DressUp, Level, Story, Celebrate), `src/entities/`, `src/systems/`, `src/levels/`, `src/config/tuning.ts`.
 - **E3 Tuning:** every number someone might tweak lives in `tuning.ts`.
 - **E4 Testable logic:** timers, scoring, health, state machines in plain TS classes with Vitest tests.
 - **E5 Frame-rate safe:** movement uses `delta`; target 60 fps on the MacBook; pool diamonds, particles, puffs.

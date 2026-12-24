@@ -6,6 +6,7 @@ AI generated game for toddlers: Logan and Islay zoom across a planet by a giant 
 1. Install Node.js 20 or newer (nodejs.org).
 2. In this folder: `npm install` (first time only), then `npm run dev`. The game opens in your browser at http://localhost:5173.
 3. No mouse needed: arrows or WASD run, Space jumps, Shift zooms, Tab or 1/2 swaps hero.
+4. On the level map, ↑ then Space opens dress-up: choose a hat and a trail, and see what's still to win.
 
 **Testing shortcut (grown-ups, `npm run dev` only):** add `?level=2` to the address to jump straight into a
 level, and `&hero=islay` to play as Islay, e.g. http://localhost:5173/?level=2&hero=islay. Add `&stage=2` for the trickier stage 2 levels. Without it the game

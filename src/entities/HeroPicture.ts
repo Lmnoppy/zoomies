@@ -104,41 +104,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
    * stays on through runs, jumps and hero swaps.
    */
   setHat(id: string | undefined): this {
-    const g = this.hat.clear();
-    const top = HEAD_Y - HEAD_R + 4; // just above the hairline
-    const V = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
-    if (id === 'tammy') {
-      // A Scottish tam o' shanter: a floppy bonnet, tartan band and a red pompom.
-      g.fillStyle(0x2a9d8f, 1).fillEllipse(2, top - 6, 46, 16);
-      g.lineStyle(2, INK, 1).strokeEllipse(2, top - 6, 46, 16);
-      g.fillStyle(0xe63946, 1).fillRect(-16, top - 2, 36, 5);
-      g.fillStyle(0xffd34d, 1).fillRect(-16, top - 1, 36, 1.5);
-      g.fillStyle(0xe63946, 1).fillCircle(2, top - 16, 6);
-      g.lineStyle(2, INK, 1).strokeCircle(2, top - 16, 6);
-    } else if (id === 'crown') {
-      const p = [V(-15, top + 2), V(-17, top - 18), V(-8, top - 8), V(0, top - 22), V(8, top - 8), V(17, top - 18), V(15, top + 2)];
-      g.fillStyle(0xffd34d, 1).fillPoints(p, true);
-      g.lineStyle(2, INK, 1).strokePoints(p, true);
-      g.fillStyle(0xff8ac0, 1).fillCircle(0, top - 5, 3).fillCircle(-9, top - 3, 2.5).fillCircle(9, top - 3, 2.5);
-    } else if (id === 'party') {
-      const p = [V(-12, top + 2), V(4, top - 30), V(14, top + 2)];
-      g.fillStyle(0xc58cff, 1).fillPoints(p, true);
-      g.fillStyle(0x7ef0ff, 1).fillPoints([V(-6, top - 8), V(9, top - 8), V(7, top - 14), V(-3, top - 14)], true);
-      g.lineStyle(2, INK, 1).strokePoints(p, true);
-      g.fillStyle(0xffd34d, 1).fillCircle(4, top - 31, 5);
-    } else if (id === 'ninja') {
-      // Not a treat: a red ninja headband that goes on for the kick (card 027), tails flying behind.
-      g.fillStyle(0xe63946, 1).fillRect(-18, HEAD_Y - 13, 37, 7);
-      g.fillPoints([V(-17, HEAD_Y - 12), V(-36, HEAD_Y - 18), V(-34, HEAD_Y - 11), V(-17, HEAD_Y - 7)], true);
-      g.fillPoints([V(-17, HEAD_Y - 10), V(-34, HEAD_Y - 6), V(-30, HEAD_Y), V(-17, HEAD_Y - 6)], true);
-      g.lineStyle(1.5, INK, 1).strokeRect(-18, HEAD_Y - 13, 37, 7);
-    } else if (id === 'wizard') {
-      g.fillStyle(0x6b4aa0, 1).fillEllipse(2, top + 1, 50, 10);
-      const p = [V(-14, top), V(10, top - 40), V(16, top - 34), V(18, top)];
-      g.fillStyle(0x6b4aa0, 1).fillPoints(p, true);
-      g.lineStyle(2, INK, 1).strokePoints(p, true).strokeEllipse(2, top + 1, 50, 10);
-      g.fillStyle(0xffd34d, 1).fillPoints(starPoints(4, top - 16, 5, 2.2), true).fillCircle(-4, top - 6, 2).fillCircle(12, top - 26, 1.8);
-    }
+    drawHat(this.hat.clear(), id);
     return this;
   }
 
@@ -399,4 +365,42 @@ function tartan(
   g.fillStyle(stripeB, 0.45);
   for (let sy = y + 3; sy < y + h - 2; sy += 7) g.fillRect(x + 1, sy, w - 2, 1.5);
   g.lineStyle(2, INK, 1).strokeRoundedRect(x, y, w, h, r);
+}
+
+/** Draws a hat where it sits on a hero whose feet are at 0,0 (about 83 up). Also used for the dress-up shelf. */
+export function drawHat(g: Phaser.GameObjects.Graphics, id: string | undefined): void {
+  const top = HEAD_Y - HEAD_R + 4; // just above the hairline
+  const V = (x: number, y: number) => new Phaser.Math.Vector2(x, y);
+  if (id === 'tammy') {
+    // A Scottish tam o' shanter: a floppy bonnet, tartan band and a red pompom.
+    g.fillStyle(0x2a9d8f, 1).fillEllipse(2, top - 6, 46, 16);
+    g.lineStyle(2, INK, 1).strokeEllipse(2, top - 6, 46, 16);
+    g.fillStyle(0xe63946, 1).fillRect(-16, top - 2, 36, 5);
+    g.fillStyle(0xffd34d, 1).fillRect(-16, top - 1, 36, 1.5);
+    g.fillStyle(0xe63946, 1).fillCircle(2, top - 16, 6);
+    g.lineStyle(2, INK, 1).strokeCircle(2, top - 16, 6);
+  } else if (id === 'crown') {
+    const p = [V(-15, top + 2), V(-17, top - 18), V(-8, top - 8), V(0, top - 22), V(8, top - 8), V(17, top - 18), V(15, top + 2)];
+    g.fillStyle(0xffd34d, 1).fillPoints(p, true);
+    g.lineStyle(2, INK, 1).strokePoints(p, true);
+    g.fillStyle(0xff8ac0, 1).fillCircle(0, top - 5, 3).fillCircle(-9, top - 3, 2.5).fillCircle(9, top - 3, 2.5);
+  } else if (id === 'party') {
+    const p = [V(-12, top + 2), V(4, top - 30), V(14, top + 2)];
+    g.fillStyle(0xc58cff, 1).fillPoints(p, true);
+    g.fillStyle(0x7ef0ff, 1).fillPoints([V(-6, top - 8), V(9, top - 8), V(7, top - 14), V(-3, top - 14)], true);
+    g.lineStyle(2, INK, 1).strokePoints(p, true);
+    g.fillStyle(0xffd34d, 1).fillCircle(4, top - 31, 5);
+  } else if (id === 'ninja') {
+    // Not a treat: a red ninja headband that goes on for the kick (card 027), tails flying behind.
+    g.fillStyle(0xe63946, 1).fillRect(-18, HEAD_Y - 13, 37, 7);
+    g.fillPoints([V(-17, HEAD_Y - 12), V(-36, HEAD_Y - 18), V(-34, HEAD_Y - 11), V(-17, HEAD_Y - 7)], true);
+    g.fillPoints([V(-17, HEAD_Y - 10), V(-34, HEAD_Y - 6), V(-30, HEAD_Y), V(-17, HEAD_Y - 6)], true);
+    g.lineStyle(1.5, INK, 1).strokeRect(-18, HEAD_Y - 13, 37, 7);
+  } else if (id === 'wizard') {
+    g.fillStyle(0x6b4aa0, 1).fillEllipse(2, top + 1, 50, 10);
+    const p = [V(-14, top), V(10, top - 40), V(16, top - 34), V(18, top)];
+    g.fillStyle(0x6b4aa0, 1).fillPoints(p, true);
+    g.lineStyle(2, INK, 1).strokePoints(p, true).strokeEllipse(2, top + 1, 50, 10);
+    g.fillStyle(0xffd34d, 1).fillPoints(starPoints(4, top - 16, 5, 2.2), true).fillCircle(-4, top - 6, 2).fillCircle(12, top - 26, 1.8);
+  }
 }

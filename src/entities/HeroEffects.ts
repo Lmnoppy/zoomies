@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { FX, HERO, JUICE, TREATS } from '../config/tuning';
+import { FX, HERO, JUICE } from '../config/tuning';
 import { currentPlayer } from '../systems/Players';
 import type { Hero } from './Hero';
+import { trailTint } from './trailTint';
 
 /** The colour of landing dust. */
 const DUST = 0xf1f5e1;
@@ -93,19 +94,8 @@ export class HeroEffects {
     });
   }
 
-  /**
-   * The dash-trail colour: the hero's own, or the player's treat (one every 100 diamonds). The rainbow
-   * treat drifts slowly round the treat colours (a smooth blend, never a flash: G7).
-   */
+  /** The dash-trail colour: the hero's own, or the treat the player has on. */
   private trailColour(): number {
-    const id = currentPlayer()?.trail;
-    if (!id) return this.hero.colours.trail;
-    if (id !== 'rainbow') return TREATS.trails.find((t) => t.id === id)?.colour ?? this.hero.colours.trail;
-    const list = TREATS.trails.filter((t) => t.id !== 'rainbow').map((t) => t.colour);
-    const f = ((this.scene.time.now / 1000 / TREATS.rainbowTime) % 1) * list.length;
-    const a = Phaser.Display.Color.IntegerToColor(list[Math.floor(f)]);
-    const b = Phaser.Display.Color.IntegerToColor(list[(Math.floor(f) + 1) % list.length]);
-    const mix = Phaser.Display.Color.Interpolate.ColorWithColor(a, b, 100, Math.round((f % 1) * 100));
-    return Phaser.Display.Color.GetColor(mix.r, mix.g, mix.b);
+    return trailTint(currentPlayer()?.trail, this.hero.colours.trail, this.scene.time.now / 1000);
   }
 }

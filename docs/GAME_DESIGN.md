@@ -64,7 +64,7 @@ one more bop. The Captain takes five bops, the yeti two kicks. Bumps cost the he
 
 ## Core rules
 - Baddies and power-ups greybox: feature card 006. Beat a baddie by dashing, landing on its head, or getting close with a sword (auto-swipe). A new game starts with no sword.
-- Diamonds: every 100 (added up per player) = a treat: a new dash-trail colour, ending in rainbow (card 018). Hats later. Getting hit drops up to 10 diamonds that can be regrabbed.
+- Diamonds: every 100 (added up per player) = a treat: a new dash-trail colour, ending in rainbow (card 018). Hats too (card 019). Choose any you've won in dress-up, from the map (card 031). Getting hit drops up to 10 diamonds that can be regrabbed.
 - No lives, no game over. Falling bounces you back on a trampoline cloud.
 - Level = 2–4 min, ends with the friend's celebration dance.
 

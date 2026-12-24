@@ -17,7 +17,7 @@
 `CelebrateScene.showTreat()`.
 
 ## Not yet
-Choosing an older trail or hat again (the newest is always on). Hats were added in card 019.
+Nothing left: hats were added in card 019, and choosing an older trail or hat in card 031.
 
 ## Toddler Check
 G1: treats are only ever earned, never lost. G5: a star and a colour, no reading needed. G7: no flashing.

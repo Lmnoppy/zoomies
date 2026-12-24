@@ -178,6 +178,38 @@ export function addGems(p: Player, n: number): string[] {
   return fresh;
 }
 
+export type TreatKind = 'hat' | 'trail';
+
+/** One thing on a shelf of the dress-up screen (card 031). */
+export interface WardrobeItem {
+  /** The treat's id, or undefined for "no hat" / "the hero's own trail colour" (always there). */
+  id: string | undefined;
+  unlocked: boolean;
+  worn: boolean;
+  /** Diamonds still to find before it unlocks (0 once it has). */
+  toGo: number;
+}
+
+/** Every hat or trail there is, in the order they're earned, and whether this player has it yet. */
+export function wardrobe(p: Player, kind: TreatKind): WardrobeItem[] {
+  const worn = p[kind];
+  const earned = treatsFor(p.gemsEver);
+  const isKind = (id: string) => TREATS.hats.includes(id) === (kind === 'hat');
+  const items = TREATS.order.filter(isKind).map((id) => {
+    // Something already being worn always counts as earned, whatever the diamonds say (nothing is ever taken away, G1).
+    const unlocked = earned.includes(id) || id === worn;
+    return { id, unlocked, worn: id === worn, toGo: unlocked ? 0 : (TREATS.order.indexOf(id) + 1) * DIAMONDS.treatAt - p.gemsEver };
+  });
+  return [{ id: undefined, unlocked: true, worn: worn === undefined, toGo: 0 }, ...items];
+}
+
+/** Put on a hat or trail (undefined = none). Returns false, changing nothing, if it isn't unlocked yet. */
+export function wear(p: Player, kind: TreatKind, id: string | undefined): boolean {
+  if (!wardrobe(p, kind).some((item) => item.id === id && item.unlocked)) return false;
+  p[kind] = id;
+  return true;
+}
+
 /** Diamonds still to find for the next treat (0 when every treat is earned). */
 export function toNextTreat(gemsEver: number): number {
   if (treatsFor(gemsEver).length >= TREATS.order.length) return 0;

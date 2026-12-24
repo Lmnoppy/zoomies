@@ -11,6 +11,7 @@ import { PlayersScene } from './scenes/PlayersScene';
 import { NewPlayerScene } from './scenes/NewPlayerScene';
 import { ScoresScene } from './scenes/ScoresScene';
 import { MapScene } from './scenes/MapScene';
+import { DressUpScene } from './scenes/DressUpScene';
 
 // Dev-only: `?timerloop` drives the loop with timers instead of screen refreshes, so automated
 // checks can run the game in a hidden browser tab.
@@ -40,7 +41,7 @@ const game = new Phaser.Game({
       fixedStep: false,
     },
   },
-  scene: [BootScene, TitleScene, SettingsScene, PlayersScene, NewPlayerScene, ScoresScene, PickScene, MapScene, LevelScene, StoryScene, CelebrateScene],
+  scene: [BootScene, TitleScene, SettingsScene, PlayersScene, NewPlayerScene, ScoresScene, PickScene, MapScene, DressUpScene, LevelScene, StoryScene, CelebrateScene],
 });
 
 // Handy in the browser console while developing (e.g. game.scene.dump()). Not in the build.

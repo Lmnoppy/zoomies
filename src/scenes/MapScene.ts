@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { MENUS, VIEW, type HeroId } from '../config/tuning';
+import { HEROES, MENUS, VIEW, type HeroId } from '../config/tuning';
 import { HeroPicture } from '../entities/HeroPicture';
 import { storyImage, type StoryArtKey } from '../entities/storyArt';
+import { trailTint } from '../entities/trailTint';
 import { LEVELS, STAGE_SIZE, type LevelDef, type Theme } from '../levels';
 import { buildBackdrop, FONT, SKY_FOR } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
@@ -21,6 +22,7 @@ const WHO: Record<Theme, StoryArtKey> = { meadow: 'wolf', caves: 'wisp', worksho
  * Level select (a little planet map): every level is open, so kids can go straight to a favourite.
  * ←/→ (or A/D) walk the hero along the path, Space/Enter plays, number keys jump straight to a level.
  * Each stage is a page of eight (card 028): walk off the right end of stage 1 and the map turns to stage 2.
+ * ↑ steps up to the dress-up button (hats and trails, card 031) and Space opens it; ↓ steps back down.
  * Hold Esc to go back to choosing a hero (G8).
  */
 export class MapScene extends Phaser.Scene {
@@ -32,6 +34,9 @@ export class MapScene extends Phaser.Scene {
   private stops: Phaser.GameObjects.Container[] = [];
   private walker!: HeroPicture;
   private ring!: Phaser.GameObjects.Arc;
+  /** The dress-up button, top left, and the gold frame shown while it's chosen. */
+  private dressUp?: { box: Phaser.GameObjects.Container; frame: Phaser.GameObjects.Graphics };
+  private onDressUp = false;
   private escHold!: EscHold;
   private ready = false;
   private going = false;
@@ -46,6 +51,8 @@ export class MapScene extends Phaser.Scene {
     this.first = Math.floor(this.index / STAGE_SIZE) * STAGE_SIZE;
     this.page = LEVELS.slice(this.first, this.first + STAGE_SIZE);
     this.stops = [];
+    this.dressUp = undefined;
+    this.onDressUp = false;
     this.ready = false;
     this.going = false;
   }
@@ -86,6 +93,7 @@ export class MapScene extends Phaser.Scene {
     this.walker = new HeroPicture(this, xs[at], ys[at] + WALK_Y, this.hero).setHat(currentPlayer()?.hat).setScale(1.2);
     this.add.existing(this.walker);
     this.highlight(this.index, false);
+    if (currentPlayer()) this.drawDressUp();
 
     this.input.keyboard!.on('keydown', this.onKey, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', this.onKey, this));
@@ -115,6 +123,38 @@ export class MapScene extends Phaser.Scene {
     };
     if (stage < stages) signpost(stage + 1, 1);
     if (stage > 1) signpost(stage - 1, -1);
+  }
+
+  /** The dress-up button: the hero's face in their hat, a star in their trail colour, and the ↑ key. */
+  private drawDressUp(): void {
+    const p = currentPlayer();
+    const pill = this.add.graphics();
+    pill.fillStyle(0x0a0828, 0.72).fillRoundedRect(-108, -42, 216, 84, 42).lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(-108, -42, 216, 84, 42);
+    const frame = this.add.graphics().setVisible(false);
+    frame.lineStyle(8, 0xffd34d, 1).strokeRoundedRect(-114, -48, 228, 96, 48);
+    const pic = new HeroPicture(this, -62, 36, this.hero).setHat(p?.hat).setScale(0.8);
+    const star = this.add.star(6, 0, 5, 11, 25, trailTint(p?.trail === 'rainbow' ? 'gold' : p?.trail, HEROES[this.hero].trail, 0)).setStrokeStyle(3, 0xffffff);
+    const key = this.add.graphics();
+    key.fillStyle(0xffffff, 1).fillRoundedRect(44, -22, 44, 44, 10).fillStyle(0x1d3557, 1).fillTriangle(66, -12, 54, 8, 78, 8);
+    this.dressUp = { box: this.add.container(130, 62, [pill, frame, pic, star, key]), frame };
+  }
+
+  /** Step up to the dress-up button, or back down to the path. */
+  private chooseDressUp(on: boolean): void {
+    if (!this.dressUp || on === this.onDressUp) return;
+    this.onDressUp = on;
+    this.dressUp.frame.setVisible(on);
+    this.ring.setVisible(!on);
+    this.tweens.killTweensOf(this.dressUp.box);
+    this.tweens.add({ targets: this.dressUp.box, scale: on ? 1.08 : 1, duration: 200, ease: 'Back.Out' });
+    Sfx.for(this).select(on);
+  }
+
+  private openDressUp(): void {
+    this.going = true;
+    Sfx.for(this).jingle();
+    this.registry.set('lastLevel', this.index); // come back to the same stop
+    fadeOut(this, 300, () => this.scene.start('dressup', { hero: this.hero }));
   }
 
   /**
@@ -149,6 +189,12 @@ export class MapScene extends Phaser.Scene {
     if (Number.isInteger(n) && n >= 1 && n <= this.page.length) {
       this.highlight(this.first + n - 1, true);
       return this.play();
+    }
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') return this.chooseDressUp(true);
+    if (this.onDressUp) {
+      if (e.code === 'Space' || e.code === 'Enter') this.openDressUp();
+      else if (['ArrowDown', 'KeyS', 'ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD'].includes(e.code)) this.chooseDressUp(false);
+      return;
     }
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.step(-1);
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') this.step(1);

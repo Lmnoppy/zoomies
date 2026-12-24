@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelBest, addGems, toNextTreat, treatsFor, addPlayer, highScores, levelPercent, loadPlayers, MAX_PLAYERS, recordLevel, removePlayer, savePlayers, type PlayersData } from './Players';
+import { levelBest, addGems, toNextTreat, treatsFor, addPlayer, highScores, levelPercent, loadPlayers, MAX_PLAYERS, recordLevel, removePlayer, savePlayers, wardrobe, wear, type PlayersData } from './Players';
 
 const mem = () => {
   const m = new Map<string, string>();
@@ -72,6 +72,36 @@ describe('Players', () => {
     expect(treatsFor(10000).at(-1)).toBe('rainbow');
     expect(toNextTreat(10000)).toBe(0);
     expect(addGems(p, -5)).toEqual([]);
+  });
+  it('the wardrobe shows every hat and trail, what is unlocked, and the diamonds still to go', () => {
+    const p = addPlayer({ players: [] }, 'Finn')!;
+    expect(wardrobe(p, 'hat').map((i) => i.unlocked)).toEqual([true, false, false, false, false]);
+    addGems(p, 250); // mint and tammy
+    expect(wardrobe(p, 'hat').map((i) => [i.id, i.unlocked, i.worn, i.toGo])).toEqual([
+      [undefined, true, false, 0], ['tammy', true, true, 0], ['crown', false, false, 150], ['party', false, false, 350], ['wizard', false, false, 550],
+    ]);
+    expect(wardrobe(p, 'trail').map((i) => i.toGo)).toEqual([0, 0, 50, 250, 450, 650, 750]);
+    p.gemsEver = 1000;
+    expect([...wardrobe(p, 'hat'), ...wardrobe(p, 'trail')].every((i) => i.unlocked)).toBe(true);
+  });
+  it('wears only what is unlocked, can take it off again, and the choice is saved', () => {
+    const s = mem();
+    const d: PlayersData = { players: [] };
+    const p = addPlayer(d, 'Finn')!;
+    addGems(p, 400); // mint, tammy, pink, crown
+    expect(wear(p, 'hat', 'tammy')).toBe(true);
+    expect(wear(p, 'hat', 'wizard')).toBe(false);
+    expect(wear(p, 'hat', 'mint')).toBe(false); // a trail isn't a hat
+    expect(p.hat).toBe('tammy');
+    expect(wear(p, 'trail', undefined)).toBe(true);
+    savePlayers(s, d);
+    expect(loadPlayers(s).players[0].hat).toBe('tammy');
+    expect(loadPlayers(s).players[0].trail).toBeUndefined();
+  });
+  it('a hat already being worn is never locked, even with too few diamonds', () => {
+    const p = addPlayer({ players: [] }, 'Finn')!;
+    p.hat = 'crown';
+    expect(wardrobe(p, 'hat').find((i) => i.id === 'crown')).toEqual({ id: 'crown', unlocked: true, worn: true, toGo: 0 });
   });
   it('level best is the top single go on that level across everyone; total adds every game up', () => {
     const d: PlayersData = { players: [] };
