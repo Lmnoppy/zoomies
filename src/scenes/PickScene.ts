@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
 import { HEROES, MENUS, VIEW, type HeroId } from '../config/tuning';
 import { HeroPicture } from '../entities/HeroPicture';
-import { buildBackdrop } from '../systems/Backdrop';
+import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 import { currentPlayer, updatePlayers } from '../systems/Players';
 import { ABILITIES } from '../config/abilities';
-import { FONT } from '../systems/Backdrop';
+import { fadeIn, fadeOut } from '../systems/fade';
+import { frameSeconds } from '../systems/frame';
 
 const ORDER: HeroId[] = ['logan', 'islay'];
 
@@ -41,7 +42,7 @@ export class PickScene extends Phaser.Scene {
   create(): void {
     Music.for(this).play('title');
     buildBackdrop(this, 0);
-    this.cameras.main.fadeIn(300, 205, 239, 253);
+    fadeIn(this, 300);
 
     ORDER.forEach((id, i) => {
       const x = VIEW.width / 2 + (i === 0 ? -230 : 230);
@@ -79,7 +80,7 @@ export class PickScene extends Phaser.Scene {
   }
 
   update(_t: number, deltaMs: number): void {
-    const dt = Math.min(deltaMs / 1000, 1 / 20);
+    const dt = frameSeconds(deltaMs);
     this.escHold.update(dt);
     // JustDown is true once per press, so read every key each frame before combining them.
     const jd = Object.fromEntries(
@@ -120,8 +121,7 @@ export class PickScene extends Phaser.Scene {
     if (who) updatePlayers(() => (who.hero = hero));
     this.registry.set('swordTier', 0);
     this.registry.set('score', 0); // a new game starts the score at 0
-    this.cameras.main.fadeOut(350, 205, 239, 253);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('map', { hero }));
+    fadeOut(this, 350, () => this.scene.start('map', { hero }));
   }
 
   private goBack(): void {

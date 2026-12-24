@@ -8,7 +8,6 @@ export const VIEW = {
 } as const;
 
 export const WORLD = {
-  height: 720,
   gravity: 1400,
 } as const;
 
@@ -105,9 +104,8 @@ export const ASTEROIDS = {
   big: 62,
   /** How far they drift up and down (how long one drift takes: STAGES). */
   drift: 46,
-  /** How hard a bump pushes the rocket away, and for how long the arrows are a bit weaker. */
+  /** How hard a bump pushes the rocket away. */
   bumpSpeed: 340,
-  bumpTime: 0.35,
 } as const;
 
 /** Wobbly rope bridges (card 029). Distances px, times seconds; the sway is slow (G7) and only in the picture. */
@@ -477,8 +475,7 @@ export const EMBER = {
   puffSize: 48,
 } as const;
 
-/** The black hole in the sky (B12). Calm: slow shimmer only (G7). */
-/** The black hole's look and size come from the storyboard (src/config/palette.ts); only its motion is tuned here. */
+/** The black hole in the sky (B12): slow shimmer only (G7). Its look and size come from the storyboard (src/config/palette.ts). */
 export const BLACK_HOLE = {
   shimmerTime: 3.2,
   /** Seconds for a hot clump of gas to go once round the disk (slow: calm, never dizzy). */

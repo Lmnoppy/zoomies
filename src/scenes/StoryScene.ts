@@ -1,20 +1,13 @@
-import { Rocket } from '../entities/Rocket';
-import { Unicorn } from '../entities/Unicorn';
 import Phaser from 'phaser';
-import { MENUS, VIEW } from '../config/tuning';
-import { clipKey, pagesFor, STORIES, storyText, type StoryPage, type StoryPicture } from '../config/stories';
-import type { HeroId } from '../config/tuning';
-import { ART_BOX, drawPot, HEAD } from '../entities/Baddie';
-import { drawItem } from '../entities/Friends';
+import { MENUS, VIEW, type HeroId } from '../config/tuning';
+import { clipKey, pagesFor, STORIES, storyText, type StoryPage } from '../config/stories';
 import { HeroPicture } from '../entities/HeroPicture';
 import { storyImage, type StoryArtKey } from '../entities/storyArt';
 import { FONT } from '../systems/Backdrop';
-import { drawCaptainHat } from '../systems/BossRunner';
 import { currentPlayer, updatePlayers } from '../systems/Players';
-import { drawPowerUp } from '../systems/PowerUpRunner';
-import { YETI_FRIENDS } from '../systems/YetiRunner';
 import { Sfx } from '../systems/Sfx';
 import { Voice } from '../systems/Voice';
+import { drawStoryPicture } from './storyPictures';
 
 const SEEN = 'storiesSeen';
 
@@ -67,7 +60,6 @@ export class StoryScene extends Phaser.Scene {
   preload(): void {
     if (!Voice.on) return;
     const all = STORIES[this.levelId].pages;
-    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => undefined);
     Voice.load(this, this.pages.map((p) => clipKey(this.levelId, all.indexOf(p), this.hero)));
   }
 
@@ -126,7 +118,7 @@ export class StoryScene extends Phaser.Scene {
     this.dots.forEach((d, k) => d.setFillStyle(k === this.page ? 0xffd34d : 0xffffff, k === this.page ? 1 : 0.35));
     this.go.setVisible(last);
     this.layer.removeAll(true);
-    this.drawPicture(p.picture);
+    drawStoryPicture(this, this.layer, p.picture, this.hero);
     // Turn the page by itself once the friend has finished speaking (or after a reading pause).
     const next = () => {
       if (last) return;
@@ -135,94 +127,6 @@ export class StoryScene extends Phaser.Scene {
     const key = clipKey(this.levelId, STORIES[this.levelId].pages.indexOf(p), this.hero);
     if (Voice.on && this.cache.audio.exists(`voice-${key}`)) Voice.say(this, key, STORIES[this.levelId].speaker, next);
     else this.turnTimer = last ? undefined : this.time.delayedCall(2200 + p.text.length * 55, () => this.show(this.page + 1));
-  }
-
-  /** The little picture for a page, top right: what was lost, the Grabbers, the Captain, a bubble. */
-  private drawPicture(pic: StoryPicture): void {
-    const cx = VIEW.width / 2 + 120;
-    const cy = 290;
-    const add = (o: Phaser.GameObjects.GameObject) => this.layer.add(o);
-    if (pic.kind === 'items') {
-      const gap = 110;
-      for (let i = 0; i < pic.count; i++) {
-        const item = drawItem(this, pic.item, cx - ((pic.count - 1) * gap) / 2 + i * gap, cy, true, 2, i);
-        add(item);
-        this.tweens.add({ targets: item, y: cy - 10, duration: 900, delay: i * 150, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-      }
-    } else if (pic.kind === 'diamonds') {
-      for (let i = 0; i < 5; i++) {
-        const d = this.add.image(cx - 220 + i * 110, cy + (i % 2) * 24, 'diamond').setScale(2.4);
-        add(d);
-        this.tweens.add({ targets: d, y: d.y - 12, duration: 1000, delay: i * 120, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-      }
-    } else if (pic.kind === 'grabber') {
-      add(storyImage(this, 'grabber', cx - 40, cy + 110, 220));
-      [-1, 0, 1].forEach((k) => add(this.add.image(cx + 120 + k * 50, cy - 40 - Math.abs(k) * -14, 'diamond').setScale(1.6)));
-    } else if (pic.kind === 'boss') {
-      add(storyImage(this, 'grabber', cx, cy + 130, 260));
-      const hat = this.add.graphics();
-      drawCaptainHat(hat);
-      hat.setPosition(cx + 8, cy + 130 - 260 * 0.76).setScale(1.5);
-      add(hat);
-    } else if (pic.kind === 'pots') {
-      // A wolf, a skeleton and a zombie, each with a cooking pot on its head (card 028).
-      (['skeleton', 'wolf', 'zombie'] as const).forEach((id, i) => {
-        const x = cx - 190 + i * 190;
-        const s = 190 / ART_BOX[id];
-        const art = storyImage(this, id, 0, 0, ART_BOX[id]);
-        const pot = this.add.graphics({ x: HEAD[id].x, y: HEAD[id].y }).setScale(HEAD[id].scale).setAngle(-6);
-        drawPot(pot);
-        const one = this.add.container(x, cy + 100, [art, pot]).setScale(s);
-        add(one);
-        this.tweens.add({ targets: one, angle: { from: -4, to: 4 }, duration: 700, delay: i * 150, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-      });
-    } else if (pic.kind === 'power') {
-      const icon = drawPowerUp(this, cx, cy, pic.power).setScale(3);
-      add(icon);
-      this.tweens.add({ targets: icon, y: cy - 14, duration: 1000, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    } else if (pic.kind === 'rocket') {
-      // The hero in their rocket, gliding gently up and down (card 024).
-      const pic2 = new HeroPicture(this, 0, 0, this.hero);
-      const ride = new Rocket(this, pic2, this.hero).setPosition(cx, cy).setScale(2.4);
-      this.add.existing(ride);
-      add(ride);
-      this.tweens.add({ targets: ride, y: cy - 18, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    } else if (pic.kind === 'unicorn') {
-      // The hero on Thistle, galloping on the spot (card 025).
-      const rider = new HeroPicture(this, 0, 0, this.hero);
-      const thistle = new Unicorn(this, rider).setPosition(cx, cy + 80).setScale(2.4);
-      thistle.setPose('run');
-      this.add.existing(thistle);
-      add(thistle);
-      const gallop = (_t: number, ms: number) => thistle.active && thistle.update(ms / 1000);
-      this.events.on(Phaser.Scenes.Events.UPDATE, gallop);
-      thistle.once(Phaser.GameObjects.Events.DESTROY, () => this.events.off(Phaser.Scenes.Events.UPDATE, gallop));
-    } else if (pic.kind === 'friends') {
-      // Everyone from the earlier levels in a row (card 027).
-      YETI_FRIENDS.forEach((id, i) => {
-        const f = storyImage(this, id === 'ember' ? 'dragon-well' : id, cx - 220 + i * 118, cy + 30, 130);
-        add(f);
-        this.tweens.add({ targets: f, y: cy + 18, duration: 800, delay: i * 130, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-      });
-    } else if (pic.kind === 'yeti') {
-      const y = storyImage(this, 'yeti', cx + 60, cy + 150, 320).setFlipX(false);
-      add(y);
-      this.tweens.add({ targets: y, angle: -6, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    } else if (pic.kind === 'kick') {
-      // The hero mid ninja kick, headband on.
-      const kicker = new HeroPicture(this, cx - 70, cy + 110, this.hero).setHat('ninja').setScale(2.6);
-      kicker.setKick(true);
-      this.add.existing(kicker);
-      add(kicker);
-      add(this.add.star(cx + 90, cy + 40, 8, 22, 46, 0xffd34d).setStrokeStyle(4, 0xffffff));
-      this.tweens.add({ targets: kicker, y: cy + 92, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
-    } else if (pic.kind === 'heroes') {
-      for (let i = 0; i < 3; i++) {
-        const s = this.add.star(cx - 160 + i * 160, cy, 5, 16, 36, 0xffd34d).setStrokeStyle(3, 0xffffff);
-        add(s);
-        this.tweens.add({ targets: s, angle: 20, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut', delay: i * 200 });
-      }
-    }
   }
 
   private onKey(e: KeyboardEvent): void {

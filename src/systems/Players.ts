@@ -1,5 +1,6 @@
 import { DIAMONDS, HEROES, TREATS, type HeroId } from '../config/tuning';
 import { NAME_MAX, cleanName } from './Settings';
+import { browserStorage } from './storage';
 
 /**
  * Players on this Mac (not a real login): each kid has a name, a favourite hero and their own progress.
@@ -9,15 +10,6 @@ import { NAME_MAX, cleanName } from './Settings';
  * Built to grow: new heroes only need a HeroId; new per-level facts go in LevelProgress; anything else
  * per player can go in `extras` without changing the save format.
  */
-/**
- * The heroes were renamed on 2026-12-22. A save from before then has an older hero id: one starting with
- * "i" or "m" was the girl (now Islay), anything else the boy (Logan). Their scores, diamonds and hats stay.
- */
-function oldHero(id: unknown): HeroId {
-  const s = String(id ?? '').toLowerCase();
-  return s.startsWith('i') || s.startsWith('m') ? 'islay' : 'logan';
-}
-
 export interface LevelProgress {
   /** Finished at least once (also opens the level's secret tunnel). */
   done: boolean;
@@ -55,16 +47,32 @@ export interface PlayersData {
 export const MAX_PLAYERS = 8;
 const KEY = 'zoomies.players.v1';
 
-const isHero = (h: unknown): h is HeroId => typeof h === 'string' && h in HEROES;
+/**
+ * The heroes were renamed on 2026-12-22. A save from before then has an older hero id: one starting with
+ * "i" or "m" was the girl (now Islay), anything else the boy (Logan). Their scores, diamonds and hats stay.
+ */
+function oldHero(id: unknown): HeroId {
+  const s = typeof id === 'string' ? id.toLowerCase() : '';
+  return s.startsWith('i') || s.startsWith('m') ? 'islay' : 'logan';
+}
+
+const isHero = (h: unknown): h is HeroId => typeof h === 'string' && Object.hasOwn(HEROES, h);
 const num = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
+
+/** Extras from a save: a plain object, with the list of stories heard only if it really is a list. */
+function cleanExtras(raw: unknown): Record<string, unknown> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const { storiesSeen, ...rest } = raw as Record<string, unknown>;
+  return Array.isArray(storiesSeen) ? { ...rest, storiesSeen: storiesSeen.filter((s) => typeof s === 'string') } : rest;
+}
 
 function cleanPlayer(raw: Partial<Player>, i: number): Player | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
-  const name = cleanName(String(raw.name ?? ''), '');
+  const name = typeof raw.name === 'string' ? cleanName(raw.name, '') : '';
   if (!name) return undefined;
   const levels: Record<string, LevelProgress> = {};
   for (const [id, p] of Object.entries(raw.levels ?? {})) {
-    if (!p || typeof p !== 'object') continue;
+    if (!p || typeof p !== 'object' || id === '__proto__') continue;
     levels[id] = { done: p.done === true, bestGems: num(p.bestGems), bestScore: num(p.bestScore), bestTime: num(p.bestTime) || undefined };
   }
   return {
@@ -78,7 +86,7 @@ function cleanPlayer(raw: Partial<Player>, i: number): Player | undefined {
     scoreEver: num(raw.scoreEver),
     trail: TREATS.trails.some((t) => t.id === raw.trail) ? raw.trail : undefined,
     hat: TREATS.hats.includes(raw.hat as string) ? raw.hat : undefined,
-    extras: raw.extras && typeof raw.extras === 'object' ? raw.extras : {},
+    extras: cleanExtras(raw.extras),
   };
 }
 
@@ -89,6 +97,12 @@ export function loadPlayers(storage: Pick<Storage, 'getItem'> | undefined): Play
       .map((p, i) => cleanPlayer(p, i))
       .filter((p): p is Player => !!p)
       .slice(0, MAX_PLAYERS);
+    // Two players must never share an id, or deleting one would delete both.
+    const ids = new Set<string>();
+    players.forEach((p, i) => {
+      while (ids.has(p.id)) p.id = `${p.id}-${i}`;
+      ids.add(p.id);
+    });
     const current = players.some((p) => p.id === raw?.current) ? raw!.current : undefined;
     return { players, current };
   } catch {
@@ -107,9 +121,10 @@ export function savePlayers(storage: Pick<Storage, 'setItem'> | undefined, data:
 export function addPlayer(data: PlayersData, rawName: string, now = Date.now()): Player | undefined {
   const name = cleanName(rawName, '').trim();
   if (!name || data.players.length >= MAX_PLAYERS) return undefined;
+  const [first, ...rest] = name; // by whole letters, so none is ever cut in half
   const p: Player = {
     id: `p${now.toString(36)}${data.players.length}`,
-    name: name.charAt(0).toLocaleUpperCase() + [...name].slice(1, NAME_MAX).join(''),
+    name: first.toLocaleUpperCase() + rest.slice(0, NAME_MAX - 1).join(''),
     hero: 'logan',
     created: now,
     levels: {},
@@ -132,7 +147,7 @@ export function removePlayer(data: PlayersData, id: string): void {
 export function recordLevel(p: Player, levelId: string, r: { gems: number; score: number; seconds: number }): boolean {
   const old = p.levels[levelId];
   const first = !old?.done;
-  p.scoreEver = (p.scoreEver ?? 0) + Math.max(0, Math.floor(r.score));
+  p.scoreEver = p.scoreEver + Math.max(0, Math.floor(r.score));
   p.levels[levelId] = {
     done: true,
     bestGems: Math.max(old?.bestGems ?? 0, r.gems),
@@ -198,7 +213,7 @@ export function highScores(data: PlayersData): HighScore[] {
       hero: p.hero,
       hat: p.hat,
       best: p.best,
-      total: p.scoreEver ?? 0,
+      total: p.scoreEver,
       gems: Object.values(p.levels).reduce((n, l) => n + l.bestGems, 0),
       finished: Object.values(p.levels).filter((l) => l.done).length,
     }))
@@ -217,9 +232,8 @@ export function levelBest(data: PlayersData, levelId: string): { name: string; s
 
 /** The one copy the game uses, loaded once from the browser. */
 let cache: PlayersData | undefined;
-const store = () => (typeof localStorage === 'undefined' ? undefined : localStorage);
 export function players(): PlayersData {
-  cache ??= loadPlayers(store());
+  cache ??= loadPlayers(browserStorage());
   return cache;
 }
 export function currentPlayer(): Player | undefined {
@@ -229,5 +243,5 @@ export function currentPlayer(): Player | undefined {
 export function updatePlayers(change: (d: PlayersData) => void): void {
   const d = players();
   change(d);
-  savePlayers(store(), d);
+  savePlayers(browserStorage(), d);
 }

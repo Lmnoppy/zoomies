@@ -92,6 +92,12 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] He plops down dizzy, the friends hop to the flag, and all six dance at the party.
 - [ ] Did the kids dodge, hide, or just run through? Was the yeti funny or too scary? Too many bumps?
 
+## Code review (card 030)
+- [ ] Players, scores and hats are all still there.
+- [ ] Level 3: the Captain's sack bursts into a big pile of diamonds (30), and they can all be picked up.
+- [ ] Level 5: run past Ember while her bubbles are out: they keep floating.
+- [ ] Music on: the title tune, the level jig and the end-of-level pipes sound the same as before.
+
 ## Wobbly bridges (card 029)
 - [ ] Levels 3 and 4, both stages: both ends stay on their posts while the middle sways.
 - [ ] Walk, zoom and jump on them: feet stay on the planks. Jumping up through from below still works.

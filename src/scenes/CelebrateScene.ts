@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import { MENUS, VIEW, type HeroId } from '../config/tuning';
+import { DIAMONDS, MENUS, TREATS, VIEW, type HeroId } from '../config/tuning';
 import { HeroPicture } from '../entities/HeroPicture';
-import { makeFriend, type FriendId, drawItem } from '../entities/Friends';
+import { drawItem, FRIEND_ART, makeFriend, type FriendId } from '../entities/Friends';
 import { LEVELS } from '../levels';
 import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { EscHold } from '../systems/EscHold';
@@ -9,8 +9,9 @@ import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 import { clock, tally } from '../systems/Score';
 import { addGems, currentPlayer, levelBest, players, recordLevel, toNextTreat, updatePlayers } from '../systems/Players';
-import { DIAMONDS, TREATS } from '../config/tuning';
 import { storyImage } from '../entities/storyArt';
+import { fadeIn, fadeOut } from '../systems/fade';
+import { frameSeconds } from '../systems/frame';
 
 interface CelebrateData {
   hero: HeroId;
@@ -59,7 +60,7 @@ export class CelebrateScene extends Phaser.Scene {
 
   create(): void {
     buildBackdrop(this, 0);
-    this.cameras.main.fadeIn(400, 205, 239, 253);
+    fadeIn(this, 400);
     const sfx = Sfx.for(this);
     // The bagpipe sting is still ringing from the level; the calm air comes back in after it.
     this.time.delayedCall(1800, () => Music.for(this).play('title'));
@@ -88,7 +89,7 @@ export class CelebrateScene extends Phaser.Scene {
       const id = this.result.friend;
       const friend = makeFriend(this, id, cx + 230, 540).setScale(id === 'wisp' ? 1.6 : 1.3);
       if (id === 'wisp') friend.setY(380);
-      if (id === 'ember') (friend as unknown as { getWell(): void }).getWell(); // all better at the party
+      if (id === 'ember') friend.getWell?.(); // all better at the party
       // Clover's babies are home too, hopping about her (card 025).
       if (id === 'clover') {
         for (let i = 0; i < 4; i++) {
@@ -105,7 +106,7 @@ export class CelebrateScene extends Phaser.Scene {
       const back = i < 3;
       const x = cx + (back ? 200 : 255) + (i % 3) * 150;
       const friend = makeFriend(this, id, x, back ? 520 : 675).setScale(back ? 0.85 : 1);
-      if (id === 'ember') (friend as unknown as { getWell(): void }).getWell();
+      if (id === 'ember') friend.getWell?.();
       this.tweens.add({ targets: friend, angle: { from: -7, to: 7 }, duration: 600, delay: i * 90, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     });
     if (this.result.friends) sfx.woo();
@@ -142,6 +143,30 @@ export class CelebrateScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', this.onKey, this));
   }
 
+  /** Add this level to the game's score and the player's bests. Returns what the tally needs to show. */
+  private saveResult(points: number) {
+    const r = this.result;
+    const before = (this.registry.get('score') as number | undefined) ?? 0;
+    const score = before + points;
+    this.registry.set('score', score);
+    // Save this player's bests (and open the level's secret tunnel the first time it's finished).
+    const levelId = LEVELS[r.level].id;
+    const player = currentPlayer();
+    const topBefore = levelBest(players(), levelId)?.score ?? 0;
+    const ownBefore = player?.levels[levelId]?.bestScore ?? 0;
+    let fresh: string[] = [];
+    if (player) {
+      updatePlayers(() => {
+        recordLevel(player, levelId, { gems: r.diamonds, score: points, seconds: r.seconds });
+        player.best = Math.max(player.best, score);
+        fresh = addGems(player, r.diamonds);
+      });
+    }
+    const newTop = !!player && points > topBefore;
+    const newOwn = !!player && !newTop && ownBefore > 0 && points > ownBefore;
+    return { before, score, player, topAfter: levelBest(players(), levelId), newTop, newOwn, fresh };
+  }
+
   /**
    * Sonic-style score tally on a pill to the left: each bonus counts up with little ticks, then the
    * running score for this game. Icons first, numbers for the grown-ups (G5). Points only go up.
@@ -149,25 +174,7 @@ export class CelebrateScene extends Phaser.Scene {
   private showTally(sfx: Sfx): void {
     const r = this.result;
     const t = tally({ diamonds: r.diamonds, total: r.total, seconds: r.seconds, par: r.par, friend: !!r.friend || !!r.friends });
-    const before = (this.registry.get('score') as number) ?? 0;
-    const score = before + t.total;
-    this.registry.set('score', score);
-    // Save this player's bests (and open the level's secret tunnel the first time it's finished).
-    const levelId = LEVELS[r.level].id;
-    const player = currentPlayer();
-    const topBefore = levelBest(players(), levelId);
-    const ownBefore = player?.levels[levelId]?.bestScore ?? 0;
-    let fresh: string[] = [];
-    if (player) {
-      updatePlayers(() => {
-        recordLevel(player, levelId, { gems: r.diamonds, score: t.total, seconds: r.seconds });
-        player.best = Math.max(player.best, score);
-        fresh = addGems(player, r.diamonds);
-      });
-    }
-    const topAfter = levelBest(players(), levelId);
-    const newTop = !!player && t.total > (topBefore?.score ?? 0);
-    const newOwn = !!player && !newTop && ownBefore > 0 && t.total > ownBefore;
+    const { before, score, player, topAfter, newTop, newOwn, fresh } = this.saveResult(t.total);
 
     const x = 70;
     const rows: { icon: () => Phaser.GameObjects.GameObject; label: string; points: number }[] = [
@@ -175,7 +182,7 @@ export class CelebrateScene extends Phaser.Scene {
       { icon: () => this.clockIcon(), label: clock(r.seconds), points: t.time },
     ];
     if (t.friend) {
-      const key = r.friend === 'ember' ? 'dragon-well' : (r.friend ?? 'clover');
+      const key = FRIEND_ART[r.friend ?? 'clover'];
       rows.push({ icon: () => storyImage(this, key, 0, 0, 64).setFlipX(false).setOrigin(0.5, 0.6), label: '', points: t.friend });
     }
     if (t.perfect) rows.push({ icon: () => this.add.star(0, 0, 5, 10, 22, 0xffd166), label: 'all!', points: t.perfect });
@@ -295,7 +302,7 @@ export class CelebrateScene extends Phaser.Scene {
   }
 
   update(_t: number, deltaMs: number): void {
-    this.escHold.update(Math.min(deltaMs / 1000, 1 / 20));
+    this.escHold.update(frameSeconds(deltaMs));
   }
 
   private onKey(e: KeyboardEvent): void {
@@ -317,8 +324,7 @@ export class CelebrateScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true;
     Sfx.for(this).jingle();
-    this.cameras.main.fadeOut(350, 205, 239, 253);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () =>
+    fadeOut(this, 350, () =>
       this.scene.start(scene, { hero: this.result.hero, level }),
     );
   }

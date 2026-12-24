@@ -7,6 +7,8 @@ import { Music } from '../systems/Music';
 import { addPlayer, updatePlayers } from '../systems/Players';
 import { NAME_MAX, cleanName } from '../systems/Settings';
 import { Sfx } from '../systems/Sfx';
+import { fadeIn } from '../systems/fade';
+import { frameSeconds } from '../systems/frame';
 
 /**
  * A new player: type the kid's name (a grown-up can help), Enter to carry on to picking a hero.
@@ -34,7 +36,7 @@ export class NewPlayerScene extends Phaser.Scene {
   create(): void {
     Music.for(this).play('title');
     buildBackdrop(this, 0);
-    this.cameras.main.fadeIn(300, 205, 239, 253);
+    fadeIn(this, 300);
     const cx = VIEW.width / 2;
     // Both heroes wave hello either side of a big name box with a blinking line: "type here".
     const a = new HeroPicture(this, cx - 420, 470, 'logan').setScale(2.2);
@@ -57,7 +59,7 @@ export class NewPlayerScene extends Phaser.Scene {
   }
 
   update(_t: number, deltaMs: number): void {
-    this.escHold.update(Math.min(deltaMs / 1000, 1 / 20));
+    this.escHold.update(frameSeconds(deltaMs));
   }
 
   private refresh(): void {

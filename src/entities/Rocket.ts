@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { HEROES, type HeroId } from '../config/tuning';
 import type { HeroPicture } from './HeroPicture';
+import { starPoints } from './shapes';
 
 const INK = 0x1d3557;
 
@@ -55,8 +56,8 @@ export class Rocket extends Phaser.GameObjects.Container {
     g.fillStyle(0xe63946, 1).fillCircle(62, 22, 5);
     // A white stripe and a gold star, like a fairground ride.
     g.fillStyle(0xffffff, 0.9).fillRect(-30, 6, 10, 32);
-    g.fillStyle(0xffd166, 1).fillPoints(star(10, 26, 9, 4), true);
-    g.lineStyle(2, INK, 1).strokePoints(star(10, 26, 9, 4), true);
+    g.fillStyle(0xffd166, 1).fillPoints(starPoints(10, 26, 9, 4), true);
+    g.lineStyle(2, INK, 1).strokePoints(starPoints(10, 26, 9, 4), true);
     // The seat rim round the hero, and the near fin underneath.
     g.fillStyle(c.trim, 1).fillRoundedRect(-30, -2, 60, 10, 5);
     g.lineStyle(3, INK, 1).strokeRoundedRect(-30, -2, 60, 10, 5);
@@ -75,14 +76,4 @@ export class Rocket extends Phaser.GameObjects.Container {
     const lean = Phaser.Math.Clamp(vy / climb, -1, 1) * 9 * dir;
     this.angle += (lean - this.angle) * 0.15;
   }
-}
-
-function star(cx: number, cy: number, outer: number, inner: number): Phaser.Math.Vector2[] {
-  const pts: Phaser.Math.Vector2[] = [];
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const r = i % 2 ? inner : outer;
-    pts.push(new Phaser.Math.Vector2(cx + Math.cos(a) * r, cy + Math.sin(a) * r));
-  }
-  return pts;
 }

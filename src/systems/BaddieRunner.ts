@@ -3,7 +3,7 @@ import { BADDIES, HERO, HIT, POWERS, type StageRules } from '../config/tuning';
 import { Baddie } from '../entities/Baddie';
 import type { Hero } from '../entities/Hero';
 import type { BaddieSpawn } from '../levels/parseLevel';
-import { inSwipe, resolveTouch } from './encounter';
+import { inSwipe, overlaps, resolveTouch } from './encounter';
 import type { Powers } from './Powers';
 import type { Sfx } from './Sfx';
 
@@ -63,7 +63,7 @@ export class BaddieRunner {
     for (const b of this.baddies) {
       if (!b.grumpy) continue;
       const bb = { x: b.x, y: b.centreY, halfW: b.halfW, halfH: b.halfH };
-      const touching = Math.abs(bb.x - hb.x) < hb.halfW + bb.halfW && Math.abs(bb.y - hb.y) < hb.halfH + bb.halfH;
+      const touching = overlaps(hb, bb);
       b.stack.update(dt, touching);
       if (!b.stack.canBeHit) continue; // a pot just came off: a moment's peace
       if (!touching) {

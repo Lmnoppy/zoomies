@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import type { HeroId } from '../config/tuning';
+import { starPoints } from './shapes';
 import type { HeroState } from '../systems/HeroMotor';
+import { frameSeconds } from '../systems/frame';
 
 /**
  * Logan and Islay, drawn in code (no image files, nothing to download or credit, A1). Chibi
@@ -135,7 +137,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
       const p = [V(-14, top), V(10, top - 40), V(16, top - 34), V(18, top)];
       g.fillStyle(0x6b4aa0, 1).fillPoints(p, true);
       g.lineStyle(2, INK, 1).strokePoints(p, true).strokeEllipse(2, top + 1, 50, 10);
-      g.fillStyle(0xffd34d, 1).fillPoints(star(4, top - 16, 5, 2.2), true).fillCircle(-4, top - 6, 2).fillCircle(12, top - 26, 1.8);
+      g.fillStyle(0xffd34d, 1).fillPoints(starPoints(4, top - 16, 5, 2.2), true).fillCircle(-4, top - 6, 2).fillCircle(12, top - 26, 1.8);
     }
     return this;
   }
@@ -160,7 +162,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     g.fillStyle(0xffd166, 1).fillRect(4, 9, 4, 12); // cross guard
     g.fillStyle(blade, 1).fillPoints(pts([8, 12], [8 + len, 12], [12 + len, 15], [8 + len, 18], [8, 18]), true);
     g.lineStyle(2, INK, 1).strokePoints(pts([8, 12], [8 + len, 12], [12 + len, 15], [8 + len, 18], [8, 18]), true);
-    if (magic) g.fillStyle(0xffffff, 1).fillPoints(star(10 + len, 15, 7, 3), true);
+    if (magic) g.fillStyle(0xffffff, 1).fillPoints(starPoints(10 + len, 15, 7, 3), true);
   }
 
   /**
@@ -215,7 +217,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
   }
 
   private tick(_t: number, deltaMs: number): void {
-    const dt = Math.min(deltaMs / 1000, 1 / 20);
+    const dt = frameSeconds(deltaMs);
     const p = this.pose;
     const running = p === 'run' || p === 'dash';
     this.phase += dt * (p === 'dash' ? 24 : p === 'run' ? 15 : 3);
@@ -359,8 +361,8 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     if (L.hasCape) {
       // Curly fringe and a gold star clip.
       for (const [x, y, r] of [[-14, -62, 8], [-6, -69, 8], [4, -71, 8], [13, -66, 7], [-17, -54, 6]] as const) h.fillCircle(x, y, r);
-      h.fillStyle(0xffd166, 1).fillPoints(star(14, -70, 6, 2.6), true);
-      h.lineStyle(1.5, INK, 1).strokePoints(star(14, -70, 6, 2.6), true);
+      h.fillStyle(0xffd166, 1).fillPoints(starPoints(14, -70, 6, 2.6), true);
+      h.lineStyle(1.5, INK, 1).strokePoints(starPoints(14, -70, 6, 2.6), true);
     } else {
       // Spiky red hair with a tuft on top.
       h.fillPoints(pts([-19, -54], [-18, -66], [-10, -74], [0, -76], [10, -74], [18, -66], [19, -58], [10, -63], [4, -60], [-4, -63], [-12, -58]), true);
@@ -379,16 +381,6 @@ export class HeroPicture extends Phaser.GameObjects.Container {
 
 function pts(...xy: [number, number][]): Phaser.Math.Vector2[] {
   return xy.map(([x, y]) => new Phaser.Math.Vector2(x, y));
-}
-
-function star(cx: number, cy: number, outer: number, inner: number): Phaser.Math.Vector2[] {
-  const out: Phaser.Math.Vector2[] = [];
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? outer : inner;
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    out.push(new Phaser.Math.Vector2(cx + Math.cos(a) * r, cy + Math.sin(a) * r));
-  }
-  return out;
 }
 
 /** Fill a rounded rectangle with a simple tartan: base colour, crossing stripes, then an outline. */

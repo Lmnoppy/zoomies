@@ -17,12 +17,18 @@ const LOOKAHEAD = 0.4;
 /** Music sits well under the sound effects. */
 const MUSIC_LEVEL = 0.22;
 
+/** A tune being played: its volume knob, and the timer that keeps queueing its notes. */
+interface Playing {
+  bus: GainNode;
+  timer: number;
+}
+
 export class Music {
   private static readonly instances = new WeakMap<Phaser.Game, Music>();
   private readonly ctx?: AudioContext;
   private readonly out?: GainNode;
   private current: MusicName = 'none';
-  private voice?: { bus: GainNode; drone: OscillatorNode[]; timer: number };
+  private voice?: Playing;
 
   static for(scene: Phaser.Scene): Music {
     let m = Music.instances.get(scene.game);
@@ -62,11 +68,13 @@ export class Music {
     const v = this.voice;
     this.voice = undefined;
     this.current = 'none';
-    if (!v || !this.ctx) return;
+    if (v) this.fadeAway(v, fade);
+  }
+
+  /** Stop queueing notes, fade what's playing, then unplug it so nothing is left behind. */
+  private fadeAway(v: Playing, fade: number): void {
     window.clearInterval(v.timer);
-    const t = this.ctx.currentTime;
-    v.bus.gain.setTargetAtTime(0.0001, t, fade / 4);
-    v.drone.forEach((o) => o.stop(t + fade + 0.2));
+    v.bus.gain.setTargetAtTime(0.0001, this.ctx!.currentTime, fade / 4);
     window.setTimeout(() => v.bus.disconnect(), (fade + 0.5) * 1000);
   }
 
@@ -75,12 +83,7 @@ export class Music {
     this.stop(0.4);
     if (!this.ctx) return;
     const v = this.start(PIPE_STING, 1, false, true);
-    window.setTimeout(() => {
-      window.clearInterval(v.timer);
-      const t = this.ctx!.currentTime;
-      v.bus.gain.setTargetAtTime(0.0001, t, 0.3);
-      v.drone.forEach((o) => o.stop(t + 1.5));
-    }, (tuneLength(PIPE_STING) * PIPE_STING.step + 0.6) * 1000);
+    window.setTimeout(() => this.fadeAway(v, 1.2), (tuneLength(PIPE_STING) * PIPE_STING.step + 0.6) * 1000);
   }
 
   /** Pulse waves are the classic 8-bit sound: duty 0.25 for the tune, 0.125 for the thin arpeggios. */
@@ -93,7 +96,7 @@ export class Music {
     return ctx.createPeriodicWave(real, imag);
   }
 
-  private start(tune: Tune, slower: number, loop: boolean, pipes = false): { bus: GainNode; drone: OscillatorNode[]; timer: number } {
+  private start(tune: Tune, slower: number, loop: boolean, pipes = false): Playing {
     const ctx = this.ctx!;
     if (ctx.state === 'suspended') void ctx.resume();
     // Everything goes through a gentle low-pass so the square waves stay soft, not buzzy (G7).
@@ -114,6 +117,8 @@ export class Music {
     let stepInBar = 0;
     let chord = chordFor(tune.notes[0][0]);
     const tick = () => {
+      // After a long stall, carry on from now instead of playing every missed note at once (G7).
+      at = Math.max(at, ctx.currentTime);
       while (at < ctx.currentTime + LOOKAHEAD) {
         if (i >= tune.notes.length) {
           if (!loop) return;
@@ -142,7 +147,7 @@ export class Music {
     };
     tick();
     const timer = window.setInterval(tick, 100);
-    return { bus, drone: [], timer };
+    return { bus, timer };
   }
 
   /** One chip-tune note: instant on, short soft tail (no clicks). */

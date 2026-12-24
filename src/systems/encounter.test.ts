@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inSwipe, Patrol, resolveTouch, PotStack } from './encounter';
+import { inSwipe, overlaps, Patrol, resolveTouch, PotStack } from './encounter';
 
 const base = { dashing: false, heroBottom: 600, heroVy: 0, baddieTop: 620, safe: false, bopSlack: 20 };
 
@@ -16,6 +16,15 @@ describe('resolveTouch', () => {
   });
   it('rising up into a baddie is not a bop', () => {
     expect(resolveTouch({ ...base, heroVy: -300, heroBottom: 630 })).toBe('hit');
+  });
+});
+
+describe('overlaps', () => {
+  const a = { x: 0, y: 0, halfW: 10, halfH: 20 };
+  it('is true only when the boxes share some space both ways', () => {
+    expect(overlaps(a, { x: 15, y: 30, halfW: 10, halfH: 20 })).toBe(true);
+    expect(overlaps(a, { x: 20, y: 0, halfW: 10, halfH: 20 })).toBe(false); // edge to edge
+    expect(overlaps(a, { x: 15, y: 50, halfW: 10, halfH: 20 })).toBe(false);
   });
 });
 

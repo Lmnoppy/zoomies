@@ -8,6 +8,8 @@ import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 import { currentPlayer, levelPercent } from '../systems/Players';
+import { fadeIn, fadeOut } from '../systems/fade';
+import { frameSeconds } from '../systems/frame';
 
 /** The hero stands below the stop (and its progress pill). */
 const WALK_Y = 260;
@@ -51,7 +53,7 @@ export class MapScene extends Phaser.Scene {
   create(): void {
     Music.for(this).play('title');
     buildBackdrop(this, 0);
-    this.cameras.main.fadeIn(300, 205, 239, 253);
+    fadeIn(this, 300);
 
     const xs = this.page.map((_, i) => 120 + i * ((VIEW.width - 240) / (STAGE_SIZE - 1)));
     const ys = this.page.map((_, i) => (i % 2 ? 360 : 290));
@@ -138,7 +140,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   update(_t: number, deltaMs: number): void {
-    this.escHold.update(Math.min(deltaMs / 1000, 1 / 20));
+    this.escHold.update(frameSeconds(deltaMs));
   }
 
   private onKey(e: KeyboardEvent): void {
@@ -160,8 +162,7 @@ export class MapScene extends Phaser.Scene {
     this.going = true;
     Sfx.for(this).jingle();
     this.registry.set('lastLevel', next);
-    this.cameras.main.fadeOut(200, 205, 239, 253);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ hero: this.hero }));
+    fadeOut(this, 200, () => this.scene.restart({ hero: this.hero }));
   }
 
   private highlight(i: number, withSound: boolean): void {
@@ -184,8 +185,7 @@ export class MapScene extends Phaser.Scene {
     this.going = true;
     Sfx.for(this).jingle();
     this.registry.set('lastLevel', this.index);
-    this.cameras.main.fadeOut(350, 205, 239, 253);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('level', { hero: this.hero, level: this.index }));
+    fadeOut(this, 350, () => this.scene.start('level', { hero: this.hero, level: this.index }));
   }
 
   private back(): void {

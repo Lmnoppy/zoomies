@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ASTEROIDS, BADDIES, BOSS, CRYSTAL, DIAMONDS, GRABBERS, HERO, LEVEL, ROCKET, STAGES, WORLD, YETI } from '../config/tuning';
 import { LEVELS, STAGE_SIZE } from './index';
+import { deepen, ground, joinSections, lockTunnels, parseLevel, withPool, withTunnel } from './parseLevel';
 
 /** Wisp, Morag, Dougie, Ember, Zog and Clover. */
 const YETI_FRIEND_COUNT = 6;
 
 /** Running-and-jumping levels; the space level (flying, card 024) has its own checks below. */
 const GROUND_LEVELS = LEVELS.filter((l) => !l.flying);
-import { deepen, ground, joinSections, lockTunnels, parseLevel, withPool, withTunnel } from './parseLevel';
 
 describe('parseLevel', () => {
   const map = [

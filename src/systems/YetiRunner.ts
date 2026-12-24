@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
 import { HERO, VIEW, YETI, type StageRules } from '../config/tuning';
-import { makeFriend, type Friend, type FriendId } from '../entities/Friends';
+import { FRIEND_ART, makeFriend, type Friend, type FriendId } from '../entities/Friends';
 import type { Hero } from '../entities/Hero';
-import { storyImage, type StoryArtKey } from '../entities/storyArt';
+import { storyImage } from '../entities/storyArt';
 import type { LevelData, Point, Rect } from '../levels/parseLevel';
 import { groundBelow } from './groundBelow';
 import { aimAtHero, KickGate, lob, shelterAt, throwKind, type Shelter } from './snowballs';
@@ -11,7 +11,6 @@ import type { Sfx } from './Sfx';
 
 /** Everyone from the earlier levels, in the order you met them. */
 export const YETI_FRIENDS: readonly FriendId[] = ['wisp', 'morag', 'dougie', 'ember', 'zog', 'clover'];
-const ART: Record<FriendId, StoryArtKey> = { wisp: 'wisp', morag: 'morag', dougie: 'dougie', ember: 'dragon-well', zog: 'zog', clover: 'clover' };
 
 export interface YetiHost {
   isDashing(): boolean;
@@ -93,7 +92,7 @@ export class YetiRunner {
       friend.setScale(0.8, id === 'wisp' ? 0.8 : 0.66);
       const wallX = p.x + YETI.wallAhead;
       drawSnowWall(scene, wallX, p.y);
-      const slot = storyImage(scene, ART[id], 44 + i * 46, 143, 44).setScrollFactor(0).setDepth(100).setAlpha(0.3);
+      const slot = storyImage(scene, FRIEND_ART[id], 44 + i * 46, 143, 44).setScrollFactor(0).setDepth(100).setAlpha(0.3);
       return { friend, slot, x: p.x, y: p.y, found: false, shelter: { left: p.x - YETI.shelterBehind, right: wallX + YETI.wallWidth / 2, wallX } };
     });
     this.shelters = this.hiders.map((h) => h.shelter);

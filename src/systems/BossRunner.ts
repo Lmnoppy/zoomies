@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { BADDIES, BOSS, HERO, type StageRules } from '../config/tuning';
+import { starPoints } from '../entities/shapes';
 import { storyImage } from '../entities/storyArt';
 import type { Hero } from '../entities/Hero';
 import type { PatrolSpawn } from '../levels/parseLevel';
 import { BossFight } from './boss';
-import { inSwipe, resolveTouch } from './encounter';
+import { inSwipe, overlaps, resolveTouch } from './encounter';
 import type { Sfx } from './Sfx';
 
 export interface BossHost {
@@ -93,7 +94,7 @@ export class BossRunner {
     const y = this.body.y;
     const bb = { x, y: y - BOSS.height / 2, halfW: BOSS.width / 2, halfH: BOSS.height / 2 };
     const hb = { x: h.x, y: h.y, halfW: HERO.width / 2, halfH: HERO.height / 2, facing: this.host.facing() };
-    const touching = Math.abs(bb.x - hb.x) < hb.halfW + bb.halfW && Math.abs(bb.y - hb.y) < hb.halfH + bb.halfH;
+    const touching = overlaps(hb, bb);
     if (!touching) {
       if (inSwipe(hb, bb, this.host.reach())) this.bopped('swipe');
       return;
@@ -168,12 +169,5 @@ export function drawCaptainHat(g: Phaser.GameObjects.Graphics): void {
   ];
   g.fillStyle(0x0a0828, 1).fillPoints(pts, true);
   g.lineStyle(4, 0xffd34d, 1).strokePoints(pts, true);
-  g.fillStyle(0xffd34d, 1).fillPoints(
-    Array.from({ length: 10 }, (_, i) => {
-      const r = i % 2 ? 4 : 9;
-      const a = -Math.PI / 2 + (i * Math.PI) / 5;
-      return new Phaser.Math.Vector2(Math.cos(a) * r, -14 + Math.sin(a) * r);
-    }),
-    true,
-  );
+  g.fillStyle(0xffd34d, 1).fillPoints(starPoints(0, -14, 9, 4), true);
 }

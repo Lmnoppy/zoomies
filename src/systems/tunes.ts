@@ -10,15 +10,12 @@ export interface Tune {
   /** Steps per bar, for the soft bass pulse. */
   bar: number;
   notes: readonly Note[];
-  /** Root of the drone underneath (midi), or 0 for none. */
-  drone: number;
 }
 
 /** Title: a slow, calm air in 3/4 (a step is a crotchet). */
 export const TITLE_AIR: Tune = {
   step: 0.62,
   bar: 3,
-  drone: 50,
   notes: [
     [62, 1], [66, 0.5], [69, 0.5], [71, 1.5], [69, 0.5], [66, 2],
     [64, 1], [66, 0.5], [64, 0.5], [62, 2], [0, 2],
@@ -35,7 +32,6 @@ export const TITLE_AIR: Tune = {
 export const ZOOMIES_JIG: Tune = {
   step: 0.21,
   bar: 6,
-  drone: 50,
   notes: [
     // A part
     [62, 1], [66, 1], [69, 1], [69, 1], [66, 1], [69, 1],
@@ -62,7 +58,6 @@ export const ZOOMIES_JIG: Tune = {
 export const PIPE_STING: Tune = {
   step: 0.18,
   bar: 4,
-  drone: 45,
   notes: [[69, 1], [74, 1], [78, 1], [76, 0.5], [74, 0.5], [78, 2], [81, 1], [78, 1], [74, 4]],
 };
 

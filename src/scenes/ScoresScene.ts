@@ -7,6 +7,8 @@ import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { highScores, players } from '../systems/Players';
 import { Sfx } from '../systems/Sfx';
+import { fadeIn } from '../systems/fade';
+import { frameSeconds } from '../systems/frame';
 
 /**
  * Everyone's high scores on this Mac, best first: a medal for the top three, the player's hero and name,
@@ -30,7 +32,7 @@ export class ScoresScene extends Phaser.Scene {
   create(): void {
     Music.for(this).play('title');
     buildBackdrop(this, 0);
-    this.cameras.main.fadeIn(300, 205, 239, 253);
+    fadeIn(this, 300);
     const cx = VIEW.width / 2;
     const rows = highScores(players());
     const rowH = 66;
@@ -59,7 +61,7 @@ export class ScoresScene extends Phaser.Scene {
   }
 
   update(_t: number, deltaMs: number): void {
-    this.escHold.update(Math.min(deltaMs / 1000, 1 / 20));
+    this.escHold.update(frameSeconds(deltaMs));
   }
 
   private onKey(e: KeyboardEvent): void {

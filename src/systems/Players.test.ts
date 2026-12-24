@@ -92,5 +92,39 @@ describe('Players', () => {
     expect(data.players[0].levels.L01.bestScore).toBe(900);
     expect(data.players[0].hat).toBe('crown');
   });
-});
 
+  const load = (players: unknown[], current?: string) => loadPlayers({ getItem: () => JSON.stringify({ players, current }) });
+  it('one damaged player never costs the others their progress', () => {
+    const d = load([{ name: { toString: 1 } }, null, 7, { id: 'a', name: 'Finn', hero: { toString: 1 }, best: 900 }], 'a');
+    expect(d.players.map((p) => p.name)).toEqual(['Finn']);
+    expect(d.players[0].best).toBe(900);
+    expect(d.players[0].hero).toBe('logan');
+    expect(d.current).toBe('a');
+  });
+  it('a hero named after a built-in object method is not a hero', () => {
+    expect(load([{ name: 'Finn', hero: 'toString' }, { name: 'Amy', hero: 'constructor' }]).players.map((p) => p.hero)).toEqual(['logan', 'logan']);
+  });
+  it('drops a damaged list of stories heard but keeps the other extras', () => {
+    const [a, b, c] = load([
+      { name: 'Ann', extras: { storiesSeen: 5, keyLessons: true } },
+      { name: 'Bea', extras: { storiesSeen: ['L01', 3] } },
+      { name: 'Cal', extras: ['x'] },
+    ]).players;
+    expect(a.extras).toEqual({ keyLessons: true });
+    expect(b.extras).toEqual({ storiesSeen: ['L01'] });
+    expect(c.extras).toEqual({});
+  });
+  it('players never share an id, so deleting one keeps the other', () => {
+    const d = load([{ id: 'a', name: 'Ann' }, { id: 'a', name: 'Bea' }, { id: 'a', name: 'Cal' }], 'a');
+    expect(new Set(d.players.map((p) => p.id)).size).toBe(3);
+    removePlayer(d, 'a');
+    expect(d.players.map((p) => p.name)).toEqual(['Bea', 'Cal']);
+  });
+  it('a saved level called __proto__ is ignored', () => {
+    const d = loadPlayers({ getItem: () => '{"players":[{"name":"Ann","levels":{"__proto__":{"done":true}}}]}' });
+    expect(Object.getPrototypeOf(d.players[0].levels)).toBe(Object.prototype);
+  });
+  it('capitalises whole letters, even rare ones', () => {
+    expect(addPlayer({ players: [] }, '\u{10428}a')!.name).toBe('\u{10400}a');
+  });
+});

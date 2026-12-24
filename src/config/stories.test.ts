@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { lessonLines } from './lessons';
 import { LEVELS } from '../levels';
 import { clipKey, pagesFor, spokenText, STORIES, storyText, voiceLines } from './stories';
 
@@ -37,5 +38,8 @@ describe('stories', () => {
     expect(lines.find((l) => l.key === 'L02-3-lad')!.text).toContain('wee lad');
     expect(lines.every((l) => !l.text.includes('{name}'))).toBe(true);
   });
+  it('every line has its recording in public/voices, and there are no spare ones', () => {
+    const files = Object.keys(import.meta.glob('../../public/voices/*.m4a')).map((f) => f.replace(/^.*\/|\.m4a$/g, ''));
+    expect(files.sort()).toEqual([...voiceLines(), ...lessonLines()].map((l) => l.key).sort());
+  });
 });
-

@@ -7,6 +7,7 @@ import { players, removePlayer, updatePlayers } from '../systems/Players';
 import { settings, updateSettings } from '../systems/Settings';
 import { Sfx } from '../systems/Sfx';
 import { Voice } from '../systems/Voice';
+import { fadeIn } from '../systems/fade';
 
 type Row = 'music' | 'sound' | 'voices' | 'lessons' | 'players' | 'back';
 const ROWS: Row[] = ['music', 'sound', 'voices', 'lessons', 'players', 'back'];
@@ -46,7 +47,7 @@ export class SettingsScene extends Phaser.Scene {
   create(): void {
     Music.for(this).play('title');
     buildBackdrop(this, 0);
-    this.cameras.main.fadeIn(300, 205, 239, 253);
+    fadeIn(this, 300);
     this.add.rectangle(VIEW.width / 2, VIEW.height / 2, 960, 560, 0x0a0828, 0.75).setStrokeStyle(3, 0xffffff, 0.35);
     this.add.text(VIEW.width / 2, 108, '⚙', { fontFamily: FONT, fontSize: '56px', color: '#ffd34d' }).setOrigin(0.5);
 

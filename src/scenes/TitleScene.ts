@@ -5,6 +5,8 @@ import { buildBackdrop, FONT } from '../systems/Backdrop';
 import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 import { HoldTimer } from '../systems/HoldTimer';
+import { fadeIn, fadeOut } from '../systems/fade';
+import { frameSeconds } from '../systems/frame';
 
 /** Storyboard panel 1. Any key (except Esc) starts, so a toddler can't get it wrong (G2, G8). */
 export class TitleScene extends Phaser.Scene {
@@ -30,7 +32,7 @@ export class TitleScene extends Phaser.Scene {
   create(): void {
     Music.for(this).play('title'); // starts once the first key unlocks sound
     buildBackdrop(this, 0);
-    this.cameras.main.fadeIn(400, 205, 239, 253);
+    fadeIn(this, 400);
 
     const logo = this.add
       .text(VIEW.width / 2, 170, 'ZOOMIES', {
@@ -76,7 +78,7 @@ export class TitleScene extends Phaser.Scene {
     // A quick tap of S still starts the game like any other key (G2); only a steady hold opens Settings.
     if (this.sWasDown && !this.sKey.isDown && this.ready) return this.start();
     this.sWasDown = this.sKey.isDown;
-    const done = this.settingsHold.update(this.sKey.isDown, Math.min(deltaMs / 1000, 1 / 20));
+    const done = this.settingsHold.update(this.sKey.isDown, frameSeconds(deltaMs));
     this.gearRing.clear();
     if (this.settingsHold.progress > 0) {
       this.gearRing.lineStyle(6, 0xffd34d, 1).beginPath()
@@ -98,8 +100,7 @@ export class TitleScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true;
     Sfx.for(this).jingle();
-    this.cameras.main.fadeOut(300, 205, 239, 253);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('players'));
+    fadeOut(this, 300, () => this.scene.start('players'));
   }
 
   private zipIn(id: keyof typeof HEROES, fromX: number, toX: number, dir: 1 | -1): void {

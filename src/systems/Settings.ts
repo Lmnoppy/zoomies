@@ -1,3 +1,5 @@
+import { browserStorage } from './storage';
+
 /**
  * Grown-up settings for the whole Mac (each kid's own progress is in Players.ts), saved on this Mac (localStorage) so they survive closing the browser.
  * Plain TS with the storage passed in, so it's tested with Vitest (E4).
@@ -22,9 +24,9 @@ export const DEFAULT_SETTINGS: SettingsData = {
 export const NAME_MAX = 10;
 const KEY = 'zoomies.settings.v1';
 
-/** Keep a typed name friendly: letters (any language), spaces and - ' only, at most NAME_MAX long. */
+/** Keep a typed name friendly: letters and accents (any language), spaces and - ' only, at most NAME_MAX long. */
 export function cleanName(raw: string, fallback: string): string {
-  const kept = [...raw.normalize('NFC')].filter((ch) => /[\p{L} '-]/u.test(ch)).join('').replace(/\s+/g, ' ').trimStart();
+  const kept = [...raw.normalize('NFC')].filter((ch) => /[\p{L}\p{M} '-]/u.test(ch)).join('').replace(/\s+/g, ' ').trimStart();
   const cut = [...kept].slice(0, NAME_MAX).join('');
   return cut.trim() ? cut : fallback;
 }
@@ -56,11 +58,11 @@ export function saveSettings(storage: Pick<Storage, 'setItem'> | undefined, s: S
 /** The one copy the game uses, loaded once from the browser. */
 let current: SettingsData | undefined;
 export function settings(): SettingsData {
-  current ??= loadSettings(typeof localStorage === 'undefined' ? undefined : localStorage);
+  current ??= loadSettings(browserStorage());
   return current;
 }
 export function updateSettings(change: (s: SettingsData) => void): void {
   const s = settings();
   change(s);
-  saveSettings(typeof localStorage === 'undefined' ? undefined : localStorage, s);
+  saveSettings(browserStorage(), s);
 }

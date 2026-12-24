@@ -282,7 +282,7 @@ export class FriendQuestRunner {
     this.doorOpen = true;
     // Ember drinks up and is all better: no more sneezes.
     if (this.friendId === 'ember') {
-      (this.friend as Friend & { getWell?: () => void }).getWell?.();
+      this.friend.getWell?.();
       for (const p of this.puffs) this.popPuff(p);
     }
     this.scene.time.delayedCall(500, () => {
@@ -296,7 +296,9 @@ export class FriendQuestRunner {
   /* ---------- Ember's sneezes ---------- */
 
   private updateSneezes(dt: number): void {
-    if (this.friendId !== 'ember' || !this.metFriend || this.quest.done || !this.friend.alpha) return;
+    if (this.friendId !== 'ember') return;
+    this.movePuffs(dt); // bubbles already out keep floating, wherever the hero is
+    if (!this.metFriend || this.quest.done || !this.friend.alpha) return;
     const ember = this.friend;
     if (Math.abs(ember.x - this.level.finish.x) > 200) return; // not home yet
     if (this.hero.x > ember.x || ember.x - this.hero.x > EMBER.wakeDistance) return;
@@ -305,6 +307,9 @@ export class FriendQuestRunner {
       this.sneezeIn = this.stage.sneezeEvery;
       this.sneeze();
     }
+  }
+
+  private movePuffs(dt: number): void {
     for (const p of [...this.puffs]) {
       if (!p.active) continue;
       p.x -= this.stage.puffSpeed * dt;

@@ -29,4 +29,7 @@ describe('Settings', () => {
     expect(cleanName('!!!', 'Fallback')).toBe('Fallback');
     expect(cleanName('Ò Sean', 'x')).toBe('Ò Sean');
   });
+  it('keeps the vowel signs and accents that belong to a letter', () => {
+    expect(cleanName('प्रिया', 'x')).toBe('प्रिया');
+  });
 });

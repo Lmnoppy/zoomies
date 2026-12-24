@@ -18,8 +18,7 @@ function gem(d: number) {
 }
 
 /**
- * First scene. Greybox phase (E6): no image files yet, so we just draw a couple of shapes into
- * textures and move on. Real art will be queued in a Preload scene later.
+ * First scene: loads the storyboard characters, draws a few small shapes into textures, and moves on.
  */
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -60,7 +59,6 @@ export class BootScene extends Phaser.Scene {
       this.registry.set('devLevel', dev.level);
       this.registry.set('lastHero', dev.hero);
       this.scene.start('level', dev);
-    }
-    else this.scene.start('title');
+    } else this.scene.start('title');
   }
 }

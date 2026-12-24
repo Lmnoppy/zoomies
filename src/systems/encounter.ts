@@ -22,10 +22,23 @@ export function resolveTouch(t: TouchInput): TouchResult {
   return 'hit';
 }
 
+/** A box by its centre and half sizes. */
+export interface Box {
+  x: number;
+  y: number;
+  halfW: number;
+  halfH: number;
+}
+
+/** Are two boxes touching (overlapping, not just edge to edge)? */
+export function overlaps(a: Box, b: Box): boolean {
+  return Math.abs(a.x - b.x) < a.halfW + b.halfW && Math.abs(a.y - b.y) < a.halfH + b.halfH;
+}
+
 /** Is a baddie inside the sword's swipe, in front of the hero? Positions are centres; halves are half sizes. */
 export function inSwipe(
-  hero: { x: number; y: number; halfW: number; halfH: number; facing: 1 | -1 },
-  baddie: { x: number; y: number; halfW: number; halfH: number },
+  hero: Box & { facing: 1 | -1 },
+  baddie: Box,
   reach: number,
 ): boolean {
   if (reach <= 0) return false;

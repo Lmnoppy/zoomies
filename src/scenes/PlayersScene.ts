@@ -6,6 +6,8 @@ import { EscHold } from '../systems/EscHold';
 import { Music } from '../systems/Music';
 import { MAX_PLAYERS, players, updatePlayers } from '../systems/Players';
 import { Sfx } from '../systems/Sfx';
+import { fadeIn, fadeOut } from '../systems/fade';
+import { frameSeconds } from '../systems/frame';
 
 type Card = { kind: 'player'; id: string } | { kind: 'new' } | { kind: 'scores' };
 
@@ -35,7 +37,7 @@ export class PlayersScene extends Phaser.Scene {
   create(): void {
     Music.for(this).play('title');
     buildBackdrop(this, 0);
-    this.cameras.main.fadeIn(300, 205, 239, 253);
+    fadeIn(this, 300);
 
     const list: Card[] = players().players.map((p) => ({ kind: 'player', id: p.id }) as Card);
     if (list.length < MAX_PLAYERS) list.push({ kind: 'new' });
@@ -69,7 +71,7 @@ export class PlayersScene extends Phaser.Scene {
   }
 
   update(_t: number, deltaMs: number): void {
-    this.escHold.update(Math.min(deltaMs / 1000, 1 / 20));
+    this.escHold.update(frameSeconds(deltaMs));
   }
 
   private makeCard(card: Card, x: number, y: number, w: number): Phaser.GameObjects.Container {
@@ -127,7 +129,6 @@ export class PlayersScene extends Phaser.Scene {
     this.going = true;
     if (scene === 'title') Sfx.for(this).bye();
     else Sfx.for(this).jingle();
-    this.cameras.main.fadeOut(300, 205, 239, 253);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(scene));
+    fadeOut(this, 300, () => this.scene.start(scene));
   }
 }
