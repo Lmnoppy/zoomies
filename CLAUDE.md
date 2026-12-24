@@ -17,8 +17,9 @@ the playbook and its Toddler Rules win on any conflict.
 - Controls: arrows or WASD move, Space jump, Shift dash, Tab/1/2 swap hero, hold Esc 2 s to quit.
   Flow: Title → Who's playing? (players, + new, 🏆 scores) → hero pick → level map → level → party → map.
   Title: hold S for Settings (music, sound, voices, key lessons, delete players). Level 1 starts with key lessons. Map: ←/→ or 1–8 pick a level;
-  ↑ then Space opens dress-up (hats and trails, `DressUpScene`); → past level 8 turns to stage 2 (trickier versions, ids `S2L01`–`S2L08`, rules in `STAGES`),
+  ↑ then Space opens dress-up (hats and trails, `DressUpScene`); B retells the narrator's story (`TaleScene`, words in `src/config/tale.ts`, card 034); → past level 8 turns to stage 2 (trickier versions, ids `S2L01`–`S2L08`, rules in `STAGES`),
   then stage 3 (`S3L01`–`S3L08`): baddies hit back, bumps drain the zoom bar, and a friend comes to the rescue when it's empty (card 033).
+  The Captain (level 3), Bruno (5) and the yeti (8) get a short in-game cutscene each go (`CutScene.ts`, words in `src/config/talks.ts`, card 035).
 - All tuning numbers live in `src/config/tuning.ts`.
 - Testing shortcut (dev only): `http://localhost:5173/?level=2&hero=islay` jumps straight into a level (`&stage=2` or `3` for the later stages).
 - **When testing is done, always stop everything you started:** dev servers, browser panels or tabs

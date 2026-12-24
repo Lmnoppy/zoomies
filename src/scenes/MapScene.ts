@@ -10,6 +10,8 @@ import { Music } from '../systems/Music';
 import { Sfx } from '../systems/Sfx';
 import { currentPlayer, levelPercent, type LevelProgress } from '../systems/Players';
 import { fadeIn, fadeOut } from '../systems/fade';
+import { TALE_BEFORE_STAGE, taleDue, type TalePart } from '../config/tale';
+import { heardTales } from './TaleScene';
 import { frameSeconds } from '../systems/frame';
 import { alongRoad, arriveFrom, runTime } from '../systems/mapPath';
 
@@ -24,6 +26,7 @@ const atBack = (stop: number) => stop % 2 === 1;
  * ←/→ (or A/D) run the hero along the road, Space/Enter plays, number keys jump straight to a level.
  * Each stage is a page of eight (card 028): walk off the right end of stage 1 and the map turns to stage 2.
  * ↑ steps up to the dress-up button (hats and trails, card 031) and Space opens it; ↓ steps back down.
+ * The narrator's part of the big story plays before a stage's map the first time (card 034); B tells it again.
  * Hold Esc to go back to choosing a hero (G8).
  */
 export class MapScene extends Phaser.Scene {
@@ -44,6 +47,8 @@ export class MapScene extends Phaser.Scene {
   private escHold!: EscHold;
   private ready = false;
   private going = false;
+  /** Off to the narrator's story instead of showing the map. */
+  private telling = false;
 
   constructor() {
     super('map');
@@ -61,11 +66,14 @@ export class MapScene extends Phaser.Scene {
     this.onDressUp = false;
     this.ready = false;
     this.going = false;
+    this.telling = false;
   }
 
   create(): void {
-    Music.for(this).play('title');
     const stage = this.first / STAGE_SIZE + 1;
+    const due = currentPlayer() && taleDue(stage, heardTales());
+    if (due) return this.tell(due);
+    Music.for(this).play('title');
     const stages = Math.ceil(LEVELS.length / STAGE_SIZE);
     // Stage 2 has the storyboard's rosier evening sky, and stage 3 the volcano's red one, so the maps look different at a glance.
     buildBackdrop(this, 0, (['meadow', 'workshop', 'volcano'] as const)[(stage - 1) % 3], stage < 3);
@@ -100,6 +108,7 @@ export class MapScene extends Phaser.Scene {
     this.placeWalker();
     this.highlight(this.index, false, MAP.runInDelay);
     if (currentPlayer()) this.drawDressUp();
+    this.drawBook();
 
     this.input.keyboard!.on('keydown', this.onKey, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.input.keyboard?.off('keydown', this.onKey, this));
@@ -142,6 +151,32 @@ export class MapScene extends Phaser.Scene {
     const key = this.add.graphics();
     key.fillStyle(0xffffff, 1).fillRoundedRect(44, -22, 44, 44, 10).fillStyle(0x1d3557, 1).fillTriangle(66, -12, 54, 8, 78, 8);
     this.dressUp = { box: this.add.container(130, 62, [pill, frame, pic, star, key]), frame };
+  }
+
+  /** A wee storybook, top right: B tells this stage's part of the big story again. */
+  private drawBook(): void {
+    const g = this.add.graphics({ x: VIEW.width - 170, y: 62 });
+    g.fillStyle(0x0a0828, 0.72).fillRoundedRect(-74, -42, 148, 84, 42).lineStyle(3, 0xffffff, 0.35).strokeRoundedRect(-74, -42, 148, 84, 42);
+    g.fillStyle(0xe0559b, 1).fillRoundedRect(-54, -22, 56, 44, 6);
+    g.fillStyle(0xfff3d6, 1).fillRect(-50, -18, 23, 35).fillRect(-25, -18, 23, 35);
+    g.fillStyle(0xffffff, 1).fillRoundedRect(16, -22, 44, 44, 10);
+    this.add.star(g.x - 38, g.y, 5, 4, 9, 0xffd34d);
+    this.add.text(g.x + 38, g.y, 'B', { fontFamily: FONT, fontSize: '28px', color: '#1d3557' }).setOrigin(0.5);
+  }
+
+  /** Hand over to the narrator; the story comes back to this map when it's done. */
+  private tell(part: TalePart): void {
+    this.telling = true;
+    this.registry.set('lastLevel', this.index);
+    this.scene.start('tale', { part, hero: this.hero });
+  }
+
+  private tellAgain(): void {
+    const part = TALE_BEFORE_STAGE[this.first / STAGE_SIZE];
+    if (!part) return;
+    this.going = true;
+    Sfx.for(this).jingle();
+    fadeOut(this, 300, () => this.tell(part));
   }
 
   /** Step up to the dress-up button, or back down to the path. */
@@ -188,6 +223,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   update(_t: number, deltaMs: number): void {
+    if (this.telling) return;
     this.escHold.update(frameSeconds(deltaMs));
   }
 
@@ -198,6 +234,7 @@ export class MapScene extends Phaser.Scene {
       this.highlight(this.first + n - 1, true);
       return this.play();
     }
+    if (e.code === 'KeyB') return this.tellAgain();
     if (e.code === 'ArrowUp' || e.code === 'KeyW') return this.chooseDressUp(true);
     if (this.onDressUp) {
       if (e.code === 'Space' || e.code === 'Enter') this.openDressUp();

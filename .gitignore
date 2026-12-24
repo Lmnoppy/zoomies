@@ -1,3 +1,8 @@
 node_modules/
 dist/
 .DS_Store
+
+# Private to this Mac: the ElevenLabs key, the clips made with it, and the family's own hero names (never on GitHub)
+.env
+.env.*
+voices-elevenlabs/

@@ -59,7 +59,7 @@ How the plan meets them (keep this table updated):
 
 ### Engineering guidelines (B1, B3)
 - **E1 Stack:** TypeScript, Phaser 4 (Arcade Physics), Vite, Vitest. Ask before adding any other npm package.
-- **E2 Structure:** `src/scenes/` (Boot, Title, Settings, Players, NewPlayer, Scores, Pick, Map, DressUp, Level, Story, Celebrate), `src/entities/`, `src/systems/`, `src/levels/`, `src/config/tuning.ts`.
+- **E2 Structure:** `src/scenes/` (Boot, Title, Settings, Players, NewPlayer, Scores, Pick, Map, DressUp, Level, Story, Tale, Celebrate), `src/entities/`, `src/systems/`, `src/levels/`, `src/config/tuning.ts`.
 - **E3 Tuning:** every number someone might tweak lives in `tuning.ts`.
 - **E4 Testable logic:** timers, scoring, health, state machines in plain TS classes with Vitest tests.
 - **E5 Frame-rate safe:** movement uses `delta`; target 60 fps on the MacBook; pool diamonds, particles, puffs.
@@ -197,6 +197,9 @@ Each play: **when**, **read first**, **steps**, **output**, **brief items it ser
   Story voices are recorded clips in `public/voices` (card 023), never the Mac's voices: after changing a
   story, re-record with `node scripts/make-voices.ts`, tune each friend's speed and pitch in `VOICE_STYLE`
   (`Voice.ts`), credit the voices in `assets/CREDITS.md`, and keep the "Story voices" switch working.
+  On the developer's Mac, `npm run dev` plays the private ElevenLabs clips in `voices-elevenlabs/` instead (re-record
+  with `node scripts/make-elevenlabs-voices.ts make <key>`) and uses the hero names in `.env.local`. Both are ignored by
+  git and left out of builds: ElevenLabs' approval doesn't allow sharing the clips publicly. Never put either in `public/` or `src/`.
 - **Output:** audio files and wiring. **Serves:** B4, B5 (Scottish flavour).
 
 ### Play 8: QA

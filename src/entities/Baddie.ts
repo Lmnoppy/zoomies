@@ -84,6 +84,17 @@ export class Baddie extends Phaser.GameObjects.Container {
     return this.y - this.halfH * 2;
   }
 
+  /** How tall it is drawn, pots and all. */
+  get tall(): number {
+    return ART_BOX[this.kind] + this.pots.length * 21;
+  }
+
+  /** Stand still, turned to the hero, and hand over the picture for a cutscene (card 035). */
+  pose(heroX: number): Phaser.GameObjects.Container {
+    this.patrol.dir = heroX >= this.x ? 1 : -1;
+    return this.art.setScale(this.patrol.dir, 1).setAngle(0).setY(0);
+  }
+
   /** `heroX` and `near`: where the hero is, and whether it's close enough to go for (stage 3 only). */
   update(dt: number, heroX = 0, near = false): HitBackEvent {
     if (!this.grumpy) return undefined;

@@ -7,6 +7,7 @@ import type { LevelData, Point, Rect } from '../levels/parseLevel';
 import { groundBelow } from './groundBelow';
 import { aimAtHero, KickGate, lob, shelterAt, throwKind, type Shelter } from './snowballs';
 import { currentPlayer } from './Players';
+import type { Actor } from './CutScene';
 import type { Sfx } from './Sfx';
 
 /** Everyone from the earlier levels, in the order you met them. */
@@ -118,6 +119,11 @@ export class YetiRunner {
   /** Where the idle arrow should point: the yeti until he's beaten, then the flag. */
   get targetX(): number {
     return this.beaten ? this.level.finish.x : this.spot.x;
+  }
+
+  /** Him, for his cutscenes (card 035). */
+  get actor(): Actor {
+    return { x: this.spot.x, feet: this.spot.y, height: YETI.artBox * (this.beaten ? 0.8 : 1), art: this.art };
   }
 
   /** `pressed`: the hero started a jump, spin or zoom this frame. */

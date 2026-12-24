@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { MENUS, VIEW, type HeroId } from '../config/tuning';
+import { HERO_NAMES } from '../config/heroNames';
 import { clipKey, pagesFor, STORIES, storyText, type StoryPage } from '../config/stories';
-import { HeroPicture } from '../entities/HeroPicture';
 import { storyImage, type StoryArtKey } from '../entities/storyArt';
 import { FONT } from '../systems/Backdrop';
 import { currentPlayer, updatePlayers } from '../systems/Players';
@@ -9,7 +9,8 @@ import { Sfx } from '../systems/Sfx';
 import { Voice } from '../systems/Voice';
 import { drawStoryPicture } from './storyPictures';
 
-const SEEN = 'storiesSeen';
+/** Where a player's save keeps the stories they've heard (the big story's parts too, card 034). */
+export const SEEN = 'storiesSeen';
 
 /**
  * The story before a level (card 021), shown over the paused level: the friend, big, tells what
@@ -50,7 +51,7 @@ export class StoryScene extends Phaser.Scene {
     const p = currentPlayer();
     const seen = (p?.extras[SEEN] as string[] | undefined) ?? [];
     this.pages = pagesFor(STORIES[data.levelId], seen.includes(data.levelId));
-    this.name = p?.name ?? (data.hero === 'islay' ? 'Islay' : 'Logan');
+    this.name = p?.name ?? HERO_NAMES[data.hero === 'islay' ? 'islay' : 'logan'];
     this.page = 0;
     this.ready = false;
     this.dots = [];
@@ -73,12 +74,7 @@ export class StoryScene extends Phaser.Scene {
     // The storyteller, big on the left, gently bobbing.
     this.teller = this.add.container(270, 470);
     if (story.speaker === 'narrator') {
-      const a = new HeroPicture(this, -90, 0, 'logan').setScale(2.6);
-      const b = new HeroPicture(this, 100, 0, 'islay').setScale(2.6);
-      b.face(-1);
-      this.add.existing(a);
-      this.add.existing(b);
-      this.teller.add([a, b]);
+      this.teller.add(storyImage(this, 'wizard', 0, 0, 330));
     } else {
       const key: StoryArtKey = story.speaker === 'ember' ? 'dragon' : story.speaker;
       this.teller.add(storyImage(this, key, 0, 0, 300));

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" style="overflow:visible">
+<g stroke="#1d1147" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M166 190 L158 84" stroke="#1d1147" stroke-width="10" fill="none"/><path d="M166 190 L158 84" stroke="#a9713f" stroke-width="5" fill="none"/>
+<polygon points="157,46 163,61 179,62 167,73 171,89 157,80 143,89 147,73 135,62 151,61" fill="#ffd34d"/>
+<ellipse cx="80" cy="187" rx="17" ry="7" fill="#7f5539"/><ellipse cx="117" cy="187" rx="17" ry="7" fill="#7f5539"/>
+<path d="M66 104 C50 130 42 160 40 183 Q98 196 156 183 C152 156 144 128 130 104 Z" fill="#5b3fb0"/>
+<path d="M66 112 C46 120 36 138 40 150 Q50 158 58 148 C62 136 68 128 74 124 Z" fill="#6f52c9"/>
+<circle cx="45" cy="152" r="9" fill="#f6c9a0"/>
+<path d="M128 108 C146 112 158 120 162 128 Q160 142 148 142 C138 134 130 130 124 128 Z" fill="#6f52c9"/>
+<circle cx="162" cy="133" r="9.5" fill="#f6c9a0"/>
+<circle cx="98" cy="82" r="31" fill="#f6c9a0"/>
+<path d="M66 82 C62 118 78 150 100 164 C120 150 136 118 131 82 C126 96 116 99 108 95 Q99 90 90 95 C80 99 70 96 66 82 Z" fill="#ffffff"/>
+<path d="M99 96 C90 88 78 92 74 102 C84 108 94 106 99 99 C104 106 114 108 124 102 C120 92 108 88 99 96 Z" fill="#f3edff"/>
+<path d="M91 109 Q99 119 108 109 Z" fill="#8a2f4a" stroke-width="2.5"/>
+<path d="M54 62 C70 52 72 18 112 2 C108 14 118 38 146 62 Q100 76 54 62 Z" fill="#5b3fb0"/>
+<path d="M42 64 Q100 44 158 64 Q152 76 100 75 Q48 76 42 64 Z" fill="#7a5fd6"/>
+</g>
+<ellipse cx="103" cy="88" rx="8" ry="6.5" fill="#f0a98a" stroke="#1d1147" stroke-width="2.5"/>
+<ellipse cx="88" cy="81" rx="5.5" ry="6.5" fill="#1d1147"/><ellipse cx="113" cy="81" rx="5.5" ry="6.5" fill="#1d1147"/>
+<circle cx="90" cy="79" r="2" fill="#fff"/><circle cx="115" cy="79" r="2" fill="#fff"/>
+<circle cx="76" cy="90" r="5" fill="#ff9d9d" opacity=".6"/><circle cx="124" cy="90" r="5" fill="#ff9d9d" opacity=".6"/>
+<g fill="#ffd34d"><polygon points="98,22 101,29 108,29 102,34 105,41 98,37 91,41 94,34 88,29 95,29"/><circle cx="116" cy="46" r="3.5"/><circle cx="82" cy="50" r="3"/><polygon points="68,152 70,158 76,158 71,162 73,168 68,164 63,168 65,162 60,158 66,158"/><polygon points="132,160 134,165 139,165 135,169 137,175 132,171 127,175 129,169 125,165 130,165"/><circle cx="100" cy="178" r="3.5"/></g>
+</svg>

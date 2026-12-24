@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, RESCUE, ROCKET, STAGES, THEMES, VIEW, WATER, WORLD, YETI, ZOOM, type HeroId } from '../config/tuning';
+import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, RESCUE, ROCKET, STAGES, TALK, THEMES, VIEW, WATER, WORLD, YETI, ZOOM, type HeroId } from '../config/tuning';
 import { STORYBOARD_EXTRAS } from '../config/palette';
+import { CUDDLE, CUDDLE_CLIP, talkClip, TALKS, type Talk } from '../config/talks';
 import { Hero } from '../entities/Hero';
 import { Rocket } from '../entities/Rocket';
 import { Unicorn } from '../entities/Unicorn';
@@ -34,6 +35,7 @@ import { clock, parTime } from '../systems/Score';
 import { Sfx } from '../systems/Sfx';
 import { BaddieRunner } from '../systems/BaddieRunner';
 import { PowerUpRunner } from '../systems/PowerUpRunner';
+import { CutScene, type Actor } from '../systems/CutScene';
 import { FriendRescue } from '../systems/FriendRescue';
 import { Throws } from '../systems/Throws';
 import { ZoomBar } from '../systems/ZoomBar';
@@ -81,6 +83,13 @@ export class LevelScene extends Phaser.Scene {
   /** Out of zoom: 'landing' until their feet are down, then 'sitting' while the friend comes. */
   private resting?: 'landing' | 'sitting';
   private restTime = 0;
+  /** A big baddie is talking (card 035): the cutscene, how long it's been on, and where the baddie is. */
+  private cut?: CutScene;
+  private cutTime = 0;
+  private cutX = 0;
+  /** This go: the big baddie has had their say, and the yeti has asked for his cuddle. */
+  private talked = false;
+  private cuddled = false;
   /** A jump, spin or zoom started this frame. */
   private didMove = false;
   /** The space level (card 024): the rocket ride, its flying rules and the space rocks. */
@@ -154,6 +163,9 @@ export class LevelScene extends Phaser.Scene {
     this.throws = undefined;
     this.rescue = undefined;
     this.resting = undefined;
+    this.cut = undefined;
+    this.talked = false;
+    this.cuddled = false;
     this.wasWet = false;
     this.bubbleIn = 0;
     // Key lessons: level 1, until this player has done them once (or every go, if Settings says so).
@@ -170,6 +182,7 @@ export class LevelScene extends Phaser.Scene {
     if (!Voice.on) return;
     if (this.lessons) Voice.load(this, lessonLines().map((l) => l.key));
     if (STAGES[this.def.stage].hitBack) Voice.load(this, rescueLines().map((l) => l.key));
+    if (TALKS[this.def.id]) Voice.load(this, [talkClip(this.def.id), ...(this.def.data.yeti ? [CUDDLE_CLIP] : [])]);
   }
 
   create(): void {
@@ -296,6 +309,8 @@ export class LevelScene extends Phaser.Scene {
     this.escHold.update(dt);
     if (this.leaving) return;
     if (this.resting) return this.rest(dt);
+    if (this.cut) return this.playCut(dt);
+    if (this.startTalk()) return;
     this.elapsed += dt;
     this.hud.setClock(clock(this.elapsed));
     const k = this.keys;
@@ -320,6 +335,68 @@ export class LevelScene extends Phaser.Scene {
     this.yeti?.update(dt, this.didMove);
     this.asteroids?.update(dt);
     if (this.power.powers.magnet) this.pullDiamonds();
+  }
+
+  /* ---------- The big baddies' cutscenes (card 035) ---------- */
+
+  /** Is it time for this level's big baddie to say their piece? Once per go, as soon as they come into view. */
+  private startTalk(): boolean {
+    if (this.kicking) return false;
+    if (this.yeti?.beaten && !this.cuddled) {
+      this.cuddled = true;
+      return this.beginCut(this.yeti.actor, CUDDLE, CUDDLE_CLIP);
+    }
+    const talk = TALKS[this.def.id];
+    if (!talk || this.talked) return false;
+    const view = this.cameras.main.worldView;
+    let actor: Actor | undefined;
+    if (talk.who === 'bruno') {
+      const b = this.baddies.bruno(view);
+      if (b) actor = { x: b.x, feet: b.y, height: b.tall, art: b.pose(this.hero.x) };
+    } else actor = talk.who === 'captain' ? this.boss?.actor : this.yeti?.actor;
+    if (!actor || !view.contains(actor.x, actor.feet - 40) || Math.abs(actor.feet - this.hero.y) > TALK.level) return false;
+    if (talk.who === 'captain') this.boss!.pose();
+    this.talked = true;
+    return this.beginCut(actor, talk, talkClip(this.def.id));
+  }
+
+  private beginCut(actor: Actor, talk: Talk, clip: string): true {
+    this.arrow.setVisible(false);
+    this.hint.setVisible(false);
+    this.throws?.clear();
+    this.cutTime = 0;
+    this.cutX = actor.x;
+    this.hero.face(actor.x >= this.hero.x ? 1 : -1);
+    this.cut = new CutScene(this, this.hero, actor, talk, clip, this.sfx, () => this.endCut());
+    return true;
+  }
+
+  /** One frame of a cutscene: the rest of the level waits; the hero comes down to the ground and stands still. */
+  private playCut(dt: number): void {
+    const body = this.hero.body;
+    const k = this.keys;
+    this.cutTime += dt;
+    body.setVelocityX(0);
+    const down = body.blocked.down || this.cutTime > RESCUE.landBy;
+    if (down) body.setVelocity(0, 0).setGravityY(0).setAllowGravity(false);
+    this.hero.picture.setAlpha(1).setFloat(false);
+    this.hero.picture.setPose(down ? 'idle' : 'fall');
+    this.hero.picture.tilt(0);
+    this.placeShadow();
+    if (this.yeti?.beaten) this.yeti.update(dt, false); // his dizzy stars, and the friends running over
+    // The camera glides over until the two of them are in the middle.
+    this.lookAhead += Phaser.Math.Clamp((this.cutX - this.hero.x) / 2 - this.lookAhead, -TALK.pan * dt, TALK.pan * dt);
+    this.cameras.main.setFollowOffset(-this.lookAhead, this.followY);
+    this.cut!.update(dt, Phaser.Input.Keyboard.JustDown(k.space));
+  }
+
+  /** Off we go again from the same spot, with a safe moment to start with. */
+  private endCut(): void {
+    this.cut = undefined;
+    this.releaseKeys(); // the Space that skipped it isn't a jump
+    this.hero.body.setAllowGravity(true);
+    this.motor = new HeroMotor(HERO, HEROES[this.hero.heroId].special);
+    this.baddies.keepSafe();
   }
 
   /* ---------- Stage 3: the zoom bar and friend rescue (card 033) ---------- */

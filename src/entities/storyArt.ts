@@ -22,6 +22,8 @@ export const STORY_ART = {
   clover: { facesLeft: true },
   yeti: { facesLeft: true },
   'yeti-dizzy': { facesLeft: true },
+  /** The storyteller (card 034). */
+  wizard: { facesLeft: false },
 } as const;
 export type StoryArtKey = keyof typeof STORY_ART;
 

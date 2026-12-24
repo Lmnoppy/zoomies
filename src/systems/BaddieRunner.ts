@@ -53,6 +53,11 @@ export class BaddieRunner {
     return this.knockLeft > 0 ? this.knockDir * HIT.knockX : undefined;
   }
 
+  /** Big Bruno, if he's in view and still grumpy (for his cutscene, card 035). */
+  bruno(view: Phaser.Geom.Rectangle): Baddie | undefined {
+    return this.baddies.find((b) => b.scene && b.kind === 'orc' && b.grumpy && view.contains(b.x, b.centreY));
+  }
+
   update(dt: number, facing: 1 | -1): void {
     this.safeLeft = Math.max(0, this.safeLeft - dt);
     this.knockLeft = Math.max(0, this.knockLeft - dt);

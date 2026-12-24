@@ -11,6 +11,8 @@ import { clock, tally } from '../systems/Score';
 import { addGems, currentPlayer, levelBest, players, recordLevel, toNextTreat, updatePlayers } from '../systems/Players';
 import { storyImage } from '../entities/storyArt';
 import { fadeIn, fadeOut } from '../systems/fade';
+import { TALE_END_LEVEL } from '../config/tale';
+import { drawCaptainHat } from '../systems/BossRunner';
 import { frameSeconds } from '../systems/frame';
 
 interface CelebrateData {
@@ -99,6 +101,21 @@ export class CelebrateScene extends Phaser.Scene {
       }
       this.tweens.add({ targets: friend, angle: { from: -8, to: 8 }, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
       sfx.woo();
+    }
+
+    // The very last party: the big baddies are friends now, and dance at the back (card 035).
+    if (LEVELS[this.result.level].id === TALE_END_LEVEL) {
+      const hat = this.add.graphics({ x: 6, y: -120 }).setScale(0.88);
+      drawCaptainHat(hat);
+      const guests = [
+        this.add.container(0, 0, [storyImage(this, 'grabber', 0, 0, 150), hat]),
+        this.add.container(0, 0, [storyImage(this, 'orc', 0, 0, 165)]),
+        this.add.container(0, 0, [storyImage(this, 'yeti', 0, 0, 200)]),
+      ];
+      guests.forEach((g, i) => {
+        g.setPosition(cx + 205 + i * 155, 385);
+        this.tweens.add({ targets: g, y: 362, angle: { from: -6, to: 6 }, duration: 520, delay: i * 130, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+      });
     }
 
     // Everyone the yeti was snowballing dances too, in two rows on the right (card 027).
@@ -318,15 +335,16 @@ export class CelebrateScene extends Phaser.Scene {
     if (devLevel !== undefined) return this.go('level', devLevel);
     this.registry.set('mapFrom', this.result.level); // the hero runs on from here along the map
     this.registry.set('lastLevel', (this.result.level + 1) % LEVELS.length);
-    this.go('map');
+    // After the very last level, the narrator tells how the big story ends (card 034), then the map.
+    this.go(LEVELS[this.result.level].id === TALE_END_LEVEL ? 'tale' : 'map');
   }
 
-  private go(scene: 'level' | 'title' | 'map', level = 0): void {
+  private go(scene: 'level' | 'title' | 'map' | 'tale', level = 0): void {
     if (this.leaving) return;
     this.leaving = true;
     Sfx.for(this).jingle();
     fadeOut(this, 350, () =>
-      this.scene.start(scene, { hero: this.result.hero, level }),
+      this.scene.start(scene, { hero: this.result.hero, level, part: 'end' }),
     );
   }
 }

@@ -1,3 +1,4 @@
+import { HERO_NAMES } from './heroNames.ts';
 /**
  * Every number someone might want to tweak lives here (playbook E3).
  * Units: pixels, seconds. Gravity is px/s², speeds px/s.
@@ -172,11 +173,11 @@ export interface HeroSpecial {
 
 export const HEROES: Record<HeroId, { name: string; body: number; trim: number; trail: number; special: HeroSpecial }> = {
   logan: {
-    name: 'Logan', body: 0x2f6fde, trim: 0x2a9d8f, trail: 0x6ec6ff,
+    name: HERO_NAMES.logan, body: 0x2f6fde, trim: 0x2a9d8f, trail: 0x6ec6ff,
     special: { airJumps: 0, airJumpVelocity: 0, floatFallSpeed: 0, smashesCrystal: true },
   },
   islay: {
-    name: 'Islay', body: 0xe0559b, trim: 0x8e44ad, trail: 0xffd166,
+    name: HERO_NAMES.islay, body: 0xe0559b, trim: 0x8e44ad, trail: 0xffd166,
     special: { airJumps: 1, airJumpVelocity: -600, floatFallSpeed: 140, smashesCrystal: false },
   },
 };
@@ -223,6 +224,32 @@ export const MENUS = {
   inputGuard: 0.5,
   /** Slow pulses only (well under 3 per second, G7). */
   pulseTime: 0.9,
+} as const;
+
+/** The narrator's big story (card 034), in seconds. */
+export const TALE_SHOW = {
+  /** After the voice finishes a page, and on the last page before going on to the map. */
+  pause: 0.7, lastPause: 2,
+  /** With voices off: time to read a page aloud. */
+  readBase: 2.2, readPerLetter: 0.055,
+  /** Keys do nothing this soon after a page turns. */
+  mashGuard: 0.6,
+} as const;
+
+/** The big baddies' cutscenes (card 035). Times in seconds, sizes px. */
+export const TALK = {
+  /** The bars slide in and the camera glides over before anyone speaks. */
+  lead: 0.9,
+  /** After the line and its gag; then how long the hero's answer shows. */
+  pause: 0.4, answer: 1.2,
+  /** Space does nothing this soon after each bit starts. */
+  mashGuard: 0.8,
+  /** With voices off: time to read the line aloud. */
+  readBase: 1.6, readPerLetter: 0.055,
+  /** Height of the black bars, and how far above or below the hero a baddie can be and still speak up. */
+  bar: 64, level: 240,
+  /** How fast the camera glides to show them both, px per second. */
+  pan: 700,
 } as const;
 
 /** The level map (card 032): one screen per stage, its places joined by a winding road. Px, and times in seconds. */

@@ -1,7 +1,8 @@
+import { SAY_NAMES } from './heroNames.ts';
 import type { HeroId } from './tuning';
 
-/** Who tells a story: the level's friend, or the storyteller in level 1. */
-export type Speaker = 'narrator' | 'wisp' | 'morag' | 'dougie' | 'ember' | 'zog' | 'clover';
+/** Everyone with a voice: the storyteller, the friends, and the big baddies in their cutscenes. */
+export type Speaker = 'narrator' | 'wisp' | 'morag' | 'dougie' | 'ember' | 'zog' | 'clover' | 'captain' | 'bruno' | 'yeti';
 
 /**
  * The story before each level (card 021): the friend says hello, tells what happened, and asks for
@@ -34,7 +35,7 @@ export interface StoryPage {
 }
 
 export interface Story {
-  speaker: Speaker;
+  speaker: Exclude<Speaker, 'captain' | 'bruno' | 'yeti'>;
   pages: StoryPage[];
 }
 
@@ -42,8 +43,7 @@ export const STORIES: Record<string, Story> = {
   L01: {
     speaker: 'narrator',
     pages: [
-      { text: 'Far, far away, on a wee planet by a giant black hole, live Logan and Islay.', picture: { kind: 'heroes' } },
-      { text: 'They are super fast! Zoom, zoom, zoom!', picture: { kind: 'heroes' } },
+      { text: 'Here we are in the meadow, where lots of the diamonds landed.', picture: { kind: 'diamonds' } },
       { text: 'Oh no! The sneaky Grabbers are pinching the magic diamonds.', picture: { kind: 'grabber' } },
       { text: 'Can you zoom across the meadow and grab the diamonds, {name}? Let’s go!', picture: { kind: 'diamonds' } },
     ],
@@ -254,8 +254,8 @@ export const STORIES: Record<string, Story> = {
 };
 
 /** How the speech voices should say our Scottish names (shown spelled properly on screen). */
-const SAY_AS: [RegExp, string][] = [
-  [/\bIslay\b/g, 'Eye-la'],
+const SAY_AS: [string | RegExp, string][] = [
+  ...Object.entries(SAY_NAMES),
   [/Grumbleguts/g, 'Grumble-guts'],
 ];
 
@@ -264,9 +264,14 @@ export function storyText(page: StoryPage, name: string): string {
   return page.text.replace('{name}', name);
 }
 
+/** Names spelled the way they sound, for the recordings. */
+export function sayNames(text: string): string {
+  return SAY_AS.reduce((t, [re, say]) => t.replaceAll(re, say), text);
+}
+
 /** The text to speak: same words, names spelled the way they sound. */
 export function spokenText(page: StoryPage, name: string): string {
-  return SAY_AS.reduce((t, [re, say]) => t.replace(re, say), storyText(page, name));
+  return sayNames(storyText(page, name));
 }
 
 /**

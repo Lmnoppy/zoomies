@@ -1,24 +1,13 @@
 import Phaser from 'phaser';
 import type { Speaker } from '../config/stories';
+import { VOICE_STYLE } from '../config/voiceStyle';
 import { settings } from './Settings';
 
 /**
  * Each friend's voice (card 023): recorded clips in public/voices, played with Web Audio. No Mac or
- * browser voices are used, so it sounds the same on every computer. One recording voice is shared by
- * several friends, so each gets their own speed and pitch here, and Wisp a soft ghostly echo.
+ * browser voices are used, so it sounds the same on every computer. Each one's speed and pitch: voiceStyle.ts.
  * Java analogy: a static utility wrapping a platform service.
  */
-export const VOICE_STYLE: Record<Speaker, { rate: number; echo: boolean; volume: number }> = {
-  narrator: { rate: 1, echo: false, volume: 1 },
-  wisp: { rate: 1.12, echo: true, volume: 0.95 },
-  morag: { rate: 0.88, echo: false, volume: 1 },
-  dougie: { rate: 0.95, echo: false, volume: 1 },
-  ember: { rate: 1.15, echo: false, volume: 1 },
-  // Zog: the deeper voice played a bit fast and high, so he sounds like a cheeky wee alien.
-  zog: { rate: 1.22, echo: false, volume: 1 },
-  // Clover: a warm, bright Scottish mum bunny.
-  clover: { rate: 1.06, echo: false, volume: 1 },
-};
 
 /** Where a clip lives, relative to the page. */
 export const clipUrl = (key: string): string => `voices/${key}.m4a`;
@@ -34,6 +23,12 @@ export const Voice = {
   /** Queue this level's clips on the scene's loader; a missing clip is simply skipped. */
   load(scene: Phaser.Scene, keys: string[]): void {
     for (const k of keys) if (!scene.cache.audio.exists(`voice-${k}`)) scene.load.audio(`voice-${k}`, clipUrl(k));
+  },
+
+  /** How long a clip lasts as `who` says it, if it's loaded. */
+  seconds(scene: Phaser.Scene, key: string, who: Speaker): number | undefined {
+    const buffer = scene.cache.audio.get(`voice-${key}`) as AudioBuffer | undefined;
+    return buffer instanceof AudioBuffer ? buffer.duration / VOICE_STYLE[who].rate : undefined;
   },
 
   /** Play a clip as `who`; `done` runs when it ends, or straight away if it can't play. */

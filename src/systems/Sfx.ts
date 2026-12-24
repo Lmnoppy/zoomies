@@ -208,6 +208,61 @@ export class Sfx {
     [1568, 2093, 2637, 3136, 2637].forEach((f, i) => this.tone({ type: 'sine', from: f, dur: 0.2, peak: 0.25, delay: i * 0.05 }));
   }
 
+  // ---- The big story and the cutscenes (cards 034, 035) ----
+
+  /** The star's hiccup: "hic!", a quick squeak up. */
+  hic(): void {
+    this.tone({ type: 'triangle', from: 420, to: 1250, dur: 0.13, peak: 0.6 });
+  }
+
+  /** The star bursts: a big soft pop and a sparkle (never a bang, G7). */
+  starPop(): void {
+    this.tone({ type: 'sine', from: 900, to: 140, dur: 0.28, peak: 0.8 });
+    this.whoosh(0.5, 3000, 500, 0.45);
+    [1568, 2093, 2637].forEach((f, i) => this.tone({ type: 'sine', from: f, dur: 0.3, peak: 0.25, delay: 0.12 + i * 0.07 }));
+  }
+
+  /** Lots of diamonds landing: soft tinkles, spread out and slowing down. */
+  shower(): void {
+    for (let i = 0; i < 14; i++) {
+      const f = Sfx.DING_SCALE[(i * 5) % Sfx.DING_SCALE.length];
+      this.tone({ type: 'sine', from: f, dur: 0.16, peak: 0.22, delay: 0.7 + i * 0.11 + (i % 3) * 0.03 });
+    }
+  }
+
+  /** The black hole's burp: low, round and wobbly. */
+  burp(): void {
+    [98, 112, 92, 104, 82].forEach((f, i) => this.tone({ type: 'sawtooth', from: f, to: f * 0.85, dur: 0.16, peak: 0.4, delay: i * 0.11 }));
+    this.tone({ type: 'sine', from: 190, to: 95, dur: 0.6, peak: 0.6 });
+  }
+
+  /** The star is mended: a slow shimmer all the way up. */
+  mend(): void {
+    [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => this.tone({ type: 'sine', from: f, dur: 0.5, peak: 0.4, delay: i * 0.28 }));
+  }
+
+  /** The Captain's tummy: "grrrumble-gurgle". */
+  tummy(): void {
+    [120, 160, 105, 175, 130, 95].forEach((f, i) => this.tone({ type: 'triangle', from: f, to: f * (i % 2 ? 0.7 : 1.4), dur: 0.2, peak: 0.6, delay: i * 0.14 }));
+  }
+
+  /** Whoops, a banana skin: a slide whistle up and down again. */
+  slip(): void {
+    this.tone({ type: 'sine', from: 500, to: 1500, dur: 0.3, peak: 0.5 });
+    this.tone({ type: 'sine', from: 1500, to: 350, dur: 0.32, peak: 0.45, delay: 0.3 });
+  }
+
+  /** A giant snowball rolling closer: a soft, low rumble of bumps. */
+  roll(): void {
+    for (let i = 0; i < 9; i++) this.tone({ type: 'sine', from: 95 + (i % 2) * 22, to: 62, dur: 0.17, peak: 0.35 + i * 0.03, delay: i * 0.15 });
+  }
+
+  /** A wee sniff-sniff. */
+  sniff(): void {
+    this.whoosh(0.16, 1800, 3200, 0.35);
+    this.tone({ type: 'sine', from: 620, to: 480, dur: 0.35, peak: 0.25, delay: 0.3 });
+  }
+
   private ready(): boolean {
     if (!this.ctx || !this.master) return false;
     if (this.ctx.state === 'suspended') void this.ctx.resume();

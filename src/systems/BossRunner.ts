@@ -8,6 +8,7 @@ import type { PatrolSpawn } from '../levels/parseLevel';
 import { BossFight } from './boss';
 import { inSwipe, overlaps, resolveTouch } from './encounter';
 import { HitBack, inRange } from './hitBack';
+import type { Actor } from './CutScene';
 import type { Sfx } from './Sfx';
 import type { Throws } from './Throws';
 
@@ -76,6 +77,17 @@ export class BossRunner {
       this.stars.add(scene.add.star(Math.cos(a) * 34, Math.sin(a) * 10, 5, 5, 12, 0xffd34d).setStrokeStyle(2, 0xffffff));
     }
     this.body = scene.add.container(spawn.x, spawn.y, [scene.add.ellipse(0, -2, BOSS.width + 20, 14, 0x000000, 0.15), this.art, this.stars, this.alert]).setDepth(9);
+  }
+
+  /** Him, for his cutscene (card 035); nobody once he's beaten. */
+  get actor(): Actor | undefined {
+    return this.gone ? undefined : { x: this.body.x, feet: this.body.y, height: BOSS.artBox, art: this.art };
+  }
+
+  /** Stand still and turn to the hero, ready to speak. */
+  pose(): void {
+    this.dir = this.hero.x >= this.body.x ? 1 : -1;
+    this.art.setScale(this.dir, 1).setAngle(0).setY(0);
   }
 
   update(dt: number): void {

@@ -1,7 +1,7 @@
 import type { Speaker } from './stories';
 
 /** Friends who can come to the rescue in stage 3 (card 033), in turn. Everyone from the earlier levels. */
-export type Rescuer = Exclude<Speaker, 'narrator'>;
+export type Rescuer = Extract<Speaker, 'wisp' | 'morag' | 'dougie' | 'ember' | 'zog' | 'clover'>;
 export const RESCUERS: readonly Rescuer[] = ['wisp', 'morag', 'dougie', 'ember', 'zog', 'clover'];
 
 /** What each friend says with the hug and the biscuit. Short, and never "you lost". */

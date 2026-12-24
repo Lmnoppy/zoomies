@@ -139,3 +139,15 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] Pressing other keys never fails anything; the line is said again after a while if nothing happens.
 - [ ] Next go at level 1 for the same player: no lessons. Settings → Key lessons → EVERY GO brings them back.
 - [ ] Did the kids look at the key picture and find the key? Which one was hardest?
+
+## The Night the Star Broke (card 034)
+- [ ] The first time a player reaches the map, the narrator tells the opening; after that it doesn't play by itself.
+- [ ] Stage 2 and stage 3 have their own part the first time you walk to their map.
+- [ ] The ending plays after the party for stage 3's level 8.
+- [ ] B on the map tells that stage's part again.
+- [ ] Do they sit through it? What do they remember about black holes afterwards?
+
+## The big baddies speak (card 035)
+- [ ] The Captain (level 3), Big Bruno (level 5) and the yeti (level 8) each say something when they come into view, in every stage.
+- [ ] Space skips it, and the hero doesn't jump because of it. Left alone, it ends by itself.
+- [ ] The yeti asks for a cuddle when he's beaten, and all three are at the very last party.

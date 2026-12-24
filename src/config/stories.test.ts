@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { lessonLines } from './lessons';
 import { rescueLines } from './rescue';
+import { taleLines } from './tale';
+import { talkLines } from './talks';
 import { LEVELS } from '../levels';
 import { clipKey, pagesFor, spokenText, STORIES, storyText, voiceLines } from './stories';
 
@@ -41,6 +43,6 @@ describe('stories', () => {
   });
   it('every line has its recording in public/voices, and there are no spare ones', () => {
     const files = Object.keys(import.meta.glob('../../public/voices/*.m4a')).map((f) => f.replace(/^.*\/|\.m4a$/g, ''));
-    expect(files.sort()).toEqual([...voiceLines(), ...lessonLines(), ...rescueLines()].map((l) => l.key).sort());
+    expect(files.sort()).toEqual([...voiceLines(), ...lessonLines(), ...rescueLines(), ...taleLines(), ...talkLines()].map((l) => l.key).sort());
   });
 });

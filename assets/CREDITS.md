@@ -18,8 +18,8 @@ Recorded with [Piper](https://github.com/OHF-Voice/piper1-gpl), an offline text-
   Scottish English speech dataset from the University of Edinburgh
   (https://datashare.ed.ac.uk/handle/10283/3270), licensed CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/).
-- **Northern English male** (Dougie and Zog): Piper voice `en_GB-northern_english_male-medium`, trained on
+- **Northern English male** (Dougie, Zog, and the big baddies: Captain Grumbleguts, Big Bruno and the yeti): Piper voice `en_GB-northern_english_male-medium`, trained on
   https://www.openslr.org/83/, licensed CC BY-SA 4.0
-  (https://creativecommons.org/licenses/by-sa/4.0/). The Dougie and Zog clips are shared under the same licence.
+  (https://creativecommons.org/licenses/by-sa/4.0/). These clips are shared under the same licence.
 
-Each clip's speed and pitch is changed in the game (`VOICE_STYLE` in `src/systems/Voice.ts`).
+Each clip's speed and pitch is changed in the game (`VOICE_STYLE` in `src/config/voiceStyle.ts`).
