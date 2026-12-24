@@ -48,7 +48,7 @@ How the plan meets them (keep this table updated):
 ## 2. Guidelines (always on)
 
 ### Toddler Rules (B4)
-- **G1 No losing.** No game over, no lives. A hit = bounce back and drop up to 10 diamonds to regrab. Falling lands on a trampoline cloud.
+- **G1 No losing.** No game over, no lives. A hit = bounce back and drop up to 10 diamonds to regrab. In stage 3 a hit takes zoom off the zoom bar instead; when it's empty a friend comes to the rescue and play carries on from the same spot, nothing lost (card 033). Falling lands on a trampoline cloud.
 - **G2 Simple controls (B2).** Arrows/WASD move, Space jump, Shift dash, Tab or 1/2 swap hero. Any key starts. Nothing needs precise timing or two keys at once.
 - **G3 Silly, not scary.** Baddies are goofy and get funny defeats. No blood, no jump scares, no darkness, no sudden loud sounds.
 - **G4 Always forward.** Diamond trails show the way. Stand still 10 s and a friend shows a big glowing arrow.

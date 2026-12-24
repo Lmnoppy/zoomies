@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, ROCKET, STAGES, THEMES, VIEW, WATER, WORLD, YETI, type HeroId } from '../config/tuning';
+import { SHADOW, CAMERA, CRYSTAL, DIAMONDS, FX, HERO, HEROES, HIT, JUICE, POWERS, LEVEL, RESCUE, ROCKET, STAGES, THEMES, VIEW, WATER, WORLD, YETI, ZOOM, type HeroId } from '../config/tuning';
 import { STORYBOARD_EXTRAS } from '../config/palette';
 import { Hero } from '../entities/Hero';
 import { Rocket } from '../entities/Rocket';
@@ -34,6 +34,11 @@ import { clock, parTime } from '../systems/Score';
 import { Sfx } from '../systems/Sfx';
 import { BaddieRunner } from '../systems/BaddieRunner';
 import { PowerUpRunner } from '../systems/PowerUpRunner';
+import { FriendRescue } from '../systems/FriendRescue';
+import { Throws } from '../systems/Throws';
+import { ZoomBar } from '../systems/ZoomBar';
+import { ZoomHud } from '../entities/ZoomHud';
+import { rescueLines } from '../config/rescue';
 import { fadeIn, fadeOut } from '../systems/fade';
 import { frameSeconds } from '../systems/frame';
 
@@ -68,6 +73,14 @@ export class LevelScene extends Phaser.Scene {
   private yeti?: YetiRunner;
   /** The hero is mid ninja kick: their own movement is off for a moment. */
   private kicking = false;
+  /** Stage 3 (card 033): the zoom bar, what baddies throw, and the friend who comes when the bar is empty. */
+  private zoom?: ZoomBar;
+  private zoomHud?: ZoomHud;
+  private throws?: Throws;
+  private rescue?: FriendRescue;
+  /** Out of zoom: 'landing' until their feet are down, then 'sitting' while the friend comes. */
+  private resting?: 'landing' | 'sitting';
+  private restTime = 0;
   /** A jump, spin or zoom started this frame. */
   private didMove = false;
   /** The space level (card 024): the rocket ride, its flying rules and the space rocks. */
@@ -136,6 +149,11 @@ export class LevelScene extends Phaser.Scene {
     this.unicorn = undefined;
     this.yeti = undefined;
     this.kicking = false;
+    this.zoom = undefined;
+    this.zoomHud = undefined;
+    this.throws = undefined;
+    this.rescue = undefined;
+    this.resting = undefined;
     this.wasWet = false;
     this.bubbleIn = 0;
     // Key lessons: level 1, until this player has done them once (or every go, if Settings says so).
@@ -147,10 +165,11 @@ export class LevelScene extends Phaser.Scene {
     this.idle = new HoldTimer(LEVEL.idleHintAfter);
   }
 
-  /** The storyteller's lesson lines, only when the lessons will run (a missing clip stays quiet). */
+  /** The storyteller's lesson lines and the friends' rescue lines, only when they'll be needed (a missing clip stays quiet). */
   preload(): void {
-    if (!this.lessons || !Voice.on) return;
-    Voice.load(this, lessonLines().map((l) => l.key));
+    if (!Voice.on) return;
+    if (this.lessons) Voice.load(this, lessonLines().map((l) => l.key));
+    if (STAGES[this.def.stage].hitBack) Voice.load(this, rescueLines().map((l) => l.key));
   }
 
   create(): void {
@@ -190,10 +209,12 @@ export class LevelScene extends Phaser.Scene {
     this.buildDiamonds();
     this.buildDropped();
     this.power = new PowerUpRunner(this, lv.powerUps, this.hero, this.sfx, this.registry.get('swordTier') ?? 0);
+    if (stage.hitBack) this.buildZoom();
     this.baddies = new BaddieRunner(this, lv.baddies, this.hero, this.power.powers, this.sfx, {
       dropDiamonds: (n) => this.dropDiamonds(n),
       isDashing: () => this.motor.isDashing,
-    }, stage);
+      tire: (n) => this.tire(n),
+    }, stage, this.throws);
     this.grabbers = new GrabberRunner(this, lv.grabbers, this.hero, this.sfx, {
       gems: this.gems,
       spill: (x, y, n) => this.scatter(x, y, n),
@@ -204,6 +225,8 @@ export class LevelScene extends Phaser.Scene {
           isDashing: () => this.motor.isDashing,
           reach: () => this.power.powers.reach,
           facing: () => this.hero.picture.facing,
+          bump: (x) => this.baddies.bumpFrom(x, 0, ZOOM.bigBump),
+          throws: this.throws,
         }, stage)
       : undefined;
     if (lv.yeti) {
@@ -211,6 +234,7 @@ export class LevelScene extends Phaser.Scene {
         isDashing: () => this.motor.isDashing,
         bump: (x) => this.baddies.bumpFrom(x, YETI.dropPerHit),
         freeze: (on) => this.freezeForKick(on),
+        resting: () => !!this.resting,
       }, stage);
     }
     // The scene is reused for every level, so these must come off again at SHUTDOWN (below).
@@ -222,7 +246,8 @@ export class LevelScene extends Phaser.Scene {
     }
     if (this.flight) {
       const flight = this.flight;
-      this.asteroids = new AsteroidRunner(this, lv.asteroids, this.hero, this.sfx, (vx, vy) => flight.push(vx, vy), 48, stage.rockDriftTime);
+      this.asteroids = new AsteroidRunner(this, lv.asteroids, this.hero, this.sfx, (vx, vy) => flight.push(vx, vy), 48, stage.rockDriftTime,
+        (x) => this.baddies.bumpFrom(x));
     }
     this.buildFinish();
     this.arrow = drawArrow(this);
@@ -231,6 +256,7 @@ export class LevelScene extends Phaser.Scene {
     this.hero.setDepth(10);
     this.effects = new HeroEffects(this, this.hero);
     this.hud = new LevelHud(this, this.hero.heroId, this.level.diamonds.length);
+    if (this.zoom) this.zoomHud = new ZoomHud(this);
     if (this.lessons) this.keyCard = new KeyCard(this, VIEW.width / 2, 215);
     this.escHold = new EscHold(this, () => this.backToTitle());
 
@@ -269,6 +295,7 @@ export class LevelScene extends Phaser.Scene {
     const dt = frameSeconds(deltaMs);
     this.escHold.update(dt);
     if (this.leaving) return;
+    if (this.resting) return this.rest(dt);
     this.elapsed += dt;
     this.hud.setClock(clock(this.elapsed));
     const k = this.keys;
@@ -286,11 +313,85 @@ export class LevelScene extends Phaser.Scene {
     this.quest?.update(dt, this.hero.picture.facing);
     this.power.update(dt);
     this.baddies.update(dt, this.hero.picture.facing);
+    this.throws?.update(dt);
+    if (this.resting) return; // that was the last of the zoom
     this.grabbers.update(dt);
     this.boss?.update(dt);
     this.yeti?.update(dt, this.didMove);
     this.asteroids?.update(dt);
     if (this.power.powers.magnet) this.pullDiamonds();
+  }
+
+  /* ---------- Stage 3: the zoom bar and friend rescue (card 033) ---------- */
+
+  private buildZoom(): void {
+    const lv = this.level;
+    this.zoom = new ZoomBar(ZOOM.bolts, ZOOM.gemsPerBolt);
+    this.throws = new Throws(this, this.hero, this.floors, lv.solids, this.sfx, {
+      isDashing: () => this.motor.isDashing,
+      isMagic: () => this.power.powers.magic,
+      hit: (x) => this.baddies.bumpFrom(x),
+    });
+    this.rescue = new FriendRescue(this, this.hero, this.floors, lv.solids, this.sfx, {
+      busy: this.def.quest,
+      floating: !!this.def.flying,
+      starsAbove: this.def.flying ? 78 : this.def.ride ? 100 : 46,
+    });
+  }
+
+  /** A bump landed: some zoom goes. The last of it, and the hero needs a wee sit down. */
+  private tire(n: number): void {
+    const out = this.zoom!.lose(n);
+    this.zoomHud?.set(this.zoom!.left);
+    if (!out) return;
+    this.resting = 'landing';
+    this.restTime = 0;
+    this.arrow.setVisible(false);
+    this.hint.setVisible(false);
+    this.throws!.clear();
+    this.sfx.dizzy();
+  }
+
+  /**
+   * One frame of the sit-down. Everything else in the level waits (no baddies, no clock), so nothing can happen to the hero.
+   * They come down first; if they can't (a splash pool, a bounce pad, space) the friend comes to them where they are.
+   */
+  private rest(dt: number): void {
+    const hero = this.hero;
+    const body = hero.body;
+    this.rescue!.dizzy(true);
+    if (this.unicorn) {
+      this.unicorn.setPose('idle');
+      this.unicorn.update(dt);
+    }
+    if (!this.flight) this.placeShadow();
+    if (this.resting === 'sitting') return;
+    this.restTime += dt;
+    hero.picture.setAlpha(1).setFloat(false);
+    hero.picture.tilt(0);
+    hero.picture.setPose('fall');
+    body.setVelocityX(this.restTime < HIT.knockTime ? (this.baddies.knockVx ?? 0) : 0);
+    const down = this.restTime > 0.1 && body.blocked.down;
+    if (!down && !this.flight && !this.inWater() && this.restTime < RESCUE.landBy) return;
+    this.resting = 'sitting';
+    body.setVelocity(0, 0).setGravityY(0).setAllowGravity(false);
+    hero.picture.setPose('idle');
+    hero.picture.setSitting(!this.unicorn && !this.flight);
+    this.rescue!.begin(() => {
+      const full = this.zoom!.fillOne();
+      this.zoomHud?.set(this.zoom!.left);
+      return full;
+    }, () => this.backOnTheirFeet());
+  }
+
+  private backOnTheirFeet(): void {
+    this.resting = undefined;
+    this.hero.picture.setSitting(false);
+    this.effects.squash(JUICE.jumpStretch.x, JUICE.jumpStretch.y);
+    if (this.flight) this.flight.push(0, 0);
+    else this.hero.body.setAllowGravity(true);
+    this.motor = new HeroMotor(HERO, HEROES[this.hero.heroId].special);
+    this.baddies.keepSafe();
   }
 
   /** The ninja kick moves the hero itself; afterwards they start fresh, wearing their own hat again. */
@@ -723,7 +824,7 @@ export class LevelScene extends Phaser.Scene {
     });
     this.physics.add.overlap(this.hero, pads, (_h, padObj) => {
       const pad = padObj as Phaser.GameObjects.Container;
-      if (this.hero.body.velocity.y < -100) return;
+      if (this.hero.body.velocity.y < -100 || this.resting === 'sitting') return;
       this.hero.body.setVelocityY(LEVEL.bounceVelocity);
       this.sfx.bounce();
       this.effects.squash(JUICE.jumpStretch.x, JUICE.jumpStretch.y);
@@ -779,6 +880,10 @@ export class LevelScene extends Phaser.Scene {
     this.sfx.ding(step);
     this.hud.setCount(this.bag.count);
     this.hud.bumpGem();
+    if (this.zoom?.collect()) {
+      this.zoomHud?.set(this.zoom.left);
+      this.sfx.lantern();
+    }
   }
 
   /**
@@ -791,6 +896,7 @@ export class LevelScene extends Phaser.Scene {
     const zone = this.def.flying ? this.add.zone(f.x, this.level.height / 2, 160, this.level.height) : this.add.zone(f.x, f.y - 200, 120, 400);
     this.physics.add.existing(zone, true);
     this.physics.add.overlap(this.hero, zone, () => {
+      if (this.resting) return; // up on their feet first
       if (this.quest && !this.quest.tryDoor()) {
         this.forceArrowUntil = this.time.now + 4000;
         return;

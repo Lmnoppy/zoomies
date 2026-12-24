@@ -30,7 +30,8 @@ export function seeded(seed: number): () => number {
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
 
-export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: BackdropTheme = 'meadow'): void {
+/** `scenery` off: just the sky and hills, without the theme's own far-off things (the level map draws its own places). */
+export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: BackdropTheme = 'meadow', scenery = true): void {
   const c = SKY_FOR[theme];
   const W = VIEW.width;
 
@@ -89,7 +90,7 @@ export function buildBackdrop(scene: Phaser.Scene, scrollWidth: number, theme: B
       x: { min: 0, max: W + 100 }, lifespan: 11000, speedY: { min: 55, max: 90 }, speedX: { min: -18, max: 6 },
       scale: { min: 0.2, max: 0.5 }, alpha: { min: 0.5, max: 0.9 }, frequency: 220, advance: 11000,
     }).setScrollFactor(0, 0).setDepth(-68);
-  } else if (theme === 'volcano') {
+  } else if (theme === 'volcano' && scenery) {
     // The storyboard's volcano: dark plum cone with a soft orange glow, no smoke (G3).
     const vx = 330 + scrollWidth * 0.12;
     const g = scene.add.graphics().setScrollFactor(0.12, 0).setDepth(-85);

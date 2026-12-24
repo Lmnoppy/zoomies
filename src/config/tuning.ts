@@ -382,10 +382,10 @@ export const BADDIES = {
 
 /**
  * How tricky each stage is (card 028). Stage 2 has the same worlds and friends with more to jump over and
- * tougher baddies. Nothing here hurts the heroes any more than stage 1 does (that waits for stage 3).
+ * tougher baddies. Only in stage 3 (card 033) do baddies hit back and wear the hero's zoom bar down.
  * Everything still moves far slower than the heroes run (HERO.runSpeed), so a toddler can always catch up.
  */
-export type StageId = 1 | 2;
+export type StageId = 1 | 2 | 3;
 export interface StageRules {
   /** Cooking pots on each baddie's head: every pot is one more bop before it's beaten. */
   pots: Record<BaddieKind, number>;
@@ -409,6 +409,8 @@ export interface StageRules {
   throwEvery: number;
   rollEvery: number;
   rollSpeed: number;
+  /** Stage 3: baddies hit back, and bumps cost zoom (the zoom bar and friend rescue) instead of diamonds. */
+  hitBack: boolean;
 }
 export const STAGES: Record<StageId, StageRules> = {
   1: {
@@ -419,6 +421,7 @@ export const STAGES: Record<StageId, StageRules> = {
     sneezeEvery: 3.2, sneezeBubbles: 2, puffSpeed: 130,
     rockDriftTime: 3.4,
     yetiKicks: 1, throwEvery: 2.6, rollEvery: 3.2, rollSpeed: 210,
+    hitBack: false,
   },
   2: {
     pots: { wolf: 1, skeleton: 1, zombie: 1, orc: 2 },
@@ -428,8 +431,75 @@ export const STAGES: Record<StageId, StageRules> = {
     sneezeEvery: 2.5, sneezeBubbles: 3, puffSpeed: 160,
     rockDriftTime: 2.7,
     yetiKicks: 2, throwEvery: 2.1, rollEvery: 2.6, rollSpeed: 240,
+    hitBack: false,
+  },
+  3: {
+    pots: { wolf: 1, skeleton: 1, zombie: 2, orc: 3 },
+    baddiePace: 1.35, grabberPace: 1.5,
+    bossHits: 6, bossPace: 1.4,
+    eggSpeed: 220, eggRollMax: 520,
+    sneezeEvery: 2.2, sneezeBubbles: 3, puffSpeed: 180,
+    rockDriftTime: 2.4,
+    yetiKicks: 3, throwEvery: 1.9, rollEvery: 2.3, rollSpeed: 240,
+    hitBack: true,
   },
 };
+
+/** The zoom bar (stage 3, card 033): lightning bolts at the top of the screen. Bumps take them, diamonds win them back. */
+export const ZOOM = {
+  bolts: 5,
+  /** This many diamonds give one bolt back. */
+  gemsPerBolt: 20,
+  /** Bolts a bump costs. The two big ones cost more. Throws always cost 1. */
+  bump: 1,
+  bigBump: 2,
+} as const;
+
+/** A friend comes to the rescue when the zoom bar is empty (card 033). Seconds and px. */
+export const RESCUE = {
+  /** If the hero hasn't landed by now, the friend comes to them wherever they are. */
+  landBy: 1,
+  /** Sitting dizzy before the friend hops in, the hop, the hug, and each bolt filling up. */
+  dizzyTime: 0.7,
+  hopTime: 0.7,
+  hugTime: 0.7,
+  perBolt: 0.16,
+  /** Then nothing can bump the hero for this long. */
+  safeTime: 3,
+  /** Where the friend stands, next to the hero. */
+  beside: 95,
+} as const;
+
+/**
+ * How baddies hit back in stage 3 (card 033): a "!" first, then the move, then a rest. Slow enough to see and jump, zoom
+ * through or walk away from. Distances px, speeds px/s, times seconds.
+ */
+export const HITBACK = {
+  /** They go for a hero this close, sideways and up/down. The first try waits a moment. */
+  range: 480,
+  height: 190,
+  firstWait: 0.4,
+  times: {
+    /** The wolf pounces, the skeleton throws a bone, the zombie its pillow, Big Bruno stomps up a dust wave. */
+    wolf: { windUp: 0.75, strike: 0.6, rest: 2.6 },
+    skeleton: { windUp: 0.8, strike: 0.2, rest: 3 },
+    zombie: { windUp: 1, strike: 0.2, rest: 3.6 },
+    orc: { windUp: 1.1, strike: 0.3, rest: 3.4 },
+    /** Captain Grumbleguts lobs banana skins. */
+    boss: { windUp: 0.9, strike: 0.2, rest: 3 },
+  },
+  pounceSpeed: 235,
+  pounceHeight: 46,
+  /** Bones, pillows and bananas: how long in the air and how high they arc. */
+  flightTime: 1.15,
+  arc: 130,
+  throwRadius: 18,
+  /** Bruno's dust wave rolls along the ground both ways: low enough to hop over. */
+  waveSpeed: 200,
+  waveRange: 380,
+  waveWidth: 44,
+  waveHeight: 34,
+} as const;
 
 /** A baddie wearing cooking pots (stage 2, card 028). Seconds. */
 export const POTS = {

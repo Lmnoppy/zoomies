@@ -136,6 +136,23 @@ export class Sfx {
     this.tone({ type: 'triangle', from: 932, to: 880, dur: 0.26, peak: 0.35, delay: 0.12 });
   }
 
+  /** A baddie is about to do something ("!", card 033): a soft, low "uh-oh". */
+  warn(): void {
+    this.tone({ type: 'triangle', from: 330, dur: 0.12, peak: 0.35 });
+    this.tone({ type: 'triangle', from: 262, dur: 0.2, peak: 0.35, delay: 0.15 });
+  }
+
+  /** Big Bruno's stomp: a soft, low thud. */
+  stomp(): void {
+    this.tone({ type: 'sine', from: 140, to: 60, dur: 0.22, peak: 0.6 });
+    this.whoosh(0.2, 700, 250, 0.3);
+  }
+
+  /** Out of zoom: a sleepy, wobbly slide down as the hero sits (never a sad sound). */
+  dizzy(): void {
+    [587, 523, 587, 494, 440].forEach((f, i) => this.tone({ type: 'sine', from: f, to: f * 0.94, dur: 0.18, peak: 0.4, delay: i * 0.13 }));
+  }
+
   /** Sword swipe: a short soft swish. */
   swipe(): void {
     this.whoosh(0.16, 900, 3000, 0.5);

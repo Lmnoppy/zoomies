@@ -9,7 +9,7 @@
  * Baddies (stand on the tile below): w wolf, k skeleton, z zombie, b Big Bruno the orc, g a Grabber,
  * G Captain Grumbleguts (the Grabbers' boss, at most one per level).
  * Power-ups (float like diamonds): O shield bubble, s sword (next one up), X magic sword, m diamond magnet.
- * Space (card 024): a a small drifting asteroid, A a big one (centres; bumping one is harmless).
+ * Space (card 024): a a small drifting asteroid, A a big one (centres; bumping one is harmless). r a small hot one (stage 3).
  * Snowy Mountains (card 027): H a friend hiding (their snow wall is drawn just to the right), Y the yeti.
  * Anything else is sky.
  */
@@ -62,7 +62,7 @@ export interface LevelData {
   water: Rect[];
   /** Lids over the tunnel holes (legend h): solid until the level's tunnels are unlocked. */
   lids: Rect[];
-  /** Space rocks (legend a small, A big): centres. */
+  /** Space rocks (legend a small, A big, r small and hot): centres. */
   asteroids: AsteroidSpawn[];
   /** Friends hiding behind snow walls (legend H): x = centre, y = bottom. */
   hiders: Point[];
@@ -72,6 +72,8 @@ export interface LevelData {
 
 export interface AsteroidSpawn extends Point {
   big: boolean;
+  /** Stage 3 (card 033): glowing hot, costs some zoom to bump. */
+  hot: boolean;
 }
 
 export interface PatrolSpawn extends Point {
@@ -201,7 +203,7 @@ export function parseLevel(map: string[], tile: number, patrolTiles = 4, grabber
       else if (ch === 'W') friend = { x: cx, y: bottom };
       else if (ch === 'H') hiders.push({ x: cx, y: bottom });
       else if (ch === 'Y') yeti = { x: cx, y: bottom };
-      else if (ch === 'a' || ch === 'A') asteroids.push({ x: cx, y: r * tile + tile / 2, big: ch === 'A' });
+      else if (ch === 'a' || ch === 'A' || ch === 'r') asteroids.push({ x: cx, y: r * tile + tile / 2, big: ch === 'A', hot: ch === 'r' });
       else if (BADDIE_CHARS[ch]) {
         const [l, r2] = patrolRange(map, r, c, patrolTiles);
         baddies.push({ kind: BADDIE_CHARS[ch], x: cx, y: bottom, minX: l * tile + tile / 2, maxX: r2 * tile + tile / 2 });

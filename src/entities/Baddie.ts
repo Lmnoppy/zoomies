@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { BADDIES, POTS, type BaddieKind } from '../config/tuning';
+import { BADDIES, HITBACK, POTS, type BaddieKind } from '../config/tuning';
 import type { BaddieSpawn } from '../levels/parseLevel';
 import { Patrol, PotStack } from '../systems/encounter';
+import { HitBack, type HitBackEvent } from '../systems/hitBack';
 import { storyImage } from './storyArt';
 
 /** Where the top of each baddie's head is in its picture (px from the feet, facing right), for the pots. */
@@ -32,12 +33,17 @@ export class Baddie extends Phaser.GameObjects.Container {
   private readonly art: Phaser.GameObjects.Container;
   private readonly pic: Phaser.GameObjects.Image;
   private phase = Math.random() * 6;
+  /** How far through its pounce the wolf is (0..1). */
+  private pounced = 0;
   /** Stage 2: cooking pots on its head, one more bop each (card 028). */
   readonly stack: PotStack;
   private readonly pots: Phaser.GameObjects.Graphics[] = [];
   private readonly stars: Phaser.GameObjects.Container;
+  /** Stage 3: what it does to hit back (card 033), and the "!" that always comes first. */
+  private readonly plan?: HitBack;
+  private readonly alert?: Phaser.GameObjects.Container;
 
-  constructor(scene: Phaser.Scene, spawn: BaddieSpawn, pots = 0, pace = 1) {
+  constructor(scene: Phaser.Scene, spawn: BaddieSpawn, pots = 0, pace = 1, hitsBack = false) {
     super(scene, spawn.x, spawn.y);
     this.kind = spawn.kind;
     const size = BADDIES[spawn.kind];
@@ -60,6 +66,11 @@ export class Baddie extends Phaser.GameObjects.Container {
     this.stars = scene.add.container(head.x, head.y - 14).setVisible(false);
     for (let i = 0; i < 3; i++) this.stars.add(scene.add.star(0, 0, 5, 4, 10, 0xffd34d).setStrokeStyle(2, 0xffffff));
     this.add([this.shadow, this.art, this.stars]);
+    if (hitsBack) {
+      this.plan = new HitBack(HITBACK.times[spawn.kind], HITBACK.firstWait);
+      this.alert = drawAlert(scene, 0, -ART_BOX[spawn.kind] - 34 - pots * 14);
+      this.add(this.alert);
+    }
     scene.add.existing(this);
     this.setDepth(9);
   }
@@ -73,8 +84,11 @@ export class Baddie extends Phaser.GameObjects.Container {
     return this.y - this.halfH * 2;
   }
 
-  update(dt: number): void {
-    if (!this.grumpy) return;
+  /** `heroX` and `near`: where the hero is, and whether it's close enough to go for (stage 3 only). */
+  update(dt: number, heroX = 0, near = false): HitBackEvent {
+    if (!this.grumpy) return undefined;
+    const event = this.plan?.step(dt, near, this.stack.dizzy);
+    this.alert?.setVisible(this.plan?.phase === 'windup');
     this.stars.setVisible(this.stack.dizzy);
     if (this.stack.dizzy) {
       this.phase += dt * 5;
@@ -85,9 +99,13 @@ export class Baddie extends Phaser.GameObjects.Container {
         const a = this.phase * 0.8 + this.stars.getIndex(s) * ((Math.PI * 2) / 3);
         s.setPosition(Math.cos(a) * 30, Math.sin(a) * 8);
       });
-      return;
+      return undefined;
     }
     this.art.angle = 0;
+    if (this.plan && this.plan.phase !== 'rest') {
+      this.act(dt, heroX);
+      return event;
+    }
     this.x = this.patrol.step(dt);
     this.art.scaleX = this.patrol.dir; // drawn facing right
     this.phase += dt * (this.kind === 'zombie' ? 3 : 9);
@@ -96,6 +114,26 @@ export class Baddie extends Phaser.GameObjects.Container {
     else if (this.kind === 'skeleton') this.art.angle = Math.sin(this.phase) * 6;
     else if (this.kind === 'orc') this.art.y = -Math.max(0, Math.sin(this.phase * 0.5)) * 6; // big slow stomps
     else this.art.angle = Math.sin(this.phase) * 4;
+    return event;
+  }
+
+  /** Stage 3: winding up (stop, turn to the hero, a wee crouch and wiggle), then the wolf's pounce. Throws are done by BaddieRunner. */
+  private act(dt: number, heroX: number): void {
+    this.phase += dt;
+    if (this.plan!.phase === 'windup') {
+      this.patrol.dir = heroX >= this.x ? 1 : -1;
+      this.pounced = 0;
+      this.art.y = 0;
+      this.art.scaleX = this.patrol.dir;
+      this.art.angle = Math.sin(this.phase * 14) * 3; // about twice a second
+      return;
+    }
+    if (this.kind === 'wolf') {
+      this.pounced = Math.min(1, this.pounced + dt / HITBACK.times.wolf.strike);
+      this.x = this.patrol.pounce(dt, HITBACK.pounceSpeed);
+      this.art.y = -Math.sin(Math.PI * this.pounced) * HITBACK.pounceHeight;
+    } else if (this.kind === 'orc') this.art.y = 0;
+    else this.art.angle = 14 * this.patrol.dir; // leaning into the throw
   }
 
   /** Bopped while wearing a pot: the top one flies off, spinning, and lands with a wee bounce. */
@@ -122,6 +160,7 @@ export class Baddie extends Phaser.GameObjects.Container {
     if (!this.grumpy) return;
     this.grumpy = false;
     this.stars.setVisible(false);
+    this.alert?.setVisible(false);
     while (this.pots.length) this.losePot(awayFrom); // the magic sword does the lot in one go
     const scene = this.scene;
     scene.tweens.killTweensOf(this.art);
@@ -239,4 +278,13 @@ export function drawPot(g: Phaser.GameObjects.Graphics): void {
   g.strokeRoundedRect(-21, -27, 42, 27, { tl: 11, tr: 11, bl: 2, br: 2 });
   g.fillStyle(0xffffff, 0.65).fillRoundedRect(-14, -22, 6, 15, 3);
   g.fillStyle(0xadb5bd, 1).fillRoundedRect(-25, -5, 50, 8, 4).strokeRoundedRect(-25, -5, 50, 8, 4);
+}
+
+/** The "!" over a baddie that's about to hit back (card 033): a white bubble that says "watch out", no reading needed. */
+export function drawAlert(scene: Phaser.Scene, x: number, y: number): Phaser.GameObjects.Container {
+  const g = scene.add.graphics();
+  g.fillStyle(0xffffff, 1).fillCircle(0, 0, 22).fillTriangle(-9, 18, 9, 18, 0, 33);
+  g.lineStyle(4, 0xe63946, 1).strokeCircle(0, 0, 22);
+  g.fillStyle(0xe63946, 1).fillRoundedRect(-4, -14, 8, 17, 4).fillCircle(0, 10, 4.5);
+  return scene.add.container(x, y, [g]).setVisible(false);
 }

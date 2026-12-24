@@ -14,6 +14,14 @@ import { S2L05 } from './S2L05-volcano';
 import { S2L06 } from './S2L06-space';
 import { S2L07 } from './S2L07-forest';
 import { S2L08 } from './S2L08-snow';
+import { S3L01 } from './S3L01-meadow';
+import { S3L02 } from './S3L02-caves';
+import { S3L03 } from './S3L03-workshop';
+import { S3L04 } from './S3L04-hills';
+import { S3L05 } from './S3L05-volcano';
+import { S3L06 } from './S3L06-space';
+import { S3L07 } from './S3L07-forest';
+import { S3L08 } from './S3L08-snow';
 import type { StageId } from '../config/tuning';
 import type { FriendId } from '../entities/Friends';
 import type { LevelData } from './parseLevel';
@@ -22,7 +30,7 @@ export type Theme = 'meadow' | 'caves' | 'workshop' | 'hills' | 'volcano' | 'spa
 
 export interface LevelDef {
   id: string;
-  /** 1, or 2 for the trickier versions (card 028; the rules are STAGES in tuning.ts). */
+  /** 1, 2 for the trickier versions (card 028), 3 where baddies hit back (card 033). The rules are STAGES in tuning.ts. */
   stage: StageId;
   theme: Theme;
   /** A friend's fetch quest: the friend's home (the finish) stays shut until everything is found. */
@@ -39,7 +47,7 @@ type StageDef = Omit<LevelDef, 'stage' | 'map' | 'data'> & { built: { map: strin
 const inStage = (stage: StageId, defs: StageDef[]): LevelDef[] => defs.map(({ built, ...d }) => ({ ...d, stage, ...built }));
 
 /**
- * Levels in play order: the eight of stage 1, then the same eight worlds again, trickier, for stage 2.
+ * Levels in play order: the eight of stage 1, then the same eight worlds again for stage 2 (trickier) and stage 3 (baddies hit back).
  * After the last party the map goes back to the first level.
  */
 export const LEVELS: LevelDef[] = [
@@ -62,6 +70,16 @@ export const LEVELS: LevelDef[] = [
     { id: 'S2L06', theme: 'space', quest: 'zog', flying: true, built: S2L06 },
     { id: 'S2L07', theme: 'forest', quest: 'clover', ride: 'unicorn', built: S2L07 },
     { id: 'S2L08', theme: 'snow', built: S2L08 },
+  ]),
+  ...inStage(3, [
+    { id: 'S3L01', theme: 'meadow', built: S3L01 },
+    { id: 'S3L02', theme: 'caves', quest: 'wisp', built: S3L02 },
+    { id: 'S3L03', theme: 'workshop', quest: 'morag', built: S3L03 },
+    { id: 'S3L04', theme: 'hills', quest: 'dougie', built: S3L04 },
+    { id: 'S3L05', theme: 'volcano', quest: 'ember', built: S3L05 },
+    { id: 'S3L06', theme: 'space', quest: 'zog', flying: true, built: S3L06 },
+    { id: 'S3L07', theme: 'forest', quest: 'clover', ride: 'unicorn', built: S3L07 },
+    { id: 'S3L08', theme: 'snow', built: S3L08 },
   ]),
 ];
 

@@ -62,6 +62,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
   private swipeLeft = 0;
   private floating = false;
   private kicking = false;
+  private sitting = false;
   private bob = 0;
   private readonly backHair = new Phaser.GameObjects.Graphics(this.scene);
   private readonly head = new Phaser.GameObjects.Graphics(this.scene);
@@ -145,6 +146,11 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     this.frontLeg.scaleY = on ? 1.5 : 1;
   }
 
+  /** Out of zoom (stage 3, card 033): sit down with legs out in front, swaying gently. */
+  setSitting(on: boolean): void {
+    this.sitting = on;
+  }
+
   /** A quick sword swing over the top (the arm sweeps forward). */
   swipe(): void {
     this.swipeLeft = 0.22;
@@ -223,8 +229,14 @@ export class HeroPicture extends Phaser.GameObjects.Container {
       flap = 60;
       lean = -22;
     }
+    if (this.sitting) {
+      leg = -80;
+      arm = 25;
+      flap = 12;
+      lean = Math.sin(this.scene.time.now / 380) * 7;
+    }
     to(this.frontLeg, leg);
-    to(this.backLeg, this.kicking ? 60 : this.floating ? leg + 15 - Math.sin(this.phase * 2) * 12 : running ? -leg : p === 'jump' ? -20 : leg * 0.5);
+    to(this.backLeg, this.kicking ? 60 : this.sitting ? -72 : this.floating ? leg + 15 - Math.sin(this.phase * 2) * 12 : running ? -leg : p === 'jump' ? -20 : leg * 0.5);
     if (this.swipeLeft > 0) {
       // Sweep from up-and-back to down-in-front, quickly, then ease back to the normal pose.
       this.swipeLeft -= dt;
@@ -238,7 +250,7 @@ export class HeroPicture extends Phaser.GameObjects.Container {
     this.flap.scaleY += (capeLen - this.flap.scaleY) * k;
     // A slow, soft bob while flying (about 0.6 times a second, calm, G7).
     this.bob += ((this.floating ? Math.sin(this.scene.time.now / 260) * 4 : 0) - this.bob) * k;
-    this.art.y = 36 + this.bob;
+    this.art.y = 36 + this.bob + (this.sitting ? 11 : 0);
     this.lean += (lean - this.lean) * k;
     // Rotation happens before the left/right flip, so lean the other way when facing left
     // (otherwise the hero leans back when running left).

@@ -52,6 +52,10 @@ Both: run, jump, super-speed dash, sword swipe (auto when bumping baddies at spe
 **Stage 2 (card 028):** wolves, skeletons and zombies wear one of Big Morag's cooking pots and Big Bruno wears two; each pot is
 one more bop. The Captain takes five bops, the yeti two kicks. Bumps cost the heroes no more than in stage 1.
 
+**Stage 3 (card 033):** they hit back, always after a "!" sign: wolves pounce, skeletons lob bones, zombies lob pillows, Big Bruno
+stomps up dust waves, the Captain lobs banana skins. Zombies wear two pots and Big Bruno three; the Captain takes six bops, the yeti
+three kicks. Bumps take bolts off the zoom bar. When it's empty the hero sits down dizzy and a friend comes with a hug and a biscuit.
+
 ## Power-ups
 | Power-up | Effect | Duration |
 |---|---|---|

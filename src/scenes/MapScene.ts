@@ -67,8 +67,8 @@ export class MapScene extends Phaser.Scene {
     Music.for(this).play('title');
     const stage = this.first / STAGE_SIZE + 1;
     const stages = Math.ceil(LEVELS.length / STAGE_SIZE);
-    // Stage 2 has the storyboard's rosier evening sky, so the two maps look different at a glance.
-    buildBackdrop(this, 0, stage > 1 ? 'workshop' : 'meadow');
+    // Stage 2 has the storyboard's rosier evening sky, and stage 3 the volcano's red one, so the maps look different at a glance.
+    buildBackdrop(this, 0, (['meadow', 'workshop', 'volcano'] as const)[(stage - 1) % 3], stage < 3);
     fadeIn(this, 300);
 
     // The road only carries on off the screen where there's another stage to go to.
@@ -82,7 +82,7 @@ export class MapScene extends Phaser.Scene {
       const total = lv.data.diamonds.length;
       const full = levelPercent(progress, total) >= 100;
       this.add.ellipse(x, y, 66, 32, full ? 0xffd34d : 0xfff3d6).setStrokeStyle(4, 0x1d3557);
-      this.places.push(drawPlace(this, lv.theme, x, atBack(i) ? y - 34 : y + 158, stage > 1));
+      this.places.push(drawPlace(this, lv.theme, x, atBack(i) ? y - 34 : y + 158, stage));
       this.drawLabel(x, atBack(i) ? y + 46 : y + 178, i + 1, progress, total);
       // Finished once: its secret tunnel is open. A little badge (a diamond over a down arrow) says so.
       if (progress?.done && lv.data.lids.length > 0) {

@@ -1,17 +1,21 @@
 import Phaser from 'phaser';
-import { BADDIES, HERO, HIT, POWERS, type StageRules } from '../config/tuning';
+import { BADDIES, HERO, HIT, HITBACK, POWERS, RESCUE, ZOOM, type StageRules } from '../config/tuning';
 import { Baddie } from '../entities/Baddie';
 import type { Hero } from '../entities/Hero';
 import type { BaddieSpawn } from '../levels/parseLevel';
 import { inSwipe, overlaps, resolveTouch } from './encounter';
+import { inRange } from './hitBack';
 import type { Powers } from './Powers';
 import type { Sfx } from './Sfx';
+import type { Throws } from './Throws';
 
 /** What the level scene does for us when the hero is bumped (it owns the diamonds and the body). */
 export interface BumpHost {
   /** Drop up to `n` diamonds around the hero; they can be grabbed again (G1). */
   dropDiamonds(n: number): void;
   isDashing(): boolean;
+  /** Stage 3 (card 033): take `n` bolts off the zoom bar. Bumps cost these instead of diamonds. */
+  tire(n: number): void;
 }
 
 /**
@@ -37,9 +41,11 @@ export class BaddieRunner {
     private readonly powers: Powers,
     private readonly sfx: Sfx,
     private readonly host: BumpHost,
-    stage: StageRules,
+    private readonly stage: StageRules,
+    /** Stage 3: bones, pillows and dust waves. */
+    private readonly throws?: Throws,
   ) {
-    this.baddies = spawns.map((s) => new Baddie(scene, s, stage.pots[s.kind], stage.baddiePace));
+    this.baddies = spawns.map((s) => new Baddie(scene, s, stage.pots[s.kind], stage.baddiePace, stage.hitBack));
   }
 
   /** While the hero is being knocked back, the scene uses this x speed instead of the motor's. */
@@ -54,7 +60,7 @@ export class BaddieRunner {
     this.hero.picture.setAlpha(this.safeLeft > 0 ? 0.6 + 0.4 * Math.cos(this.safeLeft * Math.PI * 5) : 1);
 
     this.baddies = this.baddies.filter((b) => b.scene); // walked-off baddies are destroyed
-    for (const b of this.baddies) b.update(dt);
+    for (const b of this.baddies) this.step(b, dt);
 
     this.updateMagic(dt);
 
@@ -91,6 +97,26 @@ export class BaddieRunner {
     }
   }
 
+  /** Move one baddie, and in stage 3 let it hit back when the hero is near and can see it (card 033). */
+  private step(b: Baddie, dt: number): void {
+    if (!this.stage.hitBack) return void b.update(dt);
+    const h = this.hero;
+    const view = this.scene.cameras.main.worldView;
+    const seen = b.x > view.x + 40 && b.x < view.right - 40;
+    const event = b.update(dt, h.x, seen && inRange(h.x - b.x, h.y - b.centreY, HITBACK.range, HITBACK.height));
+    if (event === 'windup') this.sfx.warn();
+    if (event !== 'strike') return;
+    if (b.kind === 'wolf') this.sfx.bounce();
+    else if (b.kind === 'orc') this.throws?.stomp(b.x, b.y);
+    else this.throws?.lobAtHero(b.kind === 'skeleton' ? 'bone' : 'pillow', b.x, b.centreY - 10);
+  }
+
+  /** A friend just came to the rescue: a good long moment when nothing can bump the hero. */
+  keepSafe(): void {
+    this.safeLeft = RESCUE.safeTime;
+    this.knockLeft = 0;
+  }
+
   /** A bop, zoom or swipe landed: a pot flies off if it's wearing one, else it's beaten. */
   private beat(b: Baddie, how: 'bop' | 'swipe' | 'dash'): void {
     const result = b.stack.hit();
@@ -109,11 +135,11 @@ export class BaddieRunner {
   }
 
   private bump(b: Baddie): void {
-    this.bumpFrom(b.x);
+    this.bumpFrom(b.x, HIT.dropMax, b.kind === 'orc' ? ZOOM.bigBump : ZOOM.bump);
   }
 
   /** Something at x bumped the hero (a baddie or one of Ember's sneeze puffs). Ignored in the safe moment. */
-  bumpFrom(x: number, drop: number = HIT.dropMax): void {
+  bumpFrom(x: number, drop: number = HIT.dropMax, tire: number = ZOOM.bump): void {
     if (this.safeLeft > 0) return;
     this.knockDir = this.hero.x < x ? -1 : 1;
     this.safeLeft = HIT.safeTime;
@@ -127,7 +153,8 @@ export class BaddieRunner {
     this.sfx.oops();
     this.knockLeft = HIT.knockTime;
     this.hero.body.setVelocityY(HIT.knockY);
-    this.host.dropDiamonds(drop);
+    if (this.stage.hitBack) this.host.tire(tire);
+    else this.host.dropDiamonds(drop);
   }
 
   /** A sparkly crescent in front of the hero, sized to the sword's reach. */

@@ -18,6 +18,8 @@ export interface YetiHost {
   bump(x: number): void;
   /** The hero lets go of / gets back their normal movement around the kick. */
   freeze(on: boolean): void;
+  /** The hero is out of zoom and having a sit down (stage 3, card 033): no kicking just now. */
+  resting(): boolean;
 }
 
 interface Hider {
@@ -128,7 +130,7 @@ export class YetiRunner {
       const a = (star.getData('a') as number) + this.scene.time.now / 700;
       star.setPosition(Math.cos(a) * 62, Math.sin(a) * 15);
     });
-    if (this.beaten || this.kicking) return;
+    if (this.beaten || this.kicking || this.host.resting()) return;
 
     const gap = this.spot.x - this.hero.x;
     const state = this.gate.step(gap, pressed, dt);
@@ -338,7 +340,7 @@ export class YetiRunner {
   }
 
   /**
-   * Stage 2 (card 028): a tougher yeti. The first kick sends him skidding back along the snow on his bottom,
+   * Stages 2 and 3 (cards 028, 033): a tougher yeti. Every kick but the last sends him skidding back along the snow on his bottom,
    * dizzy; then up he gets, and you have to catch him up for the next one.
    */
   private slideBack(): void {

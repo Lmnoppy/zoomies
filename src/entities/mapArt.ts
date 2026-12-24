@@ -235,7 +235,7 @@ const SCENERY: Record<Theme, (g: G) => void> = {
 };
 
 /** One level's place, its foot at (x, y): scenery, the friend's home, and who you'll meet there. */
-export function drawPlace(scene: Phaser.Scene, theme: Theme, x: number, y: number, tricky: boolean): Phaser.GameObjects.Container {
+export function drawPlace(scene: Phaser.Scene, theme: Theme, x: number, y: number, stage: number): Phaser.GameObjects.Container {
   const land = scene.add.graphics();
   SCENERY[theme](land);
   const parts: Phaser.GameObjects.GameObject[] = [land];
@@ -247,8 +247,8 @@ export function drawPlace(scene: Phaser.Scene, theme: Theme, x: number, y: numbe
   const box = 76;
   const who = storyImage(scene, art, 48, 6, box);
   parts.push(who);
-  if (tricky && theme === 'meadow') {
-    // In stage 2 the baddies wear Morag's cooking pots.
+  if (stage > 1 && theme === 'meadow') {
+    // From stage 2 on the baddies wear Morag's cooking pots.
     const k = box / 90;
     const pot = scene.add.graphics({ x: 48 + HEAD.wolf.x * k, y: 6 + HEAD.wolf.y * k }).setScale(HEAD.wolf.scale * k);
     drawPot(pot);

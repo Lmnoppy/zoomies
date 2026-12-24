@@ -72,6 +72,12 @@ export class Patrol {
     }
     return this.x;
   }
+
+  /** The wolf's pounce (stage 3): a quick spring the way it's facing, still never past the ends of its patch. */
+  pounce(dt: number, speed: number): number {
+    this.x = Math.min(this.maxX, Math.max(this.minX, this.x + this.dir * speed * dt));
+    return this.x;
+  }
 }
 
 /**

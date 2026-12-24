@@ -92,6 +92,15 @@ Grown-up runs `npm run dev` and hands over the keyboard (no mouse needed).
 - [ ] He plops down dizzy, the friends hop to the flag, and all six dance at the party.
 - [ ] Did the kids dodge, hide, or just run through? Was the yeti funny or too scary? Too many bumps?
 
+## Stage 3: baddies that hit back (card 033)
+- [ ] Map: → past stage 2's level 8 turns to the stage 3 page (three stars, red sky).
+- [ ] Five lightning bolts under the clock. A bump takes one, Big Bruno and the Captain two; 20 diamonds win one back.
+- [ ] A "!" always shows before a pounce, bone, pillow, dust wave or banana skin. Zooming through or hiding behind a block works.
+- [ ] Out of bolts: sit down dizzy, a friend hops in with a hug and a biscuit, the bar fills, carry on with everything.
+- [ ] Space: orange rocks cost a bolt, grey ones only nudge. Yeti: three kicks. Captain: six bops.
+- [ ] Sound on: is the "!" ping soft enough? Are the stories and the friends' rescue lines clear?
+- [ ] Did the kids spot the "!"? Was the sit-down upsetting, or funny? Which level was too hard?
+
 ## Picture map (card 032)
 - [ ] The hero runs along the road to each place, both ways, and 1–8 still jump straight in.
 - [ ] After a party the hero runs on to the next level. Past level 8 they run in on the stage 2 map.

@@ -1,12 +1,16 @@
 import Phaser from 'phaser';
 import type { StoryPicture } from '../config/stories';
 import { VIEW, type HeroId } from '../config/tuning';
-import { ART_BOX, drawPot, HEAD } from '../entities/Baddie';
+import { ART_BOX, drawAlert, drawPot, HEAD } from '../entities/Baddie';
 import { drawItem, FRIEND_ART } from '../entities/Friends';
 import { HeroPicture } from '../entities/HeroPicture';
 import { Rocket } from '../entities/Rocket';
 import { storyImage } from '../entities/storyArt';
 import { Unicorn } from '../entities/Unicorn';
+import { drawBolt } from '../entities/ZoomHud';
+import { drawRock, hotGlow } from '../systems/AsteroidRunner';
+import { drawBiscuit } from '../systems/FriendRescue';
+import { drawThrow } from '../systems/Throws';
 import { drawCaptainHat } from '../systems/BossRunner';
 import { drawPowerUp } from '../systems/PowerUpRunner';
 import { YETI_FRIENDS } from '../systems/YetiRunner';
@@ -64,6 +68,38 @@ const PAINT: Painters = {
       add(one);
       scene.tweens.add({ targets: one, angle: { from: -4, to: 4 }, duration: 700, delay: i * 150, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     });
+  },
+  throws({ scene, add }) {
+    // A cross skeleton with the "!" sign, and the silly things that get thrown (card 033).
+    add(storyImage(scene, 'skeleton', cx - 170, cy + 120, 220));
+    add(drawAlert(scene, cx - 170, cy - 130).setVisible(true).setScale(1.5));
+    (['bone', 'pillow', 'banana'] as const).forEach((kind, i) => {
+      const t = drawThrow(scene, kind).setPosition(cx + 10 + i * 130, cy - 10).setScale(2.1);
+      add(t);
+      scene.tweens.add({ targets: t, y: cy - 40, angle: i % 2 ? 20 : -20, duration: 900, delay: i * 200, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+    });
+  },
+  zoombar({ scene, add }) {
+    // Three bolts left out of five, and a diamond to win one back.
+    for (let i = 0; i < 5; i++) add(drawBolt(scene.add.graphics({ x: cx - 220 + i * 90, y: cy }), i < 3).setScale(2.4));
+    const d = scene.add.image(cx + 260, cy, 'diamond').setScale(2.6);
+    add(d);
+    scene.tweens.add({ targets: d, y: cy - 16, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+  },
+  rescue({ scene, add, hero }) {
+    // The hero sitting dizzy, and Big Morag with a biscuit.
+    const tired = new HeroPicture(scene, cx - 110, cy + 90, hero).setScale(2.4);
+    tired.setSitting(true);
+    scene.add.existing(tired);
+    add(tired);
+    for (let i = 0; i < 3; i++) add(scene.add.star(cx - 170 + i * 60, cy - 130 + (i % 2) * -14, 5, 9, 20, 0xffd34d).setStrokeStyle(3, 0xffffff));
+    add(storyImage(scene, 'morag', cx + 120, cy + 120, 250).setFlipX(false));
+    const snack = drawBiscuit(scene).setPosition(cx + 10, cy + 20).setScale(1.8);
+    add(snack);
+    scene.tweens.add({ targets: snack, x: cx - 20, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
+  },
+  hotrock({ scene, add }) {
+    [-1, 1].forEach((side, i) => add(scene.add.container(cx + side * 130, cy, i ? [drawRock(scene, 40, 2, true), hotGlow(scene, 40)] : [drawRock(scene, 40, 1)]).setScale(1.6)));
   },
   power({ scene, add }, pic) {
     const icon = drawPowerUp(scene, cx, cy, pic.power).setScale(3);

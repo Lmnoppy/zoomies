@@ -21,6 +21,10 @@ export type StoryPicture =
   | { kind: 'friends' }
   | { kind: 'yeti' }
   | { kind: 'kick' }
+  | { kind: 'throws' }
+  | { kind: 'zoombar' }
+  | { kind: 'rescue' }
+  | { kind: 'hotrock' }
   | { kind: 'power'; power: 'water' | 'fire' }
   | { kind: 'none' };
 
@@ -177,6 +181,74 @@ export const STORIES: Record<string, Story> = {
       { text: 'Our friends are hiding behind the snow walls again.', picture: { kind: 'friends' } },
       { text: 'He’s tougher now. It takes two super ninja kicks to stop him!', picture: { kind: 'kick' } },
       { text: 'Can you stop the yeti and save our friends, {name}? Let’s go!', picture: { kind: 'yeti' } },
+    ],
+  },
+  // Stage 3 (card 033): the baddies hit back. The first story explains the zoom bar and the friends' rescue.
+  S3L01: {
+    speaker: 'narrator',
+    pages: [
+      { text: 'Oh dear! Now the baddies are really cross, and they’re fighting back!', picture: { kind: 'throws' } },
+      { text: 'When you see this sign, watch out! Jump, or zoom right through.', picture: { kind: 'throws' } },
+      { text: 'Every bump takes a bolt of zoom. Diamonds fill it up again!', picture: { kind: 'zoombar' } },
+      { text: 'All out of zoom? Don’t worry! A friend will come and help you.', picture: { kind: 'rescue' } },
+      { text: 'Are you ready for the biggest adventure yet, {name}? Let’s go!', picture: { kind: 'diamonds' } },
+    ],
+  },
+  S3L02: {
+    speaker: 'wisp',
+    pages: [
+      { text: 'Woo, hello! The skeletons played catch with my five lanterns!', picture: { kind: 'items', item: 'lantern', count: 5 } },
+      { text: 'Mind your head! They’re throwing their bones about, too.', picture: { kind: 'throws' } },
+      { text: 'Will you be brave and find my lanterns, {name}? Thank you!', picture: { kind: 'items', item: 'lantern', count: 5 } },
+    ],
+  },
+  S3L03: {
+    speaker: 'morag',
+    pages: [
+      { text: 'Hello, my wee pal! What a mess! My tools are gone again.', picture: { kind: 'items', item: 'tool', count: 4 } },
+      { text: 'The Captain is throwing slippy banana skins! Bop him six times.', picture: { kind: 'boss' } },
+      { text: 'Can you find my four tools, and stop that Captain, {name}?', picture: { kind: 'items', item: 'tool', count: 4 } },
+    ],
+  },
+  S3L04: {
+    speaker: 'dougie',
+    pages: [
+      { text: 'Hello there. The zombies had a pillow fight, and woke up my eggs!', picture: { kind: 'throws' } },
+      { text: 'Off they rolled, faster than ever. Oh, my poor wee eggs!', picture: { kind: 'items', item: 'egg', count: 4 } },
+      { text: 'Will you catch all four and bring them home, {name}? Thank you.', picture: { kind: 'items', item: 'egg', count: 4 } },
+    ],
+  },
+  S3L05: {
+    speaker: 'ember',
+    pages: [
+      { text: 'Achoo! Oh, it’s you! I’ve got the sniffles one more time.', picture: { kind: 'none' } },
+      { text: 'Big Bruno is stomping about out there. Hop over his dusty waves!', picture: { kind: 'none' } },
+      { text: 'Will you bring me four warm honey drinks, {name}? You’re so kind!', picture: { kind: 'items', item: 'cup', count: 4 } },
+    ],
+  },
+  S3L06: {
+    speaker: 'zog',
+    pages: [
+      { text: 'Zog here! My saucer went bonk again, and out fell five star sparks!', picture: { kind: 'items', item: 'spark', count: 5 } },
+      { text: 'Careful! The glowing orange rocks are hot, hot, hot! Fly round them.', picture: { kind: 'hotrock' } },
+      { text: 'Will you fly out and find my star sparks, {name}? Thank you!', picture: { kind: 'rocket' } },
+    ],
+  },
+  S3L07: {
+    speaker: 'clover',
+    pages: [
+      { text: 'Oh, hello! The wolves are pouncing, and my babies ran off to hide!', picture: { kind: 'items', item: 'bunny', count: 4 } },
+      { text: 'Thistle isn’t scared of wolves. Gallop right through them!', picture: { kind: 'unicorn' } },
+      { text: 'Will you find my four wee babies, {name}? Thank you!', picture: { kind: 'items', item: 'bunny', count: 4 } },
+    ],
+  },
+  S3L08: {
+    speaker: 'narrator',
+    pages: [
+      { text: 'Brrr! The yeti is back, and he has never been so grumpy!', picture: { kind: 'yeti' } },
+      { text: 'His snowballs take your zoom now. Hide behind the snow walls!', picture: { kind: 'zoombar' } },
+      { text: 'It takes three super ninja kicks to stop him this time!', picture: { kind: 'kick' } },
+      { text: 'Can you save all our friends one last time, {name}? Let’s go!', picture: { kind: 'friends' } },
     ],
   },
 };

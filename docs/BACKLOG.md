@@ -21,9 +21,3 @@ The list below is a first suggestion and hasn't been checked against the code ye
 - [ ] Keep an easy way to delete a player (Settings has one now).
 
 This would change brief item B1 ("runs only on the developer's MacBook"), so update the playbook when it happens.
-
-## Stage 3: the zoom bar
-**Chosen by the developer, 2026-12-23, for after stage 2.** Bad guys start to tire the heroes out, but nobody ever dies.
-A zoom bar (big pictures, no reading) goes down with bumps. When it's empty the hero sits down dizzy with stars round
-their head, and a friend from an earlier level pops in with a hug and a snack, fills the bar up, and they carry on from
-the same spot, keeping everything they've collected.
